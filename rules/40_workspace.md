@@ -1,0 +1,82 @@
+# Workspace Rules
+
+Agent Operating Contract v7.1. Loads when creating projects, scripts, or files in
+new locations. Assumes `AGENTS.core.md`.
+
+---
+
+## 1. Project scaffold (REQUIRED)
+
+```
+projects/{project_name}/
+├── .git/               ← REQUIRED — N1, before any other write
+├── backlog.md          ← REQUIRED — tech debt, bugs, out-of-scope findings
+├── docs/               ← REQUIRED — plans, logs, index, handoff, corrections
+├── scripts/            ← as needed — see §4
+├── scratch/            ← as needed — throwaway, backups, prototypes
+├── data/               ← as needed
+└── src/                ← as needed
+```
+
+Only `.git/`, `backlog.md` and `docs/` are created up front. Never create empty folders.
+
+---
+
+## 2. Workspace layout (REQUIRED)
+
+- Application code → `projects/[name]/`
+- Global utilities → `scripts/`
+- Reference material → `documents/`
+- `knowledge/` is an indexed memory bank for **retrieval only** — no code, no
+  working documents, no governance files. A rule stored in `knowledge/` is loaded
+  by no tool and therefore binds nothing.
+- Never write scripts or outputs to the workspace root.
+
+---
+
+## 3. Backlog protocol (REQUIRED)
+
+Out-of-scope debt, unrelated bugs and feature ideas found during execution are
+**never fixed in the same run** (N8). Append to `backlog.md` at the project root:
+
+```
+- [YYYY-MM-DD] | Bug|Feature|TechDebt | description
+```
+
+The date comes from `date +%F`. Never write a date from memory.
+
+---
+
+## 4. Script reuse (CRITICAL)
+
+Agents default to writing a new script for every task. That is how a `scripts/`
+folder becomes forty near-identical files and how an unreviewed one-off ends up
+running against a source document (N2).
+
+**Before writing any script:**
+
+1. Read `scripts/{project}_scripts_index.md`, the script inventory.
+2. If an existing script does the job, or does it with a flag or a parameter,
+   **extend that one**. Extending is a Revise under the Document Change Protocol.
+3. Only if nothing fits, write a new one — and the run report must say in one line
+   which existing scripts you checked and why none fit.
+
+Every script carries a header comment: what it does, what it expects, what it
+writes, and the R## that created it. Adding a script means adding its row to the
+inventory in the same run.
+
+A script that modifies a source document is prohibited outright (N2), whether it is
+new or reused.
+
+---
+
+## 5. Validation (REQUIRED)
+
+- `python scripts/validate_pass.py` — post-pass damage check: encoding, prose
+  replacement, dropped `[TODO]` / `[DECISION NEEDED]` markers, unanswered `@me:`
+  comments, checklist items flipped to `[x]`. Run after every pass that touched a
+  document; paste output verbatim.
+- `python scripts/build_agents.py --check` — verifies generated `AGENTS.md` matches
+  its sources. Run after editing any governance file.
+- `python scripts/install.py --check` — verifies each tool's installed copy matches
+  the repo. Run when a rule seems not to be applying.

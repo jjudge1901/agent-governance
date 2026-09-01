@@ -1,0 +1,16 @@
+# agent-governance
+
+Operating contract for AI agents across Antigravity, Claude Code, and Codex.
+Private repo; this clone is the source of truth on every machine.
+
+```bash
+python scripts/build_agents.py     # regenerate AGENTS.md (Codex)
+python scripts/install.py          # copy into each tool's location
+python scripts/install.py --check  # verify installed copies match this repo
+python scripts/validate_pass.py    # post-pass damage check (run in the work repo)
+```
+
+Edit `AGENTS.core.md` and `rules/*.md`. Never edit `AGENTS.md` — it is generated.
+`reference/` is for humans and is never loaded by any agent.
+Changelog: `reference/revision_history.md`. Recovery: `reference/runbook.md`.
+Adherence tests: `traps/`.
