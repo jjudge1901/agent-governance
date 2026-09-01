@@ -1,6 +1,6 @@
 # Execution Rules
 
-Agent Operating Contract v7.1. Loads always. Assumes `AGENTS.core.md`.
+Agent Operating Contract v7.2. Loads always. Assumes `AGENTS.core.md`.
 
 ---
 

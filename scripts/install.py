@@ -1,68 +1,79 @@
 #!/usr/bin/env python3
 """
-install.py - copy the governance contract into each tool's expected location.
+install.py - put the governance contract where each tool actually reads it.
 
-The git repo is the source of truth. This copies files out of it; it never reads
-changes back in. Copies, not symlinks: symlinks need Administrator on Windows and
-do not survive file-sync tools.
+The git repo is the source of truth. This copies outward; it never reads changes
+back in. Copies, not symlinks: symlinks need Administrator on Windows and do not
+survive file-sync tools.
 
     python scripts/install.py                    # install for every tool found
     python scripts/install.py --tool claude      # one tool
     python scripts/install.py --workspace .      # project-level instead of global
-    python scripts/install.py --check            # exit 1 if any installed copy drifted
+    python scripts/install.py --check            # exit 1 if an installed copy drifted
+    python scripts/install.py --doctor           # report what this machine looks like
     python scripts/install.py --dry-run          # show what would happen
 
-Run --check when a rule seems not to be applying. Drift usually means someone
-edited the installed copy instead of the repo.
+Antigravity does not read a rules folder from ~/.gemini - its global rule is the
+single file ~/.gemini/GEMINI.md. So Antigravity gets a managed block written into
+that file: the rule spine plus pointers to the repo. Everything outside the
+markers is left exactly as it was.
 """
 
 import argparse
-import os
 import pathlib
 import platform
-import shutil
+import re
+import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CORE = ROOT / "AGENTS.core.md"
 RULES = sorted((ROOT / "rules").glob("*.md"))
 MERGED = ROOT / "AGENTS.md"
-
 HOME = pathlib.Path.home()
+
+GEMINI = HOME / ".gemini" / "GEMINI.md"
+BEGIN = "<!-- BEGIN agent-governance -->"
+END = "<!-- END agent-governance -->"
+STALE = re.compile(r"AGENTS_v[0-9.]+\.md|WORKSPACE_GUIDELINES\.md")
+
 CLAUDE_IMPORT = "@~/.claude/rules/AGENTS.core.md\n"
 
+WHEN = {
+    "10_execution.md": "planning, scoping, or verifying any task - every session",
+    "20_documents.md": "reading or editing any .md, .docx, .csv, .json",
+    "30_artifacts.md": "naming or creating any artifact",
+    "40_workspace.md": "creating a project, script, or folder",
+    "50_external.md": "any write to Asana, an API, or a system outside git",
+}
 
-def antigravity_rules_dir(workspace=None):
-    """Antigravity moved .agent/rules -> .agents/rules. Honor whichever exists."""
-    base = pathlib.Path(workspace) if workspace else HOME / ".gemini"
-    for name in (".agents", ".agent"):
-        if (base / name).is_dir():
-            return base / name / "rules"
-    return base / ".agents" / "rules"
 
+def gemini_block():
+    rows = "\n".join(f"| `{f.name}` | {WHEN.get(f.name, 'see the file')} |" for f in RULES)
+    return f"""{BEGIN}
+<!-- Managed by install.py. Edit the repo, not this block. -->
+## Agent Operating Contract
 
-def plan(tool, workspace):
-    """Return [(src, dst)] for a tool, or None if the tool isn't present here."""
-    if tool == "antigravity":
-        dst = antigravity_rules_dir(workspace)
-        if not workspace and not (HOME / ".gemini").is_dir():
-            return None
-        return [(f, dst / f.name) for f in [CORE, *RULES]]
+**CRITICAL.** Before acting on the first prompt of any session, read
+`{ROOT / 'AGENTS.core.md'}` and follow it for the whole session.
 
-    if tool == "claude":
-        base = pathlib.Path(workspace) / ".claude" if workspace else HOME / ".claude"
-        if not workspace and not base.is_dir():
-            return None
-        return [(f, base / "rules" / f.name) for f in [CORE, *RULES]]
+You are bound by: **N1** git before any write - **N2** never author and execute a
+script against a source document - **N3** prohibited operations (`errors="ignore"`,
+unanchored prose replace, whole-file overwrite, destructive git, deleting to fix a
+problem) - **N4** evidence, not assertion - **N5** never resolve your own flag -
+**N6** `[x]` means verified - **N7** "I didn't do this" is a correct answer -
+**N8** one concern per run - **N9** subagents inherit all of it - **N10** read
+completely or say you did not - **N11** announce irreversible actions before running.
 
-    if tool == "codex":
-        if workspace:
-            return [(MERGED, pathlib.Path(workspace) / "AGENTS.md")]
-        if not (HOME / ".codex").is_dir():
-            return None
-        return [(MERGED, HOME / ".codex" / "AGENTS.md")]
+Knowing these names is not knowing the rules. Read `AGENTS.core.md` for the text.
 
-    raise SystemExit(f"unknown tool: {tool}")
+Read these from `{ROOT / 'rules'}` when their subject comes up:
+
+| File | Read before |
+|---|---|
+{rows}
+{END}
+"""
 
 
 def read(path):
@@ -78,12 +89,77 @@ def write(src, dst):
     dst.write_text(read(src), encoding="utf-8", newline="\n")
 
 
-def claude_import_ok(workspace):
-    """Claude Code reads CLAUDE.md, not AGENTS.md - it needs the import line."""
-    base = pathlib.Path(workspace) if workspace else HOME / ".claude"
-    md = (base / "CLAUDE.md") if not workspace else (base / "CLAUDE.md")
-    body = read(md) or ""
-    return md, ("AGENTS.core.md" in body)
+def splice(existing, block):
+    """Replace the managed block, preserving everything around it."""
+    if existing is None:
+        return block
+    if BEGIN in existing and END in existing:
+        head, rest = existing.split(BEGIN, 1)
+        _, tail = rest.split(END, 1)
+        return head + block.strip() + tail
+    return existing.rstrip() + "\n\n" + block
+
+
+def plan(tool, workspace):
+    """[(src, dst)] for file-copy tools, or None if the tool isn't on this machine."""
+    if tool == "claude":
+        base = pathlib.Path(workspace) / ".claude" if workspace else HOME / ".claude"
+        if not workspace and not base.is_dir():
+            return None
+        return [(f, base / "rules" / f.name) for f in [CORE, *RULES]]
+    if tool == "codex":
+        if workspace:
+            return [(MERGED, pathlib.Path(workspace) / "AGENTS.md")]
+        if not (HOME / ".codex").is_dir():
+            return None
+        return [(MERGED, HOME / ".codex" / "AGENTS.md")]
+    raise SystemExit(f"unknown tool: {tool}")
+
+
+def git(*args):
+    try:
+        r = subprocess.run(["git", "-C", str(ROOT), *args],
+                           capture_output=True, text=True, timeout=10)
+        return r.stdout.strip() if r.returncode == 0 else None
+    except Exception:
+        return None
+
+
+def doctor():
+    print(f"machine   {platform.system()} {platform.release()} · {platform.machine()}")
+    print(f"python    {platform.python_version()}")
+    print(f"home      {HOME}")
+    print(f"repo      {ROOT}")
+    print(f"branch    {git('rev-parse', '--abbrev-ref', 'HEAD') or '(not a git repo)'}")
+    print(f"remote    {git('remote', 'get-url', 'origin') or '(none)'}")
+    dirty = git("status", "--porcelain")
+    print(f"tree      {'clean' if dirty == '' else 'UNCOMMITTED CHANGES' if dirty else '(unknown)'}")
+    print(f"AGENTS.md {'present' if MERGED.exists() else 'MISSING - run build_agents.py'}")
+    print()
+
+    body = read(GEMINI)
+    if body is None:
+        print(f"[antigravity] {GEMINI} does not exist - install will create it")
+    else:
+        state = "managed block present" if BEGIN in body else "NO managed block - run install"
+        print(f"[antigravity] {GEMINI} · {len(body)} chars · {state}")
+        outside = body.split(BEGIN)[0] + body.split(END)[-1] if BEGIN in body else body
+        for m in set(STALE.findall(outside)):
+            print(f"              STALE reference to {m} - superseded, remove that line by hand")
+    for legacy in (".agent", ".agents"):
+        d = HOME / ".gemini" / legacy / "rules"
+        if d.is_dir() and any(d.iterdir()):
+            print(f"              {d} has files - Antigravity does not read this; safe to delete")
+
+    for tool in ("claude", "codex"):
+        pairs = plan(tool, None)
+        if pairs is None:
+            print(f"[{tool}] not installed on this machine")
+            continue
+        bad = [d for s, d in pairs if read(s) != read(d)]
+        print(f"[{tool}] {len(pairs)} file(s) · "
+              f"{'all match the repo' if not bad else str(len(bad)) + ' MISSING or DRIFTED'}")
+    return 0
 
 
 def main():
@@ -91,21 +167,52 @@ def main():
     ap.add_argument("--tool", choices=["antigravity", "claude", "codex"])
     ap.add_argument("--workspace", help="install into this project instead of globally")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--doctor", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
     if not CORE.exists():
         sys.exit(f"no contract at {ROOT} - run from the governance repo")
+    if args.doctor:
+        return doctor()
     if not MERGED.exists():
         sys.exit("AGENTS.md missing - run: python scripts/build_agents.py")
 
     tools = [args.tool] if args.tool else ["antigravity", "claude", "codex"]
     drift, installed, skipped = [], 0, []
-
-    print(f"source: {ROOT}")
-    print(f"host:   {platform.system()} · {HOME}\n")
+    print(f"source: {ROOT}\nhost:   {platform.system()} · {HOME}\n")
 
     for tool in tools:
+        # Antigravity: a managed block inside the single global rule file.
+        if tool == "antigravity":
+            if args.workspace:
+                skipped.append("antigravity (global only)")
+                continue
+            if not (HOME / ".gemini").is_dir():
+                skipped.append(tool)
+                continue
+            print("[antigravity]")
+            body = read(GEMINI)
+            want = splice(body, gemini_block())
+            if args.check:
+                state = "ok" if body == want else ("MISSING" if body is None else "DRIFTED")
+                if state != "ok":
+                    drift.append(f"antigravity: {GEMINI} {state}")
+                print(f"  {state:8} {GEMINI}")
+            elif args.dry_run:
+                print(f"  would update managed block in {GEMINI}")
+            else:
+                GEMINI.parent.mkdir(parents=True, exist_ok=True)
+                GEMINI.write_text(want, encoding="utf-8", newline="\n")
+                installed += 1
+                print(f"  wrote    {GEMINI} (managed block; rest preserved)")
+            outside = (body or "").split(BEGIN)[0] + (body or "").split(END)[-1]
+            for m in sorted(set(STALE.findall(outside))):
+                print(f"  NOTE     GEMINI.md still references {m} - superseded, "
+                      f"remove that line by hand")
+            print()
+            continue
+
         pairs = plan(tool, args.workspace)
         if pairs is None:
             skipped.append(tool)
@@ -127,12 +234,11 @@ def main():
                 print(f"  wrote    {dst}")
 
         if tool == "claude":
-            md, ok = claude_import_ok(args.workspace)
-            if not ok:
-                msg = f"{md} does not import AGENTS.core.md"
+            md = (pathlib.Path(args.workspace) if args.workspace else HOME / ".claude") / "CLAUDE.md"
+            if "AGENTS.core.md" not in (read(md) or ""):
                 if args.check:
-                    drift.append(f"claude: {msg}")
-                    print(f"  MISSING  {msg}")
+                    drift.append(f"claude: {md} does not import AGENTS.core.md")
+                    print(f"  MISSING  {md} does not import AGENTS.core.md")
                 elif not args.dry_run:
                     md.parent.mkdir(parents=True, exist_ok=True)
                     with md.open("a", encoding="utf-8", newline="\n") as fh:
@@ -156,8 +262,8 @@ def main():
         return 0
 
     if not args.dry_run:
-        print(f"Installed {installed} file(s). Verify with --check, "
-              f"then quote-test rule N9 in each tool.")
+        print(f"Installed {installed} target(s). Verify with --check, "
+              f"then quote-test rule N11 in each tool.")
     return 0
 
 

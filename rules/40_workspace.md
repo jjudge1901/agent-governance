@@ -1,6 +1,6 @@
 # Workspace Rules
 
-Agent Operating Contract v7.1. Loads when creating projects, scripts, or files in
+Agent Operating Contract v7.2. Loads when creating projects, scripts, or files in
 new locations. Assumes `AGENTS.core.md`.
 
 ---
@@ -24,13 +24,22 @@ Only `.git/`, `backlog.md` and `docs/` are created up front. Never create empty 
 
 ## 2. Workspace layout (REQUIRED)
 
+The workspace root is the folder the tool has open — for Antigravity that is
+`~/.gemini`. Inside it:
+
 - Application code → `projects/[name]/`
 - Global utilities → `scripts/`
 - Reference material → `documents/`
 - `knowledge/` is an indexed memory bank for **retrieval only** — no code, no
-  working documents, no governance files. A rule stored in `knowledge/` is loaded
-  by no tool and therefore binds nothing.
-- Never write scripts or outputs to the workspace root.
+  working documents, no governance files.
+- Never write scripts, outputs, or documents to the workspace root. A cluttered
+  root is how project files get mixed into the tool's own state.
+
+**System folders — never create, edit, move, or delete anything inside them:**
+`antigravity/`, `antigravity-ide/`, `antigravity-backup/`,
+`antigravity-browser-profile/`, `config/`, `.agent/`, `.agents/`, `.claude/`,
+`.codex/`. These hold the tool's memory, logs, servers, and configuration. Treat
+every file in them as load-bearing unless the user names one explicitly.
 
 ---
 

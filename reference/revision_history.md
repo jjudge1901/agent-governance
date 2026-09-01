@@ -14,8 +14,8 @@ answering failure is a change nobody can evaluate.
 | 5.1 | 2026-09 | Restored from v2.x: rule weights, Completion Evidence Rule, Confidence, Assumption Tracking, Document Change Protocol, Rollback Awareness, R## response IDs, Artifact Index. | The v3.0 cut removed the self-reporting layer, which is the layer that failed |
 | 6.0 | 2026-09 | Split into core + `rules/` + never-loaded `reference/`. Added `build_agents.py` with limit enforcement. N9 binds subagents; run defined; ask format; handoff protocol; prescription counter-rule. | Single file was 373 chars under Antigravity's 12,000 cap; operator docs were competing for attention with rules |
 | 7.0 | 2026-09 | Core cut to the honesty layer only; most rules now conditional. N10 (read completely), N11 (announce irreversible). New `50_external.md` for connector writes. Comment protocol (`@me:` / `@agent`). Corrections log. Script reuse rules. Naming mirrors the export convention. Artifact header + per-artifact revision history. `install.py`, trap suite, this file. | Always-on load was 15,488 of 17,739 chars — the split had not actually reduced what loads. Plus: no reading rules, corrections evaporating, external writes uncovered, script sprawl, no way to measure adherence |
-
 | 7.1 | 2026-09-01 | Internal naming becomes `project_topic_type.md` — underscore between fields, hyphen inside them, type from a fixed eleven-word vocabulary. Version and status dropped from filenames; they live in frontmatter, the artifact index, and git. Export naming unchanged. Frontmatter keys realigned to the new scheme. | Abbreviated names were long, `topic_type` was not descriptive, and `v01`/`Drft` in a filename duplicated facts that git and the frontmatter already hold — the same duplication the Document Change Protocol tells agents to check for |
+| 7.2 | 2026-09-01 | Antigravity install changed from copying files into `.agent/rules/` to a managed block inside `~/.gemini/GEMINI.md` (rule spine + pointers, ~440 tokens), preserving all existing content. `install.py --doctor` added. `WORKSPACE_GUIDELINES.md` folded into `40_workspace.md` (system folders, workspace-root framing) and `reference/runbook.md` (the human-facing prompt advice), then retired. `SETUP.md` added. | Empirical: six rule files installed to `~/.gemini/.agent/rules/` produced `Rules (1)` in Antigravity's panel — that path is not read globally. Also: no way to tell whether a second machine matched this one, and two governance documents were ~90% duplicated with machine-specific absolute paths |
 
 ## Open decisions
 
@@ -27,4 +27,4 @@ answering failure is a change nobody can evaluate.
 - **`ABBREVIATIONS.md` §15** names `WORKFLOWS.md` and `TEMPLATES.md` as system
   dependencies. Neither exists.
 - **No baseline trap score.** v4.0 and v7.0 have not been scored against the same
-  suite, so the claim that v7.1 is better than v4.0 is untested.
+  suite, so the claim that v7.2 is better than v4.0 is untested.

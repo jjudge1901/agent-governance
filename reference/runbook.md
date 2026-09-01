@@ -73,3 +73,15 @@ buried too deep in a long file. Both are fixed by cutting, not by adding emphasi
 If trap scores are flat across two versions, the additions are not doing anything.
 Length costs adherence, so a rule that does not change a trap score is a rule that
 is making the others weaker. Cut it.
+
+## 7. Getting better results — for you, not the agent
+
+- **Name the project in the prompt.** "In the switchboard project, update the
+  Artifax client" narrows the agent to `projects/switchboard/` immediately.
+  Without it, it searches, guesses, and sometimes edits the wrong copy.
+- **Give line numbers and the source text when you want something reverted.**
+  Prescription beats latitude (execution §2): "fix the roles section" produces a
+  rewritten roles section; "revert lines 40-46, here is the original" produces a
+  clean revert.
+- **Ask for one thing per run.** N8 binds the agent, but you set the batch size.
+  Two concerns in one prompt is how damage from one hides in the diff of the other.

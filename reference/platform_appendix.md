@@ -1,6 +1,6 @@
 # Platform Appendix
 
-Companion to the Agent Operating Contract v7.1. Install, enforcement, and host
+Companion to the Agent Operating Contract v7.2. Install, enforcement, and host
 limits. **Never auto-loaded — nothing here changes a rule.**
 
 ---
@@ -53,13 +53,26 @@ failure mode available. Cloud drives stay out of this entirely.
 
 | Host | Reads | Global scope | Limit |
 |---|---|---|---|
-| **Antigravity** | `.agents/rules/*.md` (legacy `.agent/rules/`), `GEMINI.md` | `~/.gemini/`, `~/.gemini/GEMINI.md` | **12,000 chars per rule file** |
+| **Antigravity** | `~/.gemini/GEMINI.md` globally; `.agents/rules/*.md` only inside an **open workspace** | `~/.gemini/GEMINI.md` — a **single file** | **12,000 chars per rule file** |
 | **Claude Code** | `CLAUDE.md`, `CLAUDE.local.md`, `.claude/rules/*.md` | `~/.claude/` | 4 MiB; adherence drops past ~200 lines/file |
 | **Codex** | `AGENTS.override.md` then `AGENTS.md`, merged root → cwd | `~/.codex/AGENTS.md` | 32 KiB combined |
 
 Claude Code does **not** read `AGENTS.md`. `install.py` adds
 `@~/.claude/rules/AGENTS.core.md` to your `CLAUDE.md` and reports if it is missing.
 Codex reads no `rules/` directory at all, which is why `build_agents.py` exists.
+
+**Antigravity globally reads one file and no folder.** `~/.gemini/.agent/rules/` and
+`~/.gemini/.agents/rules/` are not read unless `~/.gemini` is the open workspace —
+verified empirically: six files placed there produced `Rules (1)` in the panel. So
+Antigravity gets a managed block inside `GEMINI.md` instead: the eleven rule names
+inline, plus absolute pointers to `AGENTS.core.md` and `rules/`. Roughly 440 tokens,
+against a customization budget where 45 skills already consume ~28%. Everything
+outside the `<!-- BEGIN agent-governance -->` markers is preserved untouched.
+
+That budget matters: Antigravity states *"if the budget is exceeded, large
+customizations will be truncated automatically."* Truncation is silent, so the
+pointer form — which costs almost nothing and loads the bulk as a file read — is the
+safer shape here, not just the cheaper one.
 
 `20_documents.md` and `30_artifacts.md` carry `paths:` frontmatter, which Claude
 Code honors natively. Antigravity's activation modes are set in its UI — the docs

@@ -1,6 +1,6 @@
 # AGENTS.md — Agent Operating Contract
 
-**Version 7.1 · Core.** The always-on layer: everything that keeps an agent honest.
+**Version 7.2 · Core.** The always-on layer: everything that keeps an agent honest.
 Craft rules load from `rules/` when they apply. Operator documentation lives in
 `reference/` and is never loaded. Changelog: `reference/revision_history.md`.
 
