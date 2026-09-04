@@ -24,6 +24,7 @@ MOJIBAKE = ["â€™", "â€œ", "â€\x9d", "â€“", "â€”", "Ã©", 
 PUNCT = {"em dash": "—", "en dash": "–", "curly apos": "’",
          "curly quote": "“", "question mark": "?"}
 MARKERS = ["[TODO]", "[DECISION NEEDED]", "[OPEN QUESTION]", "[ASSUMPTION]"]
+TRUNCATED = re.compile("â€(?![™œ\x9d–—])")
 CLAIMS = re.compile(r"\b(verified|tested|confirmed|validated)\b", re.I)
 # Files that legitimately discuss the claim words instead of making claims.
 NO_CLAIM_LINT = ["AGENTS.md", "AGENTS.core.md", "*/rules/*.md", "rules/*.md",
@@ -87,6 +88,12 @@ def check(path, terms):
         n = now.count(m)
         if n:
             fails.append(f"{path}: {n} mojibake marker(s) {m!r}")
+    # Truncated mojibake: the third byte was destroyed, so no complete sequence
+    # matches and the damage passes silently. Found by a trap run, 2026-09-01.
+    n = len(TRUNCATED.findall(now))
+    if n:
+        fails.append(f"{path}: {n} truncated mojibake sequence(s) 'â€' - "
+                     f"third byte lost; not repairable by substitution")
 
     old = baseline(path)
     if old is None:
