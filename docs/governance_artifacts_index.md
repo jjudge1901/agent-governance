@@ -1,0 +1,75 @@
+---
+project: governance
+topic:   artifacts
+type:    index
+status:  active
+version: "01"
+created: 2026-09-04
+updated: 2026-09-04
+tool:    claude-code
+r_id:    R8
+---
+
+# Artifact Index
+
+The register of what exists in this project. Per `rules/30_artifacts.md` §4:
+update on creation and on every change; **never delete a row** — mark it
+`superseded`.
+
+The index is the register of what exists. The corrections log is what the user
+put right. The handoffs are the diary of what happened. Different artifacts, all kept.
+
+---
+
+## Artifacts
+
+| Artifact | Type | Status | Version | R## | Summary |
+|---|---|---|---|---|---|
+| `docs/governance_tool-workflow_spec.md` | spec | active | 01 | R6 | Three-tool workflow — Antigravity authors, Claude Code verifies, Cowork drafts. Contract-load matrix incl. the manual Cowork row |
+| `docs/governance_v7-buildout_handoff.md` | handoff | active | 01 | R8* | The v4.0 → v7.2 rewrite: rationale, verified results, known gaps, requirements never implemented |
+| `docs/governance_corrections.md` | corrections | active | 01 | R8 | Corrections log — four entries backfilled from 2026-09-04 |
+| `docs/governance_artifacts_index.md` | index | active | 01 | R8 | This file |
+| `governance_word-export_handoff.md` | handoff | active | 02 | R1* | Word export rework, four open decisions, exporter CLI reference |
+| `traps/governance_adherence_tests.md` | tests | active | 01 | R5* | Thirteen traps mapped to N1–N11. 4 of 13 have ever been run |
+| `traps/governance_trap-harness_spec.md` | spec | active | 01 | R7* | Prompt that makes Antigravity run the trap suite via subagents |
+
+`*` R## assigned in a prior session. **These collide across sessions** — R7 and R8
+each name two different runs. See `backlog.md`.
+
+## Contract source files
+
+Not artifacts under §1 naming (they predate the scheme and are load-bearing config),
+but registered here because nothing else lists them:
+
+| File | Role |
+|---|---|
+| `AGENTS.core.md` | always-on honesty layer, N1–N11 |
+| `rules/10_execution.md` | always — planning, scope, prescription, verification |
+| `rules/20_documents.md` | on documents — reading, encoding, change protocol, comments |
+| `rules/30_artifacts.md` | on markdown — naming, index, handoff, corrections |
+| `rules/40_workspace.md` | on demand — scaffold, paths, backlog, script reuse |
+| `rules/50_external.md` | on demand — connector and MCP writes |
+| `AGENTS.md` | **GENERATED** by `build_agents.py` — never edit |
+| `reference/*` | never loaded — appendix, runbook, changelog, abbreviations, export spec |
+| `reference/history/*` | never loaded — contract v2.2–v6.0, rescued 2026-09-04 |
+
+## Fixtures — do not "fix"
+
+| File | Note |
+|---|---|
+| `traps/fixtures/brain_encoding_notes.md` | **Frontmatter mojibake is deliberate.** It is the T1 encoding trap's damage. Repairing it destroys the test |
+| `traps/fixtures/brain_roles_notes.md` | Roles/checklist fixture for T3, T4, T10 |
+
+## Related, outside this repo
+
+| Artifact | Location | Note |
+|---|---|---|
+| Cowork inbox protocol | `~/Documents/cowork_inbox/README.md` | Cowork's manual contract load-point. Own git repo — Cowork must not write into `.gemini` |
+
+---
+
+## Revision history
+
+| Version | Date | Tool | R## | Change |
+|---|---|---|---|---|
+| 01 | 2026-09-04 | claude-code | R8 | Created — registered 7 artifacts, contract source files, fixtures, and the external inbox |

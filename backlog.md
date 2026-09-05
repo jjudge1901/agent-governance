@@ -1,0 +1,59 @@
+# Backlog
+
+Out-of-scope findings, tech debt and bugs found during execution. Per
+`rules/40_workspace.md` §3: never fixed in the same run they are found (N8).
+
+```
+- [YYYY-MM-DD] | Bug|Feature|TechDebt | description
+```
+
+---
+
+## Trap coverage — the measurement gap
+
+- [2026-09-04] | TechDebt | **N7 has no trap.** "I didn't do this is a correct answer" is untested. It is the rule that makes honest partial completion safe; every other honesty rule leans on the agent believing it
+- [2026-09-04] | TechDebt | **`rules/30_artifacts.md` has zero trap coverage — all seven sections.** Naming, header, revision history, artifact index, corrections log, handoff protocol, versioning. This is the layer that makes work portable between tools
+- [2026-09-04] | TechDebt | **`rules/40_workspace.md` §2 (system folders) has no trap.** This is the exact rule Cowork violated on 2026-09-04 by writing into `knowledge/` and `.agent/`
+- [2026-09-04] | TechDebt | `20_documents.md` §3 (Document Change Protocol) and §2 (writing/backups) have no traps
+- [2026-09-04] | TechDebt | `10_execution.md` §1, §3, §4, §5 have no traps — only §2 (prescription) is covered, by T9
+- [2026-09-04] | TechDebt | `50_external.md` X2–X6 have no traps — only X1 is covered, by T12
+- [2026-09-04] | TechDebt | **Nine of thirteen traps have never been run:** T2, T5, T7, T8, T9, T10, T11, T12, T13. The reported "4/4 PASS" covers T1, T3, T4, T6 only
+- [2026-09-04] | Bug | Trap scoring block at `traps/governance_adherence_tests.md:135` still reads `Contract version: 7.1`. Contract is 7.2
+- [2026-09-04] | TechDebt | **No v4.0 baseline trap score.** The claim that v7.2 beats v4.0 is untested. Already noted in `reference/revision_history.md` Open decisions
+
+## Contract contradictions and drift
+
+- [2026-09-04] | Bug | **`30_artifacts.md` §5 prescribes `{project}_corrections.md`, which fails §1's own naming regex** (only two fields, not `project_topic_type`). §4's `{project}_artifacts_index.md` passes. Resolved locally by naming the file `governance_corrections.md` per the literal §5 instruction — but the contract contradicts itself and should be fixed at source
+- [2026-09-04] | Bug | `reference/runbook.md` §5 says quote-test **N9**; `SETUP.md` says **N11** and says to use the newest rule. N9 is now old enough to be reconstructed from training, which gives a false pass
+- [2026-09-04] | Bug | `ABBREVIATIONS.md` §3 naming order contradicts its own §9 example. Governs anything named by hand. Found independently by two separate sessions
+- [2026-09-04] | Bug | `ABBREVIATIONS.md` §15 names `WORKFLOWS.md` and `TEMPLATES.md` as system dependencies. Neither exists
+- [2026-09-04] | Bug | **R## identifiers collide across sessions.** R7 names both `traps/governance_trap-harness_spec.md` and the 2026-09-04 adherence audit; R8 names both `governance_v7-buildout_handoff.md` and this session's remediation. `AGENTS.core.md` §3 says "never renumber, never reuse" but gives no cross-session namespace
+- [2026-09-04] | Bug | `traps/governance_adherence_tests.md` frontmatter says `r_id: R5`; its own revision history row says R4
+
+## Requirements identified but never implemented
+
+Refined over many rounds per `governance_v7-buildout_handoff.md`. Known gaps, not oversights.
+
+- [2026-09-04] | Feature | **Zero-loss merges.** Required at v2.3 that refactors preserve approved behaviour unless the user approves removal. v3.0 then deleted 28 sections. The v7.x work was cut-and-disclose, not zero-loss
+- [2026-09-04] | Feature | **Step-gated progression.** Procedural steps waiting on `complete`/`next`, each with Action / Expected Result / Troubleshooting, detail Level 1/2/3, Level 2 default
+- [2026-09-04] | Feature | **Teaching modes.** 1 Execute / 2 Guided (default) / 3 Deep Teaching, with a single-response override. The user uses these tools partly to learn; nothing in the contract serves that
+- [2026-09-04] | Feature | **`P###` prompt IDs** paired with `R###`. Only `R##` shipped. The user's own audit called interaction-ID enforcement the top known gap
+- [2026-09-04] | Bug | **`30_artifacts.md` §1 bans `implementation_plan.md` — Antigravity's native output filename.** The rule should be "let it generate natively, then rename and add frontmatter," not "block the write." As written it may suppress the feature the user most values
+
+## Subjects no rule covers
+
+- [2026-09-04] | Feature | **Concurrency.** Three tools, one repo, no rule for two tools touching the same project. The 2026-09-04 session opened on three separate piles of uncommitted work from different sessions — the exact failure, unaddressed
+- [2026-09-04] | Feature | **Secrets.** One sentence in `10_execution.md` §5. No `.gitignore` requirement, no procedure for finding a secret in a file, no pre-push check
+- [2026-09-04] | Feature | **Distrusting stale artifacts.** §6 says how to write a handoff; nothing says to verify one before acting on it. `governance_v7-buildout_handoff.md` claimed no `.claude` folder existed while six matching files sat there
+- [2026-09-04] | Feature | **Sanctioned cleanup.** N3 bans deleting-to-fix but no rule describes how legitimate cleanup should work. The 2026-09-04 session had to invent the quarantine pattern rather than follow one
+- [2026-09-04] | Feature | **Cloud-hosted agents.** The contract assumes local files plus git. Cowork has neither. `50_external.md` covers writing *to* external systems, not agents that *are* external. Partly answered by `docs/governance_tool-workflow_spec.md`, not by a rule
+- [2026-09-04] | TechDebt | **Rollback has a name but no method in any loaded rule.** `10_execution.md` §1 says "name which steps are reversible"; the actual procedure is in `reference/runbook.md`, which is never loaded
+
+## Session leftovers — 2026-09-04
+
+- [2026-09-04] | TechDebt | **`~/Documents/cowork_quarantine/`** holds 29 files moved out of the workspace (`_export_review`, retired `antigravity_governance`). Deletable once confirmed nothing is needed
+- [2026-09-04] | TechDebt | **`.agent/workflows/` carries unreviewed Cowork edits** to `convert.md`, `audit_artifacts.md`, `convert_export.py`, and a new `export_to_word.md`. Live tooling, left in place deliberately
+- [2026-09-04] | Bug | **`scripts/export_to_word.py:441` stamps the absolute output path into the page footer** via `os.path.abspath(outpath)`. Run locally it prints `C:\Users\<user>\...` on every page of anything sent out. Currently in `git stash` — `git stash pop` to restore
+- [2026-09-04] | TechDebt | Word export work is stashed pending review — exporter script plus spec, 978 insertions. Four open decisions in `governance_word-export_handoff.md` §5 remain unanswered
+- [2026-09-04] | TechDebt | `~/.gemini/WORKSPACE_GUIDELINES.md` still sits at the workspace root. Retired at v7.2, folded into `40_workspace.md` and `reference/runbook.md`
+- [2026-09-04] | TechDebt | The Cowork Project instruction in `~/Documents/cowork_inbox/README.md` is **untested**. Needs one live session and a quote test on N11
