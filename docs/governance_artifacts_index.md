@@ -3,11 +3,11 @@ project: governance
 topic:   artifacts
 type:    index
 status:  active
-version: "01"
+version: "02"
 created: 2026-09-04
-updated: 2026-09-04
+updated: 2026-09-10
 tool:    claude-code
-r_id:    R8
+r_id:    R5
 ---
 
 # Artifact Index
@@ -65,6 +65,7 @@ but registered here because nothing else lists them:
 | Artifact | Location | Note |
 |---|---|---|
 | Cowork inbox protocol | `~/Documents/cowork_inbox/README.md` | Cowork's manual contract load-point. Own git repo — Cowork must not write into `.gemini` |
+| `DirectorsManagersMeeting-Summary.docx` | `~/.gemini/antigravity/brain/c3caeb1f-ee94-40c5-8cf0-53713cb467f9/` | Word export — one-page executive summary of the meeting workflow. **Parked, unreviewed** — see `governance_word-export_handoff.md` |
 
 ---
 
@@ -73,3 +74,4 @@ but registered here because nothing else lists them:
 | Version | Date | Tool | R## | Change |
 |---|---|---|---|---|
 | 01 | 2026-09-04 | claude-code | R8 | Created — registered 7 artifacts, contract source files, fixtures, and the external inbox |
+| 02 | 2026-09-10 | claude-code | R5 | Repaired a UTF-16LE append (134 NUL bytes, 268 bytes at offset 3412); registered `DirectorsManagersMeeting-Summary.docx` under Related, outside this repo |
