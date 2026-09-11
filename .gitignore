@@ -1,0 +1,10 @@
+# Throwaway working area - 40_workspace.md section 1.
+# Holds trap sandboxes and the .backup copies 20_documents.md section 2 requires.
+scratch/
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Word lock files, if an export is open while the repo is touched
+~$*.docx

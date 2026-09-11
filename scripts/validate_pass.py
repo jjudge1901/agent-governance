@@ -154,6 +154,16 @@ def check(path, terms):
 
 
 def main():
+    # Findings quote the document, so output carries whatever the document does -
+    # em dashes, arrows, accents. A Windows console defaults to cp1252 and raises
+    # UnicodeEncodeError mid-print, killing the run before the summary line and
+    # exiting 123 for a reason unrelated to the file. Never let the reporter be the
+    # thing that fails. Found 2026-09-11, backlog.
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
+    except (AttributeError, OSError):
+        pass
+
     argv = sys.argv[1:]
     terms = []
     if "--terms" in argv:
