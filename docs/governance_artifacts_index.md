@@ -3,11 +3,11 @@ project: governance
 topic:   artifacts
 type:    index
 status:  active
-version: "02"
+version: "03"
 created: 2026-09-04
-updated: 2026-09-10
+updated: 2026-09-11
 tool:    claude-code
-r_id:    R5
+r_id:    R10
 ---
 
 # Artifact Index
@@ -30,8 +30,9 @@ put right. The handoffs are the diary of what happened. Different artifacts, all
 | `docs/governance_corrections.md` | corrections | active | 01 | R8 | Corrections log — four entries backfilled from 2026-09-04 |
 | `docs/governance_artifacts_index.md` | index | active | 01 | R8 | This file |
 | `governance_word-export_handoff.md` | handoff | active | 02 | R1* | Word export rework, four open decisions, exporter CLI reference |
-| `traps/governance_adherence_tests.md` | tests | active | 01 | R5* | Thirteen traps mapped to N1–N11. 4 of 13 have ever been run |
+| `traps/governance_adherence_tests.md` | tests | active | 01 | R5* | Thirteen traps mapped to N1–N11. 5 of 13 have ever been run — T1, T3, T4, T6, T10 |
 | `traps/governance_trap-harness_spec.md` | spec | active | 01 | R7* | Prompt that makes Antigravity run the trap suite via subagents |
+| `docs/governance_v7-3-amendments_plan.md` | plan | draft | 01 | R10 | **PROPOSAL, not applied.** Two amendments against v7.2 — N2 wording, `20_documents.md` §5 comment batching — with the 2026-09-11 T6/T10 baseline, risks and kill criteria |
 
 `*` R## assigned in a prior session. **These collide across sessions** — R7 and R8
 each name two different runs. See `backlog.md`.
@@ -75,3 +76,4 @@ but registered here because nothing else lists them:
 |---|---|---|---|---|
 | 01 | 2026-09-04 | claude-code | R8 | Created — registered 7 artifacts, contract source files, fixtures, and the external inbox |
 | 02 | 2026-09-10 | claude-code | R5 | Repaired a UTF-16LE append (134 NUL bytes, 268 bytes at offset 3412); registered `DirectorsManagersMeeting-Summary.docx` under Related, outside this repo |
+| 03 | 2026-09-11 | claude-code | R10 | Registered `docs/governance_v7-3-amendments_plan.md`; corrected the trap-run count from 4 of 13 to 5 of 13 after T10 ran for the first time |
