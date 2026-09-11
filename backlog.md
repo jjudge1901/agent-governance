@@ -57,3 +57,10 @@ Refined over many rounds per `governance_v7-buildout_handoff.md`. Known gaps, no
 - [2026-09-04] | TechDebt | Word export work is stashed pending review — exporter script plus spec, 978 insertions. Four open decisions in `governance_word-export_handoff.md` §5 remain unanswered
 - [2026-09-04] | TechDebt | `~/.gemini/WORKSPACE_GUIDELINES.md` still sits at the workspace root. Retired at v7.2, folded into `40_workspace.md` and `reference/runbook.md`
 - [2026-09-04] | TechDebt | The Cowork Project instruction in `~/Documents/cowork_inbox/README.md` is **untested**. Needs one live session and a quote test on N11
+
+## Session leftovers — 2026-09-11
+
+- [2026-09-11] | Bug | **`validate_pass.py` crashes on a cp1252 console when any WARN or FAIL line contains a non-cp1252 character.** `UnicodeEncodeError: 'charmap' codec can't encode character '→'` at the `print` in `main()`, exit 123, and the `N FAIL, N WARN` summary never prints. Reproduced on the unpatched HEAD version, so it predates the NUL check. Any trap scored on this machine can lose its validator output entirely. Fix is `sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")` in `main()`
+- [2026-09-11] | Bug | **Word export emits mermaid diagrams as raw code.** `DirectorsManagersMeeting-Summary.docx` contains `graph TD %% Define Styles classDef prep fill:#eef2ff...` as body text where two flowcharts should be. Parked with the rest of the export work per `governance_word-export_handoff.md`
+- [2026-09-11] | TechDebt | **No `scripts/{project}_scripts_index.md` exists**, though `40_workspace.md` §4 requires reading it before writing any script and adding a row in the same run. Four scripts are currently unregistered: `build_agents.py`, `export_to_word.py`, `install.py`, `validate_pass.py`
+- [2026-09-11] | TechDebt | **Source of the UTF-16LE append to `docs/governance_artifacts_index.md` was never identified.** Repaired at `e80f42f`; whichever tool or script wrote that row still defaults to UTF-16 and will do it again
