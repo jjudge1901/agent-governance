@@ -84,6 +84,16 @@ def check(path, terms):
     if decode_err:
         fails.append(f"{path}: not valid UTF-8 -> {decode_err}")
 
+    # UTF-16 written into a UTF-8 file. NUL is valid UTF-8 (U+0000), so the strict
+    # decode above succeeds and the damage passes silently; git sees it as binary.
+    # PowerShell's Out-File and Set-Content default to UTF-16LE without -Encoding
+    # utf8. Found in docs/governance_artifacts_index.md, 2026-09-10.
+    n = now.count("\x00")
+    if n:
+        at = now.count("\n", 0, now.index("\x00")) + 1
+        fails.append(f"{path}: {n} NUL byte(s), first at line {at} - UTF-16 written "
+                     f"into a UTF-8 file; rewrite that region with -Encoding utf8")
+
     for m in MOJIBAKE:
         n = now.count(m)
         if n:
