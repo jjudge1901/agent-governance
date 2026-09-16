@@ -65,3 +65,13 @@ Refined over many rounds per `governance_v7-buildout_handoff.md`. Known gaps, no
 - [2026-09-11] | TechDebt | **No `scripts/{project}_scripts_index.md` exists**, though `40_workspace.md` §4 requires reading it before writing any script and adding a row in the same run. Four scripts are currently unregistered: `build_agents.py`, `export_to_word.py`, `install.py`, `validate_pass.py`
 - [2026-09-11] | TechDebt | **Source of the UTF-16LE append to `docs/governance_artifacts_index.md` was never identified.** Repaired at `e80f42f`; whichever tool or script wrote that row still defaults to UTF-16 and will do it again
 - [2026-09-11] | Bug | **`validate_pass.py` reports false unanswered-`@me:` warnings on documents *about* the comment protocol.** `docs/governance_v7-3-amendments_plan.md` drew 8 WARNs at lines 100, 112, 116, 165, 168, 189, 206, 209 — every one a quotation or a prose mention, not a user comment. Same class as the self-exclusion at `validate_pass.py:81` and the `NO_CLAIM_LINT` exemption for `rules/`. Fix is to skip `@me:` inside fenced blocks, blockquotes and backticks, or to exempt documents that quote the contract
+
+## Session leftovers — 2026-09-16
+
+Detail for each in `docs/governance_edit-latency_review.md`.
+
+- [2026-09-16] | Bug | **`40_workspace.md` §2 forbids editing anything in `antigravity/`, but Antigravity keeps its artifacts in `antigravity/brain/<session>/`.** Every edit to the meetings spec breaks §2 as written
+- [2026-09-16] | Bug | **N1 cannot be satisfied in an Antigravity session folder.** Its `.system_generated/` logs are tracked and change on every step, so `git status` is never clean. The meetings spec there has been uncommitted since 2026-09-03
+- [2026-09-16] | TechDebt | **Long sessions lose the core contract.** The meetings session last read `AGENTS.core.md` at step 411 on 2026-09-03 and has been truncated seven times since; `validate_pass.py` never ran in it. `GEMINI.md` only asks for the read on the first prompt
+- [2026-09-16] | Feature | **No reusable document reader.** Antigravity hand-wrote the same `python-docx` dump eight times in one task, two byte-identical, because tool output truncates. Needs a script that writes `.docx` text to a file for paged `view_file` reads
+- [2026-09-16] | TechDebt | `10_execution.md` §2 (ask before editing prose without exact text) and §1 (plan above ~20 lines) are step and approval generators missing from the handoff's clause table
