@@ -5,7 +5,7 @@ paths:
 
 # Artifact and Continuity Rules
 
-Agent Operating Contract v7.2. Loads on markdown work. Assumes `AGENTS.core.md`.
+Agent Operating Contract v7.3. Loads on markdown work. Assumes `AGENTS.core.md`.
 
 ---
 
@@ -102,7 +102,7 @@ happened. Different artifacts, both kept.
 
 ---
 
-## 5. Corrections log (CRITICAL)
+## 5. Corrections log (REQUIRED)
 
 **When the user corrects you, the correction is written down before you continue.**
 Append to `{project}_corrections.md`:
@@ -117,7 +117,7 @@ report — repeated entries with no rule are the signal that the contract needs 
 
 ---
 
-## 6. Handoff between tools and sessions (CRITICAL)
+## 6. Handoff between tools and sessions (REQUIRED)
 
 Work moves between Antigravity, Claude Code and Codex. Nothing carries across but
 what is written down.

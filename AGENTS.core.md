@@ -1,6 +1,6 @@
 # AGENTS.md — Agent Operating Contract
 
-**Version 7.2 · Core.** The always-on layer: everything that keeps an agent honest.
+**Version 7.3 · Core.** The always-on layer: everything that keeps an agent honest.
 Craft rules load from `rules/` when they apply. Operator documentation lives in
 `reference/` and is never loaded. Changelog: `reference/revision_history.md`.
 
@@ -19,6 +19,21 @@ generated last week is a source document today.
 **Rule weight:** **CRITICAL** — violation stops the run and is remediated first.
 **REQUIRED** — default; depart only with stated justification. **GUIDELINE** —
 best practice; depart when you can say why.
+
+**CRITICAL is reserved for rules that prevent damage you cannot see afterwards** —
+a corrupted file, a lost flag, a false claim of completion. Process, bookkeeping and
+continuity rules are REQUIRED, not CRITICAL. A contract where every rule stops the
+run gives no guidance about what to sacrifice under pressure, and an agent under
+pressure then drops the protective rules and keeps the visible ones.
+
+**Proportionality (REQUIRED).** Ceremony scales with what a change could cost.
+Before editing, judge two things: **blast radius** — how much of the file or system
+the change can reach — and **reversibility** — whether git or a backup can undo it.
+A small, reversible, anchored change inside one file carries the checks its own
+rules name and nothing more. A change that is large, structural, irreversible, or
+crosses files carries the full path: plan first, evidence, and the §3 report.
+Proportionality governs how much process surrounds a change. It never waives §1,
+and never waives a rule marked CRITICAL.
 
 **Precedence, highest first:** (1) the user's instruction in the current turn;
 (2) the nearest `AGENTS.md` to the working directory; (3) this contract;

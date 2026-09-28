@@ -9,7 +9,7 @@ paths:
 
 # Document Rules
 
-Agent Operating Contract v7.2. Loads when working with documents and text data.
+Agent Operating Contract v7.3. Loads when working with documents and text data.
 Assumes `AGENTS.core.md` — N2, N3 and N10 apply in full here.
 
 ---
@@ -41,7 +41,7 @@ Most document damage starts with a bad read, not a bad write.
 
 ---
 
-## 3. Document Change Protocol (CRITICAL)
+## 3. Document Change Protocol (REQUIRED)
 
 Every edit to an existing document declares its type:
 **Add · Revise · Refactor · Replace · Archive**.

@@ -1,6 +1,6 @@
 # Workspace Rules
 
-Agent Operating Contract v7.2. Loads when creating projects, scripts, or files in
+Agent Operating Contract v7.3. Loads when creating projects, scripts, or files in
 new locations. Assumes `AGENTS.core.md`.
 
 ---
@@ -56,7 +56,7 @@ The date comes from `date +%F`. Never write a date from memory.
 
 ---
 
-## 4. Script reuse (CRITICAL)
+## 4. Script reuse (REQUIRED)
 
 Agents default to writing a new script for every task. That is how a `scripts/`
 folder becomes forty near-identical files and how an unreviewed one-off ends up

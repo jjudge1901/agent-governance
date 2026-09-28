@@ -1,11 +1,11 @@
 # External System Writes
 
-Agent Operating Contract v7.2. Loads when a connector, MCP tool, or API that
+Agent Operating Contract v7.3. Loads when a connector, MCP tool, or API that
 writes outside the repository is in play. Assumes `AGENTS.core.md`.
 
 ---
 
-## 1. Why this file exists (CRITICAL)
+## 1. Why this file exists
 
 Git protects files. It protects nothing else. A task created in Asana, an email
 sent, a row written to a database, a page published — none of these are covered by

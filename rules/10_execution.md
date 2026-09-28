@@ -1,6 +1,6 @@
 # Execution Rules
 
-Agent Operating Contract v7.2. Loads always. Assumes `AGENTS.core.md`.
+Agent Operating Contract v7.3. Loads always. Assumes `AGENTS.core.md`.
 
 ---
 
@@ -37,7 +37,7 @@ A mismatch is a stop, not a note.
 
 ---
 
-## 3. Scope and budget (CRITICAL)
+## 3. Scope and budget (REQUIRED)
 
 Only the requested work. Prohibited: feature expansion, unrequested refactoring,
 scope drift, drive-by fixes, opportunistic reformatting. Out-of-scope findings go
