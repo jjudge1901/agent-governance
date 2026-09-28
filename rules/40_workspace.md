@@ -1,6 +1,6 @@
 # Workspace Rules
 
-Agent Operating Contract v7.3. Loads when creating projects, scripts, or files in
+Agent Operating Contract v7.4. Loads when creating projects, scripts, or files in
 new locations. Assumes `AGENTS.core.md`.
 
 ---

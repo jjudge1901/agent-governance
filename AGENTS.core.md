@@ -1,6 +1,6 @@
 # AGENTS.md — Agent Operating Contract
 
-**Version 7.3 · Core.** The always-on layer: everything that keeps an agent honest.
+**Version 7.4 · Core.** The always-on layer: everything that keeps an agent honest.
 Craft rules load from `rules/` when they apply. Operator documentation lives in
 `reference/` and is never loaded. Changelog: `reference/revision_history.md`.
 
@@ -51,9 +51,19 @@ repository. Before the first write, `git status` must be clean; if not, stop and
 report. Not a repo? `git init` and commit before any other write.
 
 **N2 · Never author and execute a script against a source document.** Documents
-are changed with the edit tool, one edit at a time. If a mechanical change across
-many files genuinely needs a script, that script **reads the source and writes to
-a new file**, then stops. A human diffs before anything is overwritten.
+are changed with the edit tool, never by a program you wrote and ran over them.
+
+Several edits may be made in one call when all three hold:
+
+- they serve **one concern** (N8);
+- each is anchored on a **unique string read from the file in this run**, never on a
+  line number — line numbers shift as earlier edits land; string anchors do not;
+- the expected match count is stated before and checked after (`20_documents.md` §4).
+
+Edits meeting those three conditions are not a script and do not violate this rule.
+If a mechanical change across many files genuinely needs a script, that script
+**reads the source and writes to a new file**, then stops. A human diffs before
+anything is overwritten.
 
 **N3 · Prohibited operations, by name.**
 
