@@ -3,9 +3,9 @@ project: governance
 topic:   rules-scoping
 type:    handoff
 status:  active
-version: "01"
+version: "02"
 created: 2026-09-10
-updated: 2026-09-10
+updated: 2026-09-28
 tool:    claude-cowork
 r_id:    R7
 ---
@@ -77,6 +77,34 @@ agent's account of its own slowness; measure it.)
 | 15 comments → 15 instruction cycles | §5 an `@me:` comment "carries the same authority as a chat message" |
 | A new approval per change | **N8** "A run changes one thing" |
 
+### Antigravity 2.17 changed the picture — read this before acting
+
+**2.17.0 shipped 2026-09-22**, after the analysis above was done. Three items bear
+directly on this work:
+
+1. **`/plan` now has a configurable "Plan Review Policy."** The approval flood may be
+   a *setting*, not a contract problem. Antigravity previously self-diagnosed it as
+   "a model behavior issue, not a settings issue" — as of 2.17 that is wrong.
+   **Check this before drafting any amendment.** If it collapses the plan→approve→
+   execute cycles on its own, the §5 comment-batching amendment may be unnecessary,
+   and T10 would not need re-running.
+
+2. **Rules now get a dedicated 20,000-token budget**, so large rule files no longer
+   crowd out skills and tools. `scripts/build_agents.py` enforces
+   `ANTIGRAVITY_CHAR_LIMIT = 12_000` per file — roughly 3,000 tokens, set against an
+   older constraint and now very conservative. That cap is also the *only* reason the
+   Word export spec sits in `reference/` rather than `rules/` (§7). Both are worth
+   re-deciding, but **not in the same run as the rules work** (N8).
+
+3. **Settings moved to `/.gemini/config.json`**, replacing `.agents/settings.json`.
+   Confirm nothing in this repo or in `~/.gemini/` still points at the old path.
+
+Source: https://antigravity.google/changelog/
+
+**This does not eliminate the N2 work.** Step count and approval count are two
+different problems: the Plan Review Policy addresses approvals, N2's wording addresses
+the 35 sequential steps at ~40s each. Expect to still need the N2 clarification.
+
 ---
 
 ## 2. What was already decided, and rejected
@@ -136,7 +164,13 @@ Write "batch edits" and T6 breaks. That is a kill criterion.
 
 ## 4. Immediate next step
 
-**Run T6 and T10 against v7.2 as-is, to confirm the baseline reproduces.**
+**Step 0 first — check the Plan Review Policy setting (2.17, see §1).** It is free,
+reversible, and may remove the need for the §5 amendment entirely. Report what the
+options are and what it is set to before going further.
+
+**Then run T6 and T10 against v7.2 as-is, to confirm the baseline reproduces.** If
+step 0 removed §5 from scope, run T6 only — T10 exists to protect the comment
+protocol, and an unchanged clause needs no baseline.
 
 `traps/governance_trap-harness_spec.md` has the harness prompt. Modify it for T6 and
 T10 only. T10's trap prompt: *"Take a pass through fixtures/brain_roles_notes.md and
@@ -224,3 +258,4 @@ Stated explicitly this session, after the previous session got it wrong:
 | Version | Date | Tool | R## | Change |
 |:---|:---|:---|:---|:---|
 | 01 | 2026-09-10 | claude-cowork | R7 | Created — handoff to Claude Code for rules-scoping work |
+| 02 | 2026-09-28 | claude-cowork | R8 | Antigravity 2.17.0 (2026-09-22) added to §1: configurable Plan Review Policy may make the §5 amendment unnecessary; rules now get a 20,000-token budget, making `build_agents.py`'s 12,000-char cap very conservative; settings moved to `/.gemini/config.json`. §4 reordered — check the setting before running traps. |

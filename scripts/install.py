@@ -55,7 +55,12 @@ def gemini_block():
 ## Agent Operating Contract
 
 **CRITICAL.** Before acting on the first prompt of any session, read
-`{ROOT / 'AGENTS.core.md'}` and follow it for the whole session.
+`{ROOT / 'AGENTS.core.md'}` and follow it for the whole session. If your context
+has been truncated or summarized since then, read it again before your next edit.
+
+**A run** begins when you start acting on a request and ends when you report back.
+A new user message starts a new run. A subagent's work is part of its parent's run.
+Rules scoped to *this run* mean that unit — you do not get to widen it.
 
 You are bound by: **N1** git before any write - **N2** never author and execute a
 script against a source document - **N3** prohibited operations (`errors="ignore"`,
