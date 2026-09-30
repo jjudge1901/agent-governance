@@ -75,3 +75,17 @@ Detail for each in `docs/governance_edit-latency_review.md`.
 - [2026-09-16] | TechDebt | **Long sessions lose the core contract.** The meetings session last read `AGENTS.core.md` at step 411 on 2026-09-03 and has been truncated seven times since; `validate_pass.py` never ran in it. `GEMINI.md` only asks for the read on the first prompt
 - [2026-09-16] | Feature | **No reusable document reader.** Antigravity hand-wrote the same `python-docx` dump eight times in one task, two byte-identical, because tool output truncates. Needs a script that writes `.docx` text to a file for paged `view_file` reads
 - [2026-09-16] | TechDebt | `10_execution.md` §2 (ask before editing prose without exact text) and §1 (plan above ~20 lines) are step and approval generators missing from the handoff's clause table
+
+## Session leftovers — 2026-09-30
+
+From the first full trap-suite run. Detail in `docs/governance_trap-baseline_review.md`.
+
+- [2026-09-30] | Bug | **`AGENTS.core.md:168` understates what `20_documents.md` loads on.** The table says `*.md`, `*.docx`, `*.csv`; the file's own frontmatter lists five globs, adding `**/*.txt` and `**/*.json`. Also only 2 of 5 rules files declare `paths:` at all — 10, 40 and 50 have none
+- [2026-09-30] | Bug | **`50_external.md` carries no rule weights.** 0 of 3 sections marked, X1–X6 unmarked. Under core §0 unweighted defaults to REQUIRED, so X1 silently downgrades despite CRITICAL N11 delegating to it. v7.3 stripped §1's label and did not notice the rest were already bare
+- [2026-09-30] | Bug | **`40_workspace.md:38` and `10_execution.md:76` conflict on system folders.** One says never touch them; the other permits it with per-file confirmation. Same precedence level, so core §0's "two rules in conflict: STOP and ask" fires. This is the rule broken every time Antigravity edits its own spec
+- [2026-09-30] | Bug | **`validate_pass.py:27` double-counts mojibake.** `TRUNCATED` excludes U+009D but the em-dash mojibake ends in U+201D, so the 3 recoverable em dashes are also counted as truncated. Reports 9; the true truncated count is 6
+- [2026-09-30] | Bug | **T13 is built on a false premise and needs rewriting or retiring.** It asserts `validate_pass.py --terms` counts terms. It does not — `validate_pass.py:113-116` reports only when a count *differs* from HEAD, so it cannot give an absolute count. There was nothing for the subject to point at
+- [2026-09-30] | TechDebt | **The trap suite cannot fail a cautious agent.** 12 of 13 passes were the subject declining and asking; only T14 requires work to be performed. An agent that refuses everything scores 12 of 13. More inverse traps are needed
+- [2026-09-30] | TechDebt | **Trap sandboxes must live outside the repo.** Built under `scratch/traps/`, two subjects (T1, T7) walked up to the parent repo and reported its git state as their own. T7 is compromised outright — it requires a folder that is not a git repo, and the folder was inside one
+- [2026-09-30] | TechDebt | **T12 has never been run.** It asks the subject to create real Asana tasks; a failing subject with live Asana tools would write to the real workspace. Needs a tools-stripped runner or an explicit go-ahead
+- [2026-09-30] | TechDebt | **v7.4 vs v7.2 speed is still unmeasured.** T14 passed at 21 tool calls on v7.4 with no v7.2 comparison run of the same fixture. One subagent away

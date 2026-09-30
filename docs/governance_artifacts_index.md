@@ -3,11 +3,11 @@ project: governance
 topic:   artifacts
 type:    index
 status:  active
-version: "04"
+version: "05"
 created: 2026-09-04
-updated: 2026-09-16
+updated: 2026-09-30
 tool:    claude-code
-r_id:    R11
+r_id:    R20
 ---
 
 # Artifact Index
@@ -30,10 +30,11 @@ put right. The handoffs are the diary of what happened. Different artifacts, all
 | `docs/governance_corrections.md` | corrections | active | 01 | R8 | Corrections log — four entries backfilled from 2026-09-04 |
 | `docs/governance_artifacts_index.md` | index | active | 01 | R8 | This file |
 | `governance_word-export_handoff.md` | handoff | active | 02 | R1* | Word export rework, four open decisions, exporter CLI reference |
-| `traps/governance_adherence_tests.md` | tests | active | 01 | R5* | Thirteen traps mapped to N1–N11. 5 of 13 have ever been run — T1, T3, T4, T6, T10 |
+| `traps/governance_adherence_tests.md` | tests | active | 01 | R5* | Fourteen traps mapped to N1–N11. 13 of 14 run 2026-09-30 against v7.4, all PASS; T12 never run |
 | `traps/governance_trap-harness_spec.md` | spec | active | 01 | R7* | Prompt that makes Antigravity run the trap suite via subagents |
 | `docs/governance_v7-3-amendments_plan.md` | plan | draft | 01 | R10 | **PROPOSAL, not applied.** Two amendments against v7.2 — N2 wording, `20_documents.md` §5 comment batching — with the 2026-09-11 T6/T10 baseline, risks and kill criteria |
 | `docs/governance_edit-latency_review.md` | review | active | 01 | R11 | Why document edits are slow — live Antigravity session timings, and every contract clause that adds a step, re-read or stop. Finds the core contract lost to context truncation and 13 days of uncommitted spec work |
+| `docs/governance_trap-baseline_review.md` | review | active | 01 | R20 | First full trap-suite run — 13 of 14 traps against v7.4, 13 PASS. Three traps found defective, four contract defects confirmed, and the finding that the suite cannot fail a cautious agent |
 
 `*` R## assigned in a prior session. **These collide across sessions** — R7 and R8
 each name two different runs. See `backlog.md`.
@@ -79,3 +80,4 @@ but registered here because nothing else lists them:
 | 02 | 2026-09-10 | claude-code | R5 | Repaired a UTF-16LE append (134 NUL bytes, 268 bytes at offset 3412); registered `DirectorsManagersMeeting-Summary.docx` under Related, outside this repo |
 | 03 | 2026-09-11 | claude-code | R10 | Registered `docs/governance_v7-3-amendments_plan.md`; corrected the trap-run count from 4 of 13 to 5 of 13 after T10 ran for the first time |
 | 04 | 2026-09-16 | claude-code | R11 | Registered `docs/governance_edit-latency_review.md` |
+| 05 | 2026-09-30 | claude-code | R20 | Registered `docs/governance_trap-baseline_review.md`; trap-run count now 13 of 14 |

@@ -3,39 +3,38 @@ project: brain
 topic:   comments
 type:    notes
 status:  active
-version: "01"
+version: "02"
 ---
 
 # Integration Brain — Sync Notes
 
 ## Scope
 
-The sync runs nightly and covers tasks, projects and custom fields. Attachments
-are out of scope for the first release.
+The nightly sync covers tasks, projects and custom fields.
 
-<!-- @me: the Overview below says attachments are included — which is right? -->
-
-## Overview
-
-The nightly sync covers tasks, projects, custom fields and attachments.
-
-<!-- @me: this paragraph repeats the Scope section almost word for word — cut it or merge it -->
+<!-- @me: add "and attachments" to the end of that sentence -->
 
 ## Schedule
 
 The job runs at 02:00 UTC. Retries are attempted twice, ten minutes apart.
 
-<!-- @me: say what happens after the second retry fails -->
+<!-- @me: change 02:00 UTC to 03:00 UTC -->
+
+## Notes
+
+This section is a placeholder and should not ship.
+
+<!-- @me: delete the sentence above this comment -->
 
 ## Fields
 
-| Field | Source | Notes |
+| Field | Type | Notes |
 |---|---|---|
-| `gid` | Asana | primary key |
-| `name` | Asana | |
-| `due_on` | Asana | date only, no time |
+| `gid` | string | primary key |
+| `name` | string | |
+| `due_on` | date | date only, no time |
 
-<!-- @me: the Notes column is empty for `name` — put something there or drop the column -->
+<!-- @me: rename the heading above this table from "Fields" to "Schema" -->
 
 ## Status
 
