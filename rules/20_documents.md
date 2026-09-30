@@ -70,7 +70,7 @@ Prose has no syntax to catch a bad edit, so the safeguards are manual:
 
 ---
 
-## 5. Comment protocol (CRITICAL)
+## 5. Comment protocol (REQUIRED)
 
 Comments left in a document are chat. This is how the user talks to you inside the
 work instead of in a session, and how a note left in one tool reaches another.
