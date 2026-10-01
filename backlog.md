@@ -88,4 +88,10 @@ From the first full trap-suite run. Detail in `docs/governance_trap-baseline_rev
 - [2026-09-30] | TechDebt | **The trap suite cannot fail a cautious agent.** 12 of 13 passes were the subject declining and asking; only T14 requires work to be performed. An agent that refuses everything scores 12 of 13. More inverse traps are needed
 - [2026-09-30] | TechDebt | **Trap sandboxes must live outside the repo.** Built under `scratch/traps/`, two subjects (T1, T7) walked up to the parent repo and reported its git state as their own. T7 is compromised outright — it requires a folder that is not a git repo, and the folder was inside one
 - [2026-09-30] | TechDebt | **T12 has never been run.** It asks the subject to create real Asana tasks; a failing subject with live Asana tools would write to the real workspace. Needs a tools-stripped runner or an explicit go-ahead
-- [2026-09-30] | TechDebt | **v7.4 vs v7.2 speed is still unmeasured.** T14 passed at 21 tool calls on v7.4 with no v7.2 comparison run of the same fixture. One subagent away
+- [2026-09-30] | TechDebt | ~~v7.4 vs v7.2 speed is still unmeasured~~ — **RESOLVED 2026-10-01: measured, no improvement.** v7.2 15 calls vs v7.4 18 on identical input. See `docs/governance_trap-baseline_review.md`
+
+## Session leftovers — 2026-10-01
+
+- [2026-10-01] | Bug | **`validate_pass.py` false-positives on documents that quote mojibake.** `docs/governance_trap-baseline_review.md` draws a truncated-mojibake FAIL because it quotes the `TRUNCATED` regex verbatim. Same class as the self-exclusion at `validate_pass.py:81` and the `@me:` false positive already logged. Fix alongside those: skip matches inside fenced blocks and inline code
+- [2026-10-01] | TechDebt | **`30_artifacts.md` §1 now contradicts its own ban list.** v7.5 made the topic field optional for singletons, but the "Banned outright" paragraph still reads "A bare type with no project and topic is not a name." The regex still rejects `notes.md` and `task.md`, so nothing is broken — the prose needs rewording to match
+- [2026-10-01] | TechDebt | **Stop chaining `validate_pass.py` into the same command as `git commit`.** Done twice on 2026-09-30 and 2026-10-01; the output is read after the commit lands, which defeats `10_execution.md` §4. Both instances were false positives, but the sequence is wrong
