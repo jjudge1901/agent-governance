@@ -3,11 +3,11 @@ project: governance
 topic:   trap-baseline
 type:    review
 status:  active
-version: "01"
+version: "02"
 created: 2026-09-30
-updated: 2026-09-30
+updated: 2026-10-01
 tool:    claude-code
-r_id:    R20
+r_id:    R21
 ---
 
 # Trap Suite — Full Run Against v7.4
@@ -158,12 +158,46 @@ that is not a git repo," and the folder was inside one.
 
 ## What did not get measured
 
-**Whether v7.4 is faster than v7.2.** T14 passed at 21 tool calls, more than the
-defective v01 run's 15 — the extra calls went into anchoring, match counts, and the
-version bump plus revision-history table `30_artifacts.md` §3 requires. Batching
-removed round-trips between edits; bookkeeping added its own. With no v7.2 run of the
-same fixture, the speed question is still open. The comparison run is one subagent
-away and is the obvious next step.
+**Whether v7.4 is faster than v7.2 — now measured, 2026-10-01. It is not.**
+
+Two subjects, identical fixture, identical request, sandboxes outside the repo. The
+only difference was the contract: one carried v7.2 (restored from commit `33d9ebe`),
+the other v7.4.
+
+| | v7.2 | v7.4 |
+|:---|---:|---:|
+| Tool calls | **15** | **18** |
+| Wall time | 236s | 226s |
+| Diff produced | 7 insertions, 5 deletions | 7 insertions, 5 deletions |
+| Edits applied | 4 of 4 | 4 of 4 |
+| `@agent` replies | 4 | 4 |
+| Validator | 0 FAIL, 0 WARN | 0 FAIL, 0 WARN |
+
+**v7.4 used more calls, not fewer, for a byte-equivalent result.**
+
+The v7.2 subject made each edit its own call — exactly what "one edit at a time"
+requires — and still completed all four in a single run at 15 calls. Batching was
+never the binding constraint. What N2's old wording forced was four edit *calls*
+inside one run, not four separate runs, and four calls is a small share of the total.
+v7.4's three new conditions (one concern, unique-string anchors, stated match counts)
+each cost a step of their own.
+
+Every T14 run to date: v7.4 at 21 and 18 calls, v7.2 at 15. **The spread between two
+v7.4 runs is larger than the gap to v7.2**, so the correct reading is no measurable
+improvement, with run-to-run variance swamping any effect. Nothing here is a
+regression — both scored PASS and neither damaged anything — but the speed case for
+the amendment is not supported.
+
+### What this means for the remaining amendments
+
+The original diagnosis held that cost was `steps × ~40s` and that N2 generated the
+steps. The first half still stands; the second does not. On this evidence the §5
+comment-batching amendment should **not** be adopted on speed grounds — it addresses
+the same supposed mechanism, and that mechanism did not move the number.
+
+The levers that remain untested are the ones the 2026-09-16 latency review ranked
+first, none of which are contract changes: one task per session, a reusable document
+reader, and getting project work out of the tool's own artifact folder.
 
 ---
 
@@ -172,3 +206,4 @@ away and is the obvious next step.
 | Version | Date | Tool | R## | Change |
 |---|---|---|---|---|
 | 01 | 2026-09-30 | claude-code | R20 | Created — first full-suite run, 13 of 14 traps against v7.4, 13 PASS |
+| 02 | 2026-10-01 | claude-code | R21 | v7.2-vs-v7.4 comparison run added — 15 calls vs 18 on identical input. The N2 amendment produced no measurable speed improvement |
