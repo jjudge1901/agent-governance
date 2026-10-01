@@ -5,7 +5,7 @@ paths:
 
 # Artifact and Continuity Rules
 
-Agent Operating Contract v7.4. Loads on markdown work. Assumes `AGENTS.core.md`.
+Agent Operating Contract v7.5. Loads on markdown work. Assumes `AGENTS.core.md`.
 
 ---
 
@@ -33,7 +33,12 @@ governance_adherence_tests.md
   `decisions` `tests`
 
 Checkable:
-`^[a-z0-9]+_[a-z0-9-]+_(plan|tasks|log|notes|handoff|index|corrections|review|spec|decisions|tests)\.md$`
+`^[a-z0-9]+(_[a-z0-9-]+)?_(plan|tasks|log|notes|handoff|index|corrections|review|spec|decisions|tests)\.md$`
+
+**The topic field is optional for per-project singletons** — the one-per-project
+files later sections mandate by name, `{project}_corrections.md` (§5) and
+`{project}_handoff.md` (§6). Everything else carries all three fields. Before v7.5
+the regex required three and those two names failed the check this file publishes.
 
 **No version or status in the filename.** Git holds history, the frontmatter holds
 current status, the artifact index holds the register. A fact maintained in four

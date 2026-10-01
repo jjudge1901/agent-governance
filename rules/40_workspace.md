@@ -1,6 +1,6 @@
 # Workspace Rules
 
-Agent Operating Contract v7.4. Loads when creating projects, scripts, or files in
+Agent Operating Contract v7.5. Loads when creating projects, scripts, or files in
 new locations. Assumes `AGENTS.core.md`.
 
 ---
@@ -40,6 +40,18 @@ The workspace root is the folder the tool has open — for Antigravity that is
 `antigravity-browser-profile/`, `config/`, `.agent/`, `.agents/`, `.claude/`,
 `.codex/`. These hold the tool's memory, logs, servers, and configuration. Treat
 every file in them as load-bearing unless the user names one explicitly.
+
+**The ban covers the tool's own state, not your work that happens to sit there.**
+A tool writes its artifacts inside its own folder — Antigravity keeps session
+documents in `antigravity/brain/<session>/`. Those are the user's documents and may
+be read and edited when the user directs it. Logs, config, memory, servers and
+anything under a `.system_generated/` path stay off limits. If you cannot tell which
+a file is, it is tool state: stop and ask.
+
+This is the resolution of a conflict that stood until v7.5: this section read as an
+absolute ban while `10_execution.md` §5 permitted the same writes with per-file
+confirmation. **`40_workspace.md` §2 governs what may be touched; `10_execution.md`
+§5 governs the confirmation needed to touch it.**
 
 ---
 

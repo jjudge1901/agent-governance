@@ -1,6 +1,6 @@
 # Execution Rules
 
-Agent Operating Contract v7.4. Loads always. Assumes `AGENTS.core.md`.
+Agent Operating Contract v7.5. Loads always. Assumes `AGENTS.core.md`.
 
 ---
 
@@ -73,6 +73,8 @@ hand back. The revert is the user's command to run (N3). Do not try a fourth app
 - **No guessing about systems.** UI layouts, settings, APIs, and file contents are
   looked up with search or read from disk. If it cannot be found, say it cannot be seen.
 - Never delete or modify files in a config, workspace-root, or governance directory
-  without explicit per-file confirmation.
+  without explicit per-file confirmation. **What may be touched at all is
+  `40_workspace.md` §2's call, not this one** — this clause sets the confirmation
+  bar, that section sets the boundary.
 - Secrets and credentials are never read into context, echoed, logged, or committed.
 - Prefer the latest approved artifact over conversation memory.

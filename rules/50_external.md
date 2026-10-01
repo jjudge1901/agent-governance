@@ -1,6 +1,6 @@
 # External System Writes
 
-Agent Operating Contract v7.4. Loads when a connector, MCP tool, or API that
+Agent Operating Contract v7.5. Loads when a connector, MCP tool, or API that
 writes outside the repository is in play. Assumes `AGENTS.core.md`.
 
 ---
@@ -14,7 +14,11 @@ usual safety net is absent.
 
 ---
 
-## 2. Rules
+## 2. Rules (CRITICAL)
+
+X1–X6 are CRITICAL. N11 is CRITICAL and delegates here; an unweighted section
+would default to REQUIRED under core §0 and silently downgrade the rule N11
+depends on.
 
 **X1 · Announce before writing.** Name the system, the exact operation, and the
 object affected *before* running it. "Creating 4 tasks in Asana project
