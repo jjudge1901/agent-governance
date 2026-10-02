@@ -20,7 +20,7 @@ agent-governance/                (private git repo — clone anywhere on any mac
 │   ├── platform_appendix.md · runbook.md · revision_history.md · abbreviations.md
 ├── scripts/
 │   ├── build_agents.py              merges sources → AGENTS.md for Codex
-│   ├── install.py                   copies into each tool's location
+│   ├── deploy_LLM_contract.py                   copies into each tool's location
 │   └── validate_pass.py             post-pass damage check
 ├── traps/                       ← adherence tests + fixtures
 ├── .gitattributes               ← forces LF (see §4)
@@ -33,11 +33,11 @@ agent-governance/                (private git repo — clone anywhere on any mac
 git clone <your-private-remote> agent-governance
 cd agent-governance
 python scripts/build_agents.py
-python scripts/install.py
-python scripts/install.py --check
+python scripts/deploy_LLM_contract.py
+python scripts/deploy_LLM_contract.py --check
 ```
 
-`install.py` resolves `~` for the current user and OS, skips tools that are not
+`deploy_LLM_contract.py` resolves `~` for the current user and OS, skips tools that are not
 installed on this machine, and **copies** — never symlinks (symlinks need
 Administrator on Windows and do not survive sync tools). `--check` reports drift,
 which almost always means someone edited an installed copy instead of the repo.
@@ -57,7 +57,7 @@ failure mode available. Cloud drives stay out of this entirely.
 | **Claude Code** | `CLAUDE.md`, `CLAUDE.local.md`, `.claude/rules/*.md` | `~/.claude/` | 4 MiB; adherence drops past ~200 lines/file |
 | **Codex** | `AGENTS.override.md` then `AGENTS.md`, merged root → cwd | `~/.codex/AGENTS.md` | 32 KiB combined |
 
-Claude Code does **not** read `AGENTS.md`. `install.py` adds
+Claude Code does **not** read `AGENTS.md`. `deploy_LLM_contract.py` adds
 `@~/.claude/rules/AGENTS.core.md` to your `CLAUDE.md` and reports if it is missing.
 Codex reads no `rules/` directory at all, which is why `build_agents.py` exists.
 
@@ -136,7 +136,7 @@ on Windows.
 
 Git on Windows converts LF → CRLF, adding one character per line — against
 Antigravity's 12,000-character cap. `.gitattributes` pins `* text eol=lf`, and
-`build_agents.py` and `install.py` both write `\n` explicitly. Without this, a file
+`build_agents.py` and `deploy_LLM_contract.py` both write `\n` explicitly. Without this, a file
 that fits on one machine can silently exceed the limit on another after a clone.
 
 ---
@@ -144,7 +144,7 @@ that fits on one machine can silently exceed the limit on another after a clone.
 ## 5. Verifying an install
 
 ```bash
-python scripts/install.py --check       # installed copies match the repo
+python scripts/deploy_LLM_contract.py --check       # installed copies match the repo
 python scripts/build_agents.py --check  # merged AGENTS.md is current
 ```
 

@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """
-install.py - put the governance contract where each tool actually reads it.
+deploy_LLM_contract.py - put the governance contract where each tool actually reads it.
 
 The git repo is the source of truth. This copies outward; it never reads changes
 back in. Copies, not symlinks: symlinks need Administrator on Windows and do not
 survive file-sync tools.
 
-    python scripts/install.py                    # install for every tool found
-    python scripts/install.py --tool claude      # one tool
-    python scripts/install.py --workspace .      # project-level instead of global
-    python scripts/install.py --check            # exit 1 if an installed copy drifted
-    python scripts/install.py --doctor           # report what this machine looks like
-    python scripts/install.py --dry-run          # show what would happen
+    python scripts/deploy_LLM_contract.py                    # install for every tool found
+    python scripts/deploy_LLM_contract.py --tool claude      # one tool
+    python scripts/deploy_LLM_contract.py --workspace .      # project-level instead of global
+    python scripts/deploy_LLM_contract.py --check            # exit 1 if an installed copy drifted
+    python scripts/deploy_LLM_contract.py --doctor           # report what this machine looks like
+    python scripts/deploy_LLM_contract.py --dry-run          # show what would happen
 
 Antigravity does not read a rules folder from ~/.gemini - its global rule is the
 single file ~/.gemini/GEMINI.md. So Antigravity gets a managed block written into
@@ -52,7 +52,7 @@ WHEN = {
 def gemini_block():
     rows = "\n".join(f"| `{f.name}` | {WHEN.get(f.name, 'see the file')} |" for f in RULES)
     return f"""{BEGIN}
-<!-- Managed by install.py. Edit the repo, not this block. -->
+<!-- Managed by deploy_LLM_contract.py. Edit the repo, not this block. -->
 ## Agent Operating Contract
 
 **CRITICAL.** Before acting on the first prompt of any session, read
@@ -268,7 +268,7 @@ def main():
             print(f"{len(drift)} problem(s):")
             for d in drift:
                 print(f"  {d}")
-            print("\nFix with: python scripts/install.py")
+            print("\nFix with: python scripts/deploy_LLM_contract.py")
             return 1
         print("All installed copies match the repo.")
         return 0

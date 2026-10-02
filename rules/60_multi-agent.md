@@ -81,7 +81,7 @@ committed *and* pushed crosses machines.**
 - Leaving a machine: commit, write the handoff, push.
 - Arriving at a machine: pull, read the handoff, then work.
 - A new machine needs the contract once: clone `agent-governance`, run
-  `python scripts/install.py`.
+  `python scripts/deploy_LLM_contract.py`.
 
 A project travels only if it is a git repository **with a remote**. A repo with no
 remote is as unreachable as no repo at all.

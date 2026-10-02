@@ -1,7 +1,7 @@
 # Setup
 
 This repo is the source of truth for the agent operating contract. **No tool reads
-it directly** — `install.py` copies outward into each tool's own config location.
+it directly** — `deploy_LLM_contract.py` copies outward into each tool's own config location.
 Edit here, run install, never edit an installed copy.
 
 ---
@@ -11,10 +11,10 @@ Edit here, run install, never edit an installed copy.
 ```bash
 git clone https://github.com/jjudge1901/agent-governance.git
 cd agent-governance
-python scripts/install.py --doctor      # what does this machine look like?
+python scripts/deploy_LLM_contract.py --doctor      # what does this machine look like?
 python scripts/build_agents.py          # generate AGENTS.md for Codex
-python scripts/install.py               # write into each tool found
-python scripts/install.py --check       # confirm
+python scripts/deploy_LLM_contract.py               # write into each tool found
+python scripts/deploy_LLM_contract.py --check       # confirm
 ```
 
 Clone it anywhere you'll be comfortable editing it. On the primary machine it lives
@@ -43,11 +43,11 @@ by install.
 ```bash
 # edit AGENTS.core.md or rules/*.md
 python scripts/build_agents.py          # refuses if a file exceeds a host limit
-python scripts/install.py
+python scripts/deploy_LLM_contract.py
 git add -A && git commit -m "..." && git push
 ```
 
-Then on the other machine: `git pull && python scripts/install.py`.
+Then on the other machine: `git pull && python scripts/deploy_LLM_contract.py`.
 
 Bump the version and add a row to `reference/revision_history.md` — including
 **what failure the change answers**. A change with no answering failure can't be
@@ -57,9 +57,9 @@ whether it worked.
 ## When a rule seems to be ignored
 
 ```bash
-python scripts/install.py --check       # did an installed copy drift?
+python scripts/deploy_LLM_contract.py --check       # did an installed copy drift?
 python scripts/build_agents.py --check  # is the merged file stale?
-python scripts/install.py --doctor      # everything else
+python scripts/deploy_LLM_contract.py --doctor      # everything else
 ```
 
 Then the quote test: ask the tool to quote rule **N11** verbatim. A loaded contract

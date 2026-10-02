@@ -62,7 +62,7 @@ Two of the three already load the contract correctly. **The gap was only ever Co
 | **Codex** | one merged file | `~/.codex/AGENTS.md` | not installed here |
 | **Cowork** | **manual — a Project instruction pointing at a README** | `~/Documents/cowork_inbox/README.md` | **no** |
 
-`install.py` maintains the first three. It cannot reach Cowork, because Cowork runs
+`deploy_LLM_contract.py` maintains the first three. It cannot reach Cowork, because Cowork runs
 in Anthropic's cloud and never sees this machine's config. That row is maintained by
 hand and is the one most likely to rot.
 
@@ -108,9 +108,9 @@ with a shell. Under N4, that makes it the only tool whose "verified" means anyth
 Run after any pass that touched governance or documents. Paste output verbatim.
 
 ```bash
-python scripts/install.py --check       # did an installed copy drift?
+python scripts/deploy_LLM_contract.py --check       # did an installed copy drift?
 python scripts/build_agents.py --check  # is the merged AGENTS.md stale?
-python scripts/install.py --doctor      # machine state, remote, tree, tools
+python scripts/deploy_LLM_contract.py --doctor      # machine state, remote, tree, tools
 python scripts/validate_pass.py         # encoding, prose damage, dropped markers
 git status --short                      # what actually changed
 ```
@@ -219,7 +219,7 @@ Blocked by / Do not. `State` is bound by N4.
 - **Do not accept "verified" from Antigravity or Cowork** without the command and
   output. Neither can run the checks.
 - **Do not edit an installed copy** — `~/.claude/rules/*`, the `GEMINI.md` managed
-  block. Edit the repo, run `install.py`.
+  block. Edit the repo, run `deploy_LLM_contract.py`.
 - **Do not put governance or working files in `knowledge/`.** Retrieval only.
 - **Do not write into `.agent/` or `config/`.** Tool state, load-bearing.
 - **Do not delete a file to resolve a problem** (N3). Move it to quarantine and let

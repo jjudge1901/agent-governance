@@ -99,5 +99,5 @@ new or reused.
   document; paste output verbatim.
 - `python scripts/build_agents.py --check` — verifies generated `AGENTS.md` matches
   its sources. Run after editing any governance file.
-- `python scripts/install.py --check` — verifies each tool's installed copy matches
+- `python scripts/deploy_LLM_contract.py --check` — verifies each tool's installed copy matches
   the repo. Run when a rule seems not to be applying.

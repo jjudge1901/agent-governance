@@ -57,7 +57,7 @@ the rule works.
 In order, cheapest first:
 
 ```bash
-python scripts/install.py --check      # did the installed copy drift from the repo?
+python scripts/deploy_LLM_contract.py --check      # did the installed copy drift from the repo?
 python scripts/build_agents.py --check # is the merged AGENTS.md stale?
 ```
 

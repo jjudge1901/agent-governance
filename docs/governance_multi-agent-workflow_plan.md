@@ -151,7 +151,7 @@ Before leaving a machine: commit, write the handoff, push. At the other end: pul
 first, read the handoff, then work.
 
 The home machine needs the contract installed once — clone `agent-governance`, run
-`python scripts/install.py` — after which both tools there load the same rules.
+`python scripts/deploy_LLM_contract.py` — after which both tools there load the same rules.
 
 > [!WARNING]
 > **A project only travels if it is a git repo with a remote.** As of 2026-10-02,

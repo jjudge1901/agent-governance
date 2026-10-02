@@ -5,8 +5,8 @@ Private repo; this clone is the source of truth on every machine.
 
 ```bash
 python scripts/build_agents.py     # regenerate AGENTS.md (Codex)
-python scripts/install.py          # copy into each tool's location
-python scripts/install.py --check  # verify installed copies match this repo
+python scripts/deploy_LLM_contract.py          # copy into each tool's location
+python scripts/deploy_LLM_contract.py --check  # verify installed copies match this repo
 python scripts/validate_pass.py    # post-pass damage check (run in the work repo)
 ```
 
