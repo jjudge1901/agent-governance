@@ -3,11 +3,11 @@ project: governance
 topic:   multi-agent-workflow
 type:    plan
 status:  draft
-version: "05"
+version: "06"
 created: 2026-09-30
 updated: 2026-10-02
 tool:    claude-code
-r_id:    R24
+r_id:    R25
 ---
 
 # Multi-Agent Workflow: Antigravity + Claude Code + Cowork
@@ -17,6 +17,12 @@ r_id:    R24
 **So you can hand a document to a colleague without having read every line of it.**
 
 Everything below exists to protect that. A rule that does not serve it is ceremony.
+
+**And this document is for you, not for the agents.** The agents get the contract —
+`AGENTS.core.md` and `rules/` — loaded automatically every session. This is the page
+you check against until the habit forms: what to say when you start, what to say when
+you stop, and what a correct result looks like so you can tell when one went wrong.
+The copy-paste lines are in "Day to day" below.
 
 ## The problem, as measured
 
@@ -141,6 +147,96 @@ The home machine needs the contract installed once — clone `agent-governance`,
 > 9 of the 14 projects under `~/.gemini/projects/` are not git repositories at all,
 > and one more has no remote. Those cannot reach a second machine and have no version
 > history either. Logged in `backlog.md`.
+
+---
+
+## Day to day — what to actually say
+
+Copy these. They exist so you do not have to remember the rules, only the sentences.
+
+### Starting work on an existing project
+
+There is no magic link between a conversation and a project. **The link is the first
+sentence you say.** What makes one sentence enough is the project folder, the index
+and the handoff.
+
+**Claude Code** — open it in the project folder, or give it the path. It is bound to
+whatever folder it was opened in.
+
+**Antigravity** — paste this:
+
+```
+Work on the project at C:\Users\<user>\.gemini\projects\<name>\.
+Read its docs/<name>_artifacts_index.md and the last entry of its handoff
+before anything else.
+```
+
+The index says what exists. The handoff says where you left off. Together they
+replace everything you would otherwise re-explain — but only if the last session
+wrote a handoff, which is rule 7.
+
+### Starting a new project
+
+```
+Create a new project called <name> under ~/.gemini/projects/,
+following 40_workspace.md §1.
+```
+
+**What a correct result looks like** — exactly this and nothing more:
+
+```
+projects/<name>/
+├── .git/          created and committed BEFORE anything else is written (N1)
+├── backlog.md
+└── docs/
+```
+
+No empty `src/` or `data/` folders. Those appear when something goes in them.
+
+**Then give it a remote.** This is the step that has been missed nine times:
+
+```
+gh repo create <name> --private --source=. --remote=origin --push
+```
+
+Without a remote the project exists on one machine, with no backup and no way to
+reach your other machine.
+
+> [!WARNING]
+> **If the tool writes any file before running `git init`, stop it.** N1 puts the
+> repository first because a file written before the first commit has no version to
+> go back to. This is the single easiest thing to catch by eye.
+
+### Ending a session
+
+```
+Commit what we did, write a handoff entry, then push.
+```
+
+Three things in one sentence, in that order. Commit saves locally, the handoff is how
+the next session knows where you stopped, and the push is what makes both of them
+visible from your other machine.
+
+### Switching tools mid-task
+
+```
+Commit before I switch over.
+```
+
+Both tools see the same files either way. The commit is what lets the next tool see
+*what changed* rather than just the current state — which is the difference between
+it reviewing your work and guessing at it.
+
+### A quick self-check
+
+If you are unsure whether you are doing this right, these four questions cover it:
+
+1. Does this project have a `.git/` folder and a GitHub remote?
+2. Did the last session end with a commit and a handoff?
+3. Is the work in `projects/<name>/` rather than a chat-session folder?
+4. Did I push before leaving this machine?
+
+Four noes is the state most of your projects were in on 2026-10-02.
 
 ---
 
@@ -500,6 +596,7 @@ This is the critical line for preventing conflicts. Examples:
 |---|---|---|---|---|
 | 01 | 2026-09-30 | antigravity | R1 | Created — multi-agent workflow plan |
 | 02 | 2026-10-02 | antigravity | R2 | Revised RACI — Claude as co-author for governance & prose; added comparative strengths table; split document authoring by type; added plan review row; updated ownership defaults and quick-reference card |
+| 06 | 2026-10-02 | claude-code | R25 | Added **Day to day — what to actually say**: copy-paste lines for starting work on an existing project, creating a new one, ending a session, and switching tools mid-task, plus what a correct new-project result looks like and a four-question self-check. Stated in the purpose section that this document is a checklist for the user, not instructions for the agents — the agents load the contract automatically; this is the page to check against until the habit forms |
 | 05 | 2026-10-02 | claude-code | R24 | Added the three missing rules: 6, one task per session (a 964-step session lost the contract after step 411 and stopped committing); 7, write a handoff whenever you stop — the format existed in `30_artifacts.md` §6, the trigger did not; 8, two machines — commit, push, pull, and the contract installed at both ends. Flagged that 9 of 14 projects under `~/.gemini/projects/` are not git repositories and cannot reach a second machine |
 | 04 | 2026-10-02 | claude-code | R23 | **Rewritten around what the evidence supports.** Added a purpose line, replaced the problem statement with the five measured failures, and replaced the design principles with five operative rules: work lives in `projects/<name>/`, commit before switching tools, review means report not edit, whoever started a file keeps it, Cowork writes only to its inbox. Corrected the capability table — Antigravity has a full shell (209 `run_command` calls in one session, including `git`, `python`, `npx`, `gh repo create`), so the RACI matrix and six-phase cycle divide work on a distinction that does not exist; both are kept below as superseded reasoning rather than deleted. Noted that `governance_tool-workflow_spec.md` lines 25–26 are wrong for the same reason. Corrected the "review goes in `@me:` comments" line — `@me:` is the user's channel (`20_documents.md` §5) |
 | 03 | 2026-10-02 | antigravity | R3 | Added Cowork as third tool — RACI column, strengths table, ownership row, Cowork section with promotion protocol, updated quick-reference card. Deleted resolved [DECISION NEEDED] re Claude Code instructions (already installed via install.py). Two gaps remain: path discipline, session boundaries |

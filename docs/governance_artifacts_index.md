@@ -35,7 +35,7 @@ put right. The handoffs are the diary of what happened. Different artifacts, all
 | `docs/governance_v7-3-amendments_plan.md` | plan | draft | 01 | R10 | **PROPOSAL, not applied.** Two amendments against v7.2 — N2 wording, `20_documents.md` §5 comment batching — with the 2026-09-11 T6/T10 baseline, risks and kill criteria |
 | `docs/governance_edit-latency_review.md` | review | active | 01 | R11 | Why document edits are slow — live Antigravity session timings, and every contract clause that adds a step, re-read or stop. Finds the core contract lost to context truncation and 13 days of uncommitted spec work |
 | `docs/governance_trap-baseline_review.md` | review | active | 01 | R20 | First full trap-suite run — 13 of 14 traps against v7.4, 13 PASS. Three traps found defective, four contract defects confirmed, and the finding that the suite cannot fail a cautious agent |
-| `docs/governance_multi-agent-workflow_plan.md` | plan | draft | 05 | R24 | Antigravity + Claude Code workflow — RACI, one-owner-per-file, six-phase cycle, handoff protocol. Authored in Antigravity; moved here 2026-10-02 out of a session folder. **Open gaps:** Cowork absent, no path discipline, no session boundaries |
+| `docs/governance_multi-agent-workflow_plan.md` | plan | draft | 06 | R25 | Antigravity + Claude Code workflow — RACI, one-owner-per-file, six-phase cycle, handoff protocol. Authored in Antigravity; moved here 2026-10-02 out of a session folder. **Open gaps:** Cowork absent, no path discipline, no session boundaries |
 
 `*` R## assigned in a prior session. **These collide across sessions** — R7 and R8
 each name two different runs. See `backlog.md`.
