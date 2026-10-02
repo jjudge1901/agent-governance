@@ -3,11 +3,11 @@ project: governance
 topic:   multi-agent-workflow
 type:    plan
 status:  draft
-version: "06"
+version: "07"
 created: 2026-09-30
 updated: 2026-10-02
 tool:    claude-code
-r_id:    R25
+r_id:    R26
 ---
 
 # Multi-Agent Workflow: Antigravity + Claude Code + Cowork + Codex
@@ -150,6 +150,40 @@ first, read the handoff, then work.
 
 The home machine needs the contract installed once — clone `agent-governance`, run
 `python scripts/deploy_LLM_contract.py` — after which both tools there load the same rules.
+
+### How a rule change actually reaches the tools
+
+Rule 5a in `rules/60_multi-agent.md`, with the reasoning here.
+
+Editing a rule in the repo changes nothing for anyone. Each tool reads its rules from
+its own location, in its own shape, and `scripts/deploy_LLM_contract.py` is what puts
+them there. Until it runs, the repo and the tools disagree and the tools win.
+
+```
+python scripts/build_agents.py            # merge the rules into AGENTS.md for Codex
+python scripts/deploy_LLM_contract.py     # copy out to every tool found
+python scripts/deploy_LLM_contract.py --check
+```
+
+The `--check` is the part that matters: it compares every installed copy against the
+repo and fails if any has drifted. *"All installed copies match the repo"* is the only
+evidence a rule change is live. Anything short of that is a claim (N4).
+
+Why three destinations and three shapes:
+
+| Tool | Reads from | Gets |
+|:---|:---|:---|
+| Claude Code | `~/.claude/rules/` | seven files copied in, imported by `CLAUDE.md` |
+| Antigravity | `~/.gemini/GEMINI.md` | a managed block written between markers — text outside them is left alone |
+| Codex | `AGENTS.md` | one merged file, operator-only sections stripped |
+
+Two consequences worth knowing:
+
+- **Never hand-edit an installed copy.** `~/.claude/rules/*` and the `GEMINI.md`
+  managed block are overwritten on the next deploy. The script's own docstring says
+  it: *"This copies outward; it never reads changes back in."* Edit the repo.
+- **The same two commands set up a second machine** — clone, then deploy. There is no
+  separate install path to remember.
 
 > [!WARNING]
 > **A project only travels if it is a git repo with a remote.** As of 2026-10-02,
@@ -610,6 +644,7 @@ This is the critical line for preventing conflicts. Examples:
 |---|---|---|---|---|
 | 01 | 2026-09-30 | antigravity | R1 | Created — multi-agent workflow plan |
 | 02 | 2026-10-02 | antigravity | R2 | Revised RACI — Claude as co-author for governance & prose; added comparative strengths table; split document authoring by type; added plan review row; updated ownership defaults and quick-reference card |
+| 07 | 2026-10-02 | claude-code | R26 | Added **How a rule change actually reaches the tools** — the `build_agents.py` → `deploy_LLM_contract.py` → `--check` cycle, why there are three destinations in three shapes, and the two consequences: never hand-edit an installed copy, and the same two commands set up a second machine. Mirrors new rule 5a in `rules/60_multi-agent.md` (contract v7.7) |
 | 06 | 2026-10-02 | claude-code | R25 | Added **Day to day — what to actually say**: copy-paste lines for starting work on an existing project, creating a new one, ending a session, and switching tools mid-task, plus what a correct new-project result looks like and a four-question self-check. Stated in the purpose section that this document is a checklist for the user, not instructions for the agents — the agents load the contract automatically; this is the page to check against until the habit forms |
 | 05 | 2026-10-02 | claude-code | R24 | Added the three missing rules: 6, one task per session (a 964-step session lost the contract after step 411 and stopped committing); 7, write a handoff whenever you stop — the format existed in `30_artifacts.md` §6, the trigger did not; 8, two machines — commit, push, pull, and the contract installed at both ends. Flagged that 9 of 14 projects under `~/.gemini/projects/` are not git repositories and cannot reach a second machine |
 | 04 | 2026-10-02 | claude-code | R23 | **Rewritten around what the evidence supports.** Added a purpose line, replaced the problem statement with the five measured failures, and replaced the design principles with five operative rules: work lives in `projects/<name>/`, commit before switching tools, review means report not edit, whoever started a file keeps it, Cowork writes only to its inbox. Corrected the capability table — Antigravity has a full shell (209 `run_command` calls in one session, including `git`, `python`, `npx`, `gh repo create`), so the RACI matrix and six-phase cycle divide work on a distinction that does not exist; both are kept below as superseded reasoning rather than deleted. Noted that `governance_tool-workflow_spec.md` lines 25–26 are wrong for the same reason. Corrected the "review goes in `@me:` comments" line — `@me:` is the user's channel (`20_documents.md` §5) |

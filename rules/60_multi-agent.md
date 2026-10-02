@@ -1,12 +1,12 @@
 # Multi-Agent and Multi-Machine Rules
 
-Agent Operating Contract v7.6. Loads always — more than one tool, or more than one
+Agent Operating Contract v7.7. Loads always — more than one tool, or more than one
 machine, is the normal case here. Assumes `AGENTS.core.md`.
 
-Three tools are in use: **Antigravity**, **Claude Code**, **Cowork**. None can see
-another's screen or history. The only thing all three can see is the file system.
-Antigravity and Claude Code run locally and share folders, so files pass between them
-instantly and nothing needs transferring. Cowork runs in the cloud and shares nothing.
+**Antigravity**, **Claude Code** and **Cowork** cannot see each other's screens or
+history. The only shared thing is the file system. The first two run locally and
+share folders, so nothing needs transferring; Cowork runs in the cloud and shares
+nothing.
 
 The reasoning, the evidence and the rejected alternatives are in
 `docs/governance_multi-agent-workflow_plan.md`. This file is the operative part.
@@ -41,9 +41,9 @@ governs those, and `@agent` replies are additions, never edits to the user's tex
 ## 4. Whoever started a file keeps editing it (REQUIRED)
 
 A default, not a fence, so routing is not re-decided every time. The user overrides
-it by saying so. It divides work by a fact — who created the file — rather than by
-tool strength, which is not a real distinction between Antigravity and Claude Code:
-both have a full shell, git, subagents, and file deletion.
+it by saying so. It divides work by a fact — who created the file — not by tool
+strength, which is not a real distinction: Antigravity and Claude Code both have a
+full shell, git and subagents.
 
 ## 5. Cowork writes only to its inbox (REQUIRED)
 
@@ -54,6 +54,12 @@ and nowhere else on the machine.
 **Nothing Cowork produces is authoritative until a tool that can run commands has
 checked it.** Promotion protocol: `docs/governance_tool-workflow_spec.md` §7.
 
+## 5a. A rule change is not live until it is deployed (REQUIRED)
+
+Editing a rule in the repo changes nothing for any tool. Run `build_agents.py`, then
+`deploy_LLM_contract.py`, then `deploy_LLM_contract.py --check` — it must report all
+copies match before the change counts as applied.
+
 ## 6. One task per session (REQUIRED)
 
 A long conversation fills up and the tool summarises its own history to make room.
@@ -61,8 +67,6 @@ A long conversation fills up and the tool summarises its own history to make roo
 running on a remembered paraphrase of these rules, not the rules.
 
 After any truncation or summarisation, re-read `AGENTS.core.md` before the next edit.
-The user starts a fresh session when the task changes, when a tool asks something it
-was already told, or when it stops doing something it was doing earlier.
 
 ## 7. Write a handoff whenever you stop (REQUIRED)
 
@@ -129,6 +133,13 @@ Then give it a remote, or it exists on one machine only:
 ```
 gh repo create <name> --private --source=. --remote=origin --push
 ```
+
+**Start a fresh session** when the task changes, when a tool asks something it was
+already told, or when it stops doing something it was doing earlier — all three mean
+its context was truncated and it is working from a paraphrase of the rules.
+
+**After changing a rule:** *"Rebuild and deploy, then show me the --check output."*
+Nothing you edit in the repo reaches any tool until that runs.
 
 **End a session:** *"Commit what we did, write a handoff entry, then push."*
 
