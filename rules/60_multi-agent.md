@@ -92,9 +92,12 @@ time has nothing to merge.
 
 ---
 
+<!-- operator-only -->
 ## 9. For the operator — what to say
 
-These are for the user, not the agent. They are here so one page covers both sides.
+These are for the user, not the agent. They are here so one page covers both sides
+in the installed copies. `build_agents.py` strips this section from the generated
+`AGENTS.md`, which only a tool ever reads.
 
 **Start on an existing project.** The link between a conversation and a project is
 the first sentence, not a setting:
@@ -141,3 +144,4 @@ gh repo create <name> --private --source=. --remote=origin --push
 **Catchable by eye:** if a tool writes any file before running `git init`, stop it.
 N1 puts the repository first because a file written before the first commit has no
 version to go back to.
+<!-- /operator-only -->
