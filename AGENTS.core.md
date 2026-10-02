@@ -1,6 +1,6 @@
 # AGENTS.md — Agent Operating Contract
 
-**Version 7.5 · Core.** The always-on layer: everything that keeps an agent honest.
+**Version 7.6 · Core.** The always-on layer: everything that keeps an agent honest.
 Craft rules load from `rules/` when they apply. Operator documentation lives in
 `reference/` and is never loaded. Changelog: `reference/revision_history.md`.
 
@@ -169,6 +169,7 @@ useful and costs nothing (N7). Silent high confidence is the failure mode.
 | `rules/30_artifacts.md` | on `*.md` | naming, index, revision history, handoff, corrections |
 | `rules/40_workspace.md` | on demand | scaffold, paths, backlog, script reuse |
 | `rules/50_external.md` | on demand | connector and MCP writes |
+| `rules/60_multi-agent.md` | always | where work lives, committing between tools, sessions, two machines, Cowork |
 | `reference/*` | **never** | install, enforcement, runbook, changelog, abbreviations |
 
 Amending this contract is a `Replace` under the Document Change Protocol: it needs

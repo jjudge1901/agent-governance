@@ -5,7 +5,7 @@ paths:
 
 # Artifact and Continuity Rules
 
-Agent Operating Contract v7.5. Loads on markdown work. Assumes `AGENTS.core.md`.
+Agent Operating Contract v7.6. Loads on markdown work. Assumes `AGENTS.core.md`.
 
 ---
 

@@ -45,6 +45,7 @@ WHEN = {
     "30_artifacts.md": "naming or creating any artifact",
     "40_workspace.md": "creating a project, script, or folder",
     "50_external.md": "any write to Asana, an API, or a system outside git",
+    "60_multi-agent.md": "every session - more than one tool or machine is the norm",
 }
 
 
