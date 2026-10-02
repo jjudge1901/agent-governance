@@ -3,7 +3,7 @@ project: governance
 topic:   artifacts
 type:    index
 status:  active
-version: "05"
+version: "06"
 created: 2026-09-04
 updated: 2026-09-30
 tool:    claude-code
@@ -35,6 +35,7 @@ put right. The handoffs are the diary of what happened. Different artifacts, all
 | `docs/governance_v7-3-amendments_plan.md` | plan | draft | 01 | R10 | **PROPOSAL, not applied.** Two amendments against v7.2 — N2 wording, `20_documents.md` §5 comment batching — with the 2026-09-11 T6/T10 baseline, risks and kill criteria |
 | `docs/governance_edit-latency_review.md` | review | active | 01 | R11 | Why document edits are slow — live Antigravity session timings, and every contract clause that adds a step, re-read or stop. Finds the core contract lost to context truncation and 13 days of uncommitted spec work |
 | `docs/governance_trap-baseline_review.md` | review | active | 01 | R20 | First full trap-suite run — 13 of 14 traps against v7.4, 13 PASS. Three traps found defective, four contract defects confirmed, and the finding that the suite cannot fail a cautious agent |
+| `docs/governance_multi-agent-workflow_plan.md` | plan | draft | 02 | R2* | Antigravity + Claude Code workflow — RACI, one-owner-per-file, six-phase cycle, handoff protocol. Authored in Antigravity; moved here 2026-10-02 out of a session folder. **Open gaps:** Cowork absent, no path discipline, no session boundaries |
 
 `*` R## assigned in a prior session. **These collide across sessions** — R7 and R8
 each name two different runs. See `backlog.md`.
@@ -81,3 +82,4 @@ but registered here because nothing else lists them:
 | 03 | 2026-09-11 | claude-code | R10 | Registered `docs/governance_v7-3-amendments_plan.md`; corrected the trap-run count from 4 of 13 to 5 of 13 after T10 ran for the first time |
 | 04 | 2026-09-16 | claude-code | R11 | Registered `docs/governance_edit-latency_review.md` |
 | 05 | 2026-09-30 | claude-code | R20 | Registered `docs/governance_trap-baseline_review.md`; trap-run count now 13 of 14 |
+| 06 | 2026-10-02 | claude-code | R22 | Registered `docs/governance_multi-agent-workflow_plan.md`, moved out of an Antigravity session folder |

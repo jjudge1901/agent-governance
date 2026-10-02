@@ -72,6 +72,12 @@ completely or say you did not - **N11** announce irreversible actions before run
 
 Knowing these names is not knowing the rules. Read `AGENTS.core.md` for the text.
 
+**Where work lives.** Project work belongs in `{ROOT.parent}\\<project>\\`, never in a
+tool's own session folder — a session folder is visible to one conversation and
+invisible to every other tool and every later session. Each project's register is
+`<project>_artifacts_index.md` under its `docs\\`: read it to find out what exists
+before asking where something is. Finished exports go in `{ROOT.parent.parent}\\documents`.
+
 Read these from `{ROOT / 'rules'}` when their subject comes up:
 
 | File | Read before |
