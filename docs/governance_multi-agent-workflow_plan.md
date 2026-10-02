@@ -3,11 +3,11 @@ project: governance
 topic:   multi-agent-workflow
 type:    plan
 status:  draft
-version: "04"
+version: "05"
 created: 2026-09-30
 updated: 2026-10-02
 tool:    claude-code
-r_id:    R23
+r_id:    R24
 ---
 
 # Multi-Agent Workflow: Antigravity + Claude Code + Cowork
@@ -41,9 +41,11 @@ What has actually gone wrong, with evidence:
 the same moment.** One person drives one tool at a time. The real failure is
 uncommitted work getting tangled together, not simultaneous writes.
 
-## The workflow — five rules
+## The workflow — eight rules
 
-This is the whole operative part. Everything after it is reasoning and reference.
+Rules 1–5 cover working in one place. Rules 6–8 cover working across sessions and
+across machines. This is the whole operative part; everything after it is reasoning
+and reference.
 
 **1. Work lives in `projects/<name>/`.**
 Never in a tool's session folder, never loose in the workspace root. A session
@@ -76,7 +78,69 @@ claim. See the Cowork section below.
 No branches. No pull requests between tools. No ownership transfer ceremony. No
 approval gates beyond the ones you choose. Branching exists so several people can
 change the same thing at once and merge later; you have one person and one folder,
-so it would create the problem it is meant to prevent.
+so it would create the problem it is meant to prevent. Two machines do not change
+this: you are not working in both at once, so there is nothing to merge — only
+something to push before you leave and pull before you start.
+
+---
+
+## Sessions, handoffs, and the second machine
+
+### Rule 6. One task per session
+
+When you finish a thing and move to a different thing, start a new chat.
+
+A long conversation fills up, and the tool summarises its own history to make room.
+**Your rules do not survive that summary.** Measured: one Antigravity session ran 964
+steps over 13 days with 12 truncations, and last read `AGENTS.core.md` at step 411 on
+2026-09-03. From then on it was running on a three-week-old memory of the contract —
+which is why it stopped committing and never ran the validator once.
+
+Start a fresh session when:
+
+- you are starting a genuinely different task
+- the tool asks something you already told it
+- it stops doing something it was doing earlier, such as committing
+- you see a notice that the conversation was truncated
+
+Starting fresh costs nothing provided a handoff was written — which is rule 7.
+
+### Rule 7. Write a handoff whenever you stop
+
+The format already exists in `30_artifacts.md` §6 — State / Next step / Blocked by /
+Do not. What was missing is **when**. Write one:
+
+- before ending a session with work unfinished
+- before switching tools mid-task
+- before leaving one machine for another
+- before any pause longer than a coffee break
+
+`[DECISION NEEDED]` flags are the other half of this: `AGENTS.core.md` §2 is the
+format, N5 is the rule that no agent may answer or delete one. A handoff says where
+the work stands; a decision flag says what is waiting on you.
+
+### Rule 8. Two machines: commit, push, pull
+
+Your chat history does not travel. Session folders do not travel. **The only thing
+that crosses machines is what has been committed *and* pushed.**
+
+| | |
+|:---|:---|
+| **Commit** | saves locally — invisible from the other machine |
+| **Push** | uploads to GitHub — this is the step that makes it portable |
+| **Pull** | downloads at the other end — do it before you start work |
+
+Before leaving a machine: commit, write the handoff, push. At the other end: pull
+first, read the handoff, then work.
+
+The home machine needs the contract installed once — clone `agent-governance`, run
+`python scripts/install.py` — after which both tools there load the same rules.
+
+> [!WARNING]
+> **A project only travels if it is a git repo with a remote.** As of 2026-10-02,
+> 9 of the 14 projects under `~/.gemini/projects/` are not git repositories at all,
+> and one more has no remote. Those cannot reach a second machine and have no version
+> history either. Logged in `backlog.md`.
 
 ---
 
@@ -436,5 +500,6 @@ This is the critical line for preventing conflicts. Examples:
 |---|---|---|---|---|
 | 01 | 2026-09-30 | antigravity | R1 | Created — multi-agent workflow plan |
 | 02 | 2026-10-02 | antigravity | R2 | Revised RACI — Claude as co-author for governance & prose; added comparative strengths table; split document authoring by type; added plan review row; updated ownership defaults and quick-reference card |
+| 05 | 2026-10-02 | claude-code | R24 | Added the three missing rules: 6, one task per session (a 964-step session lost the contract after step 411 and stopped committing); 7, write a handoff whenever you stop — the format existed in `30_artifacts.md` §6, the trigger did not; 8, two machines — commit, push, pull, and the contract installed at both ends. Flagged that 9 of 14 projects under `~/.gemini/projects/` are not git repositories and cannot reach a second machine |
 | 04 | 2026-10-02 | claude-code | R23 | **Rewritten around what the evidence supports.** Added a purpose line, replaced the problem statement with the five measured failures, and replaced the design principles with five operative rules: work lives in `projects/<name>/`, commit before switching tools, review means report not edit, whoever started a file keeps it, Cowork writes only to its inbox. Corrected the capability table — Antigravity has a full shell (209 `run_command` calls in one session, including `git`, `python`, `npx`, `gh repo create`), so the RACI matrix and six-phase cycle divide work on a distinction that does not exist; both are kept below as superseded reasoning rather than deleted. Noted that `governance_tool-workflow_spec.md` lines 25–26 are wrong for the same reason. Corrected the "review goes in `@me:` comments" line — `@me:` is the user's channel (`20_documents.md` §5) |
 | 03 | 2026-10-02 | antigravity | R3 | Added Cowork as third tool — RACI column, strengths table, ownership row, Cowork section with promotion protocol, updated quick-reference card. Deleted resolved [DECISION NEEDED] re Claude Code instructions (already installed via install.py). Two gaps remain: path discipline, session boundaries |
