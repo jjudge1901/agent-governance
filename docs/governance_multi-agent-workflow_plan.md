@@ -12,11 +12,9 @@ r_id:    R25
 
 # Multi-Agent Workflow: Antigravity + Claude Code + Cowork + Codex
 
-## What this is for
+## Objective
 
-**So you can hand a document to a colleague without having read every line of it.**
-
-This document helps a single user work consistently across multiple AI/LLM/Agent
+This document helps a single user work consistently across multiple AI agent
 tools. It is meant to:
 
 1. **Define the workflow** — who does what, in what order, and where work lives.
@@ -35,7 +33,7 @@ The copy-paste lines are in "Day to day" below.
 
 ## The problem, as measured
 
-Four AI/LLM/Agent tools. None can see the others — not each other's screens, not
+Four AI agent tools. None can see the others — not each other's screens, not
 each other's history. The only thing they share is the file system (or, for cloud
 tools, whatever folders you connect).
 
