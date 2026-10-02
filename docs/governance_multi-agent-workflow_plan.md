@@ -10,11 +10,20 @@ tool:    claude-code
 r_id:    R25
 ---
 
-# Multi-Agent Workflow: Antigravity + Claude Code + Cowork
+# Multi-Agent Workflow: Antigravity + Claude Code + Cowork + Codex
 
 ## What this is for
 
 **So you can hand a document to a colleague without having read every line of it.**
+
+This document helps a single user work consistently across multiple AI/LLM/Agent
+tools. It is meant to:
+
+1. **Define the workflow** — who does what, in what order, and where work lives.
+2. **Document repeatable elements** — copy-paste prompts, session checklists, and
+   the rules that stay the same every time.
+3. **Act as a consistency checklist** — so you can tell when a result went wrong
+   and which step was missed.
 
 Everything below exists to protect that. A rule that does not serve it is ceremony.
 
@@ -26,12 +35,14 @@ The copy-paste lines are in "Day to day" below.
 
 ## The problem, as measured
 
-Three tools. None can see the others — not each other's screens, not each other's
-history. The only thing all three can see is the file system.
+Four AI/LLM/Agent tools. None can see the others — not each other's screens, not
+each other's history. The only thing they share is the file system (or, for cloud
+tools, whatever folders you connect).
 
 Antigravity and Claude Code run on this machine, in the same folders, so they share
-files instantly. Nothing is transferred between them. Cowork runs in the cloud and
-shares nothing.
+files instantly. Codex (ChatGPT) has local file access and GitHub integration, so it
+can read and write to your repos. Cowork runs in Anthropic's cloud and shares nothing
+unless you connect a folder.
 
 What has actually gone wrong, with evidence:
 
@@ -245,20 +256,25 @@ Four noes is the state most of your projects were in on 2026-10-02.
 Measured, not assumed. The capability claims in the original design were wrong and
 are corrected here.
 
-| | Shell | Git | Delete files | Loads your rules |
-|:---|:---|:---|:---|:---|
-| **Antigravity** | yes, full | yes | yes | yes, via `GEMINI.md` |
-| **Claude Code** | yes, full | yes | yes | yes, via `~/.claude/` |
-| **Cowork** | **no** | **no** | **no** | **no — cloud, manual only** |
+| | Shell | Git | Delete files | Loads your rules | Local files | GitHub |
+|:---|:---|:---|:---|:---|:---|:---|
+| **Antigravity** | yes, full | yes | yes | yes, via `GEMINI.md` | yes | yes (MCP) |
+| **Claude Code** | yes, full | yes | yes | yes, via `~/.claude/` | yes | yes |
+| **Codex** | [ASSUMPTION] yes | [ASSUMPTION] yes via GitHub | [ASSUMPTION] yes | **no — needs manual load** | yes | yes |
+| **Cowork** | **no** | **no** | **no** | **no — cloud, manual only** | connected only | no |
 
 Evidence: a single Antigravity session issued **209 `run_command` calls**, including
 `git status`, `python -c`, `npx`, PowerShell cmdlets, `findstr`, `Copy-Item`, venv
 activation, and `gh repo create`. That is a full shell.
 
-**The real split is Cowork versus the other two.** Antigravity and Claude Code are
-close to interchangeable in capability, so dividing work between them by "strength"
-routes work on assumptions nobody tested. Rule 4 divides it by who started the file
-instead, which is a fact rather than a guess.
+[ASSUMPTION] Codex capabilities (shell, git, delete) are assumed based on the user's
+report that it has local file access and GitHub integration. These have not been
+verified with the evidence standard the table above applies to Antigravity.
+
+**The real split is Cowork versus the other three.** Antigravity, Claude Code, and
+Codex all have local file access and some form of shell, so dividing work between
+them by "strength" routes work on assumptions nobody tested. Rule 4 divides it by
+who started the file instead, which is a fact rather than a guess.
 
 This also corrects `docs/governance_tool-workflow_spec.md` lines 25–26, which say
 *"only Claude Code may say a thing is verified — it is the only tool with a shell."*
@@ -525,27 +541,27 @@ This is the critical line for preventing conflicts. Examples:
 ## Quick-Reference Card
 
 ```
-┌──────────────────────────────────────────────────────────────────┐
-│                     MULTI-AGENT WORKFLOW                         │
-│                                                                  │
-│  ANTIGRAVITY          YOU           CLAUDE CODE      COWORK      │
-│  ───────────         ─────         ──────────────   ────────     │
-│  🔧 Code       ←──→ 👑 Decide ←──→ 📝 Governance    🌐 Research │
-│  📋 Tech plans       Route          ✏️ Prose docs     ✍️ Drafts   │
-│  🤖 Automate         Approve        🔍 Gap-find      📥 Inbox    │
-│  🔨 Fix (code)       Merge          📊 Diagrams      ⏳ Long ops │
-│                                                                  │
-│  THE FIVE RULES:                                                 │
-│  1. Work lives in projects/<name>/                               │
-│  2. Commit before you switch tools                               │
-│  3. Review means report, not edit                                │
-│  4. Whoever started a file keeps editing it                      │
-│  5. Cowork writes to its inbox; nothing counts until checked     │
-│                                                                  │
-│  NOT NEEDED: branches · pull requests · ownership transfers      │
-│                                                                  │
-│  WHEN IN DOUBT: Ask. Don't edit.                                 │
-└──────────────────────────────────────────────────────────────────┘
+┌───────────────────────────────────────────────────────────────────────────────┐
+│                          MULTI-AGENT WORKFLOW                                │
+│                                                                              │
+│  ANTIGRAVITY        YOU         CLAUDE CODE     CODEX        COWORK          │
+│  ───────────       ─────       ──────────────  ──────       ────────         │
+│  🔧 Code      ←──→👑 Decide←──→📝 Governance   🔧 Code      🌐 Research     │
+│  📋 Tech plans     Route        ✏️ Prose docs   📊 Diagrams   ✍️ Drafts       │
+│  🤖 Automate       Approve      🔍 Gap-find    🔍 Review     📥 Inbox        │
+│  🔨 Fix (code)     Merge        📊 Diagrams    🧪 Prototype  ⏳ Long ops     │
+│                                                                              │
+│  THE FIVE RULES:                                                             │
+│  1. Work lives in projects/<name>/                                           │
+│  2. Commit before you switch tools                                           │
+│  3. Review means report, not edit                                            │
+│  4. Whoever started a file keeps editing it                                  │
+│  5. Cowork writes to its inbox; nothing counts until checked                 │
+│                                                                              │
+│  NOT NEEDED: branches · pull requests · ownership transfers                  │
+│                                                                              │
+│  WHEN IN DOUBT: Ask. Don't edit.                                             │
+└───────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
