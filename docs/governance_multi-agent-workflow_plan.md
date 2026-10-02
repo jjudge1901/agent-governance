@@ -195,7 +195,7 @@ No empty `src/` or `data/` folders. Those appear when something goes in them.
 
 **Then give it a remote.** This is the step that has been missed nine times:
 
-```
+```shell
 gh repo create <name> --private --source=. --remote=origin --push
 ```
 
