@@ -3,14 +3,14 @@ project: governance
 topic:   multi-agent-workflow
 type:    plan
 status:  draft
-version: "02"
+version: "03"
 created: 2026-09-30
 updated: 2026-10-02
 tool:    antigravity
-r_id:    R2
+r_id:    R3
 ---
 
-# Multi-Agent Workflow: Antigravity + Claude Code
+# Multi-Agent Workflow: Antigravity + Claude Code + Cowork
 
 ## Problem Statement
 
@@ -43,35 +43,44 @@ growing portfolio of projects. Today, both can edit the same files, leading to:
 
 ### Comparative Strengths
 
-| Strength area | Antigravity | Claude Code |
-|---|---|---|
-| Multi-file orchestration, subagents, parallel ops | ★★★ | ★ |
-| Tool ecosystem (MCP, GitHub, web, browser, science) | ★★★ | ★ |
-| Automation, scripting, scheduled tasks | ★★★ | ★★ |
-| Codebase-wide research & search | ★★★ | ★★ |
-| Long-form prose with internal consistency | ★★ | ★★★ |
-| Governance / contract authoring | ★★ | ★★★ |
-| Flowcharts & visual diagrams | ★★ | ★★★ |
-| Adversarial review & gap-finding | ★★ | ★★★ |
-| Code writing (Python, JS, etc.) | ★★★ | ★★★ |
+| Strength area | Antigravity | Claude Code | Cowork |
+|---|---|---|---|
+| Multi-file orchestration, subagents, parallel ops | ★★★ | ★ | — |
+| Tool ecosystem (MCP, GitHub, web, browser, science) | ★★★ | ★ | ★ |
+| Automation, scripting, scheduled tasks | ★★★ | ★★ | — |
+| Codebase-wide research & search | ★★★ | ★★ | — |
+| Long-form prose with internal consistency | ★★ | ★★★ | ★★ |
+| Governance / contract authoring | ★★ | ★★★ | — |
+| Flowcharts & visual diagrams | ★★ | ★★★ | ★★ |
+| Adversarial review & gap-finding | ★★ | ★★★ | ★★ |
+| Code writing (Python, JS, etc.) | ★★★ | ★★★ | ★★ |
+| Web research & long unattended tasks | ★★ | ★ | ★★★ |
+| Shell / git / verification | ★★ | ★★★ | — |
+
+> [!WARNING]
+> Cowork runs in Anthropic's cloud. It has **no shell, no git, and no local config**.
+> It cannot run `validate_pass.py` or any check. Under N4, it therefore **cannot
+> verify anything, ever** — any claim of "verified" from Cowork is an N4 violation
+> by construction. See [`governance_tool-workflow_spec.md`](file:///C:/Users/<user>/.gemini/projects/agent-governance/docs/governance_tool-workflow_spec.md) §6 for the full damage report.
 
 ### RACI Assignments
 
-| Activity | Antigravity | Claude Code | You |
-|---|---|---|---|
-| **Technical planning & architecture** | **R**esponsible · Author | **C**onsulted · Review | **A**ccountable · Approve |
-| **Governance / contract authoring** | **C** · Review | **R** · Author (co-created the existing rules) | **A** · Approve & merge |
-| **Document authoring — prose-heavy** (specs, guides) | **C** · Review | **R** · Author (stronger internal consistency) | **A** · Approve |
-| **Document authoring — technical** (task lists, logs) | **R** · Author | **C** · Review | **A** · Approve |
-| **Plan review & gap analysis** | **I** · Receives findings | **R** · Identify gaps, risks, contradictions | **A** · Decide |
-| **Code writing** (scripts, configs, apps) | **R** · Primary author | **I** · Read-only unless delegated | **A** · Approve |
-| **Code review & validation** | **I** · Receives feedback | **R** · Review, test, flag | **A** · Decide |
-| **Flowcharts & visual diagrams** | **I** · Receives output | **R** · Author (delegated strength) | **A** · Approve |
-| **Bug fixing** (in Antigravity-authored code) | **R** · Fix | **C** · Diagnose | **A** · Approve |
-| **Bug fixing** (in Claude-authored work) | **I** | **R** · Fix own work | **A** · Approve |
-| **Git commits** | **R** · After own work | **R** · After own work | **A** · Can override |
+| Activity | Antigravity | Claude Code | Cowork | You |
+|---|---|---|---|---|
+| **Technical planning & architecture** | **R**esponsible · Author | **C**onsulted · Review | **I** · May draft, never authoritative | **A**ccountable · Approve |
+| **Governance / contract authoring** | **C** · Review | **R** · Author (co-created the existing rules) | — · No local config; cannot participate | **A** · Approve & merge |
+| **Document authoring — prose-heavy** (specs, guides) | **C** · Review | **R** · Author (stronger internal consistency) | **C** · Draft to inbox; must be promoted | **A** · Approve |
+| **Document authoring — technical** (task lists, logs) | **R** · Author | **C** · Review | **I** · May draft to inbox | **A** · Approve |
+| **Plan review & gap analysis** | **I** · Receives findings | **R** · Identify gaps, risks, contradictions | **C** · Web research to support review | **A** · Decide |
+| **Code writing** (scripts, configs, apps) | **R** · Primary author | **I** · Read-only unless delegated | **I** · May prototype in inbox; no shell to test | **A** · Approve |
+| **Code review & validation** | **I** · Receives feedback | **R** · Review, test, flag | — · Cannot verify (N4) | **A** · Decide |
+| **Flowcharts & visual diagrams** | **I** · Receives output | **R** · Author (delegated strength) | **C** · May draft; cannot test rendering | **A** · Approve |
+| **Web research & long tasks** | **I** · Receives output | **I** · Receives output | **R** · Best at unattended web research | **A** · Decide what to promote |
+| **Bug fixing** (in Antigravity-authored code) | **R** · Fix | **C** · Diagnose | — · No shell | **A** · Approve |
+| **Bug fixing** (in Claude-authored work) | **I** | **R** · Fix own work | — · No shell | **A** · Approve |
+| **Git commits** | **R** · After own work | **R** · After own work | — · No git | **A** · Can override |
 
-**Key:** R = Responsible (does the work) · A = Accountable (approves) · C = Consulted · I = Informed
+**Key:** R = Responsible (does the work) · A = Accountable (approves) · C = Consulted · I = Informed · — = Cannot participate
 
 ---
 
@@ -109,6 +118,7 @@ A non-owner agent **may not**:
 | Prose-heavy specs, guides, governance rules | Claude Code | Stronger internal consistency; co-authored existing rules |
 | Scripts, code, configs | Antigravity | Primary coding tool; multi-file orchestration |
 | Mermaid diagrams, flowcharts | Claude Code | Better diagram output |
+| `cowork_inbox/` | Cowork | Its sandbox; promoted files change owner on promotion |
 | `scratch/` files | Whoever created them | Disposable, low risk |
 
 > [!NOTE]
@@ -213,6 +223,44 @@ Antigravity:
 
 ---
 
+## Cowork — Third Tool, Strict Sandbox
+
+Cowork runs in Anthropic's cloud. It is useful for web research, long unattended
+tasks, and first drafts — but it **caused the documented mess** that prompted the
+[tool-workflow spec](file:///C:/Users/<user>/.gemini/projects/agent-governance/docs/governance_tool-workflow_spec.md)
+(writing into `knowledge/` and `.agent/`, scattering duplicates, and leaving
+damage it could not clean up).
+
+### The one rule
+
+**Nothing Cowork writes is authoritative until a contract-bound tool has
+promoted it.** This is the rule the spec exists to enforce.
+
+### Ownership constraints
+
+- Cowork **owns** `~/Documents/cowork_inbox/` and nothing else on this machine.
+- Cowork **does not** write into `~/.gemini/` — not `projects/`, not
+  `knowledge/`, not `config/`, not `.agent/`.
+- If Cowork needs to *read* a workspace file, connect that folder **read-only**
+  for the one session and disconnect it afterwards.
+
+### Promotion protocol (summary)
+
+```
+Cowork  ──drafts──>  cowork_inbox/drafts/  ──you read──>  promote?  ──> workspace
+                             │                                 │
+                             └── no ──> leave it; clear by hand ┘
+```
+
+1. Cowork writes to `cowork_inbox/drafts/` with the artifact header and an
+   explicit `Unverified:` list.
+2. You read it and decide.
+3. Antigravity or Claude Code **promotes it** — verifies claims with real
+   commands, renames to the artifact scheme, commits under N1.
+4. You clear the inbox copy by hand.
+
+Full protocol: [`governance_tool-workflow_spec.md` §7](file:///C:/Users/<user>/.gemini/projects/agent-governance/docs/governance_tool-workflow_spec.md).
+
 ## Handoff Protocol
 
 When work needs to move between agents, the passing agent writes a handoff entry.
@@ -239,26 +287,28 @@ This is the critical line for preventing conflicts. Examples:
 ## Quick-Reference Card
 
 ```
-┌─────────────────────────────────────────────────────┐
-│              MULTI-AGENT WORKFLOW                    │
-│                                                     │
-│  ANTIGRAVITY          YOU           CLAUDE CODE     │
-│  ───────────         ─────         ──────────────   │
-│  🔧 Code       ←──→ 👑 Decide ←──→ 📝 Governance   │
-│  📋 Tech plans       Route          ✏️ Prose docs    │
-│  🤖 Automate         Approve        🔍 Gap-find     │
-│  🔨 Fix (code)       Merge          📊 Diagrams     │
-│                                                     │
-│  RULES:                                             │
-│  1. One owner per file                              │
-│  2. Review ≠ Edit                                   │
-│  3. Handoff before switching agents                 │
-│  4. Claude writes to scratch/, you pull it in       │
-│  5. "Do not" line is the fence                      │
-│  6. Governance always needs your approval            │
-│                                                     │
-│  WHEN IN DOUBT: Ask. Don't edit.                    │
-└─────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────┐
+│                     MULTI-AGENT WORKFLOW                         │
+│                                                                  │
+│  ANTIGRAVITY          YOU           CLAUDE CODE      COWORK      │
+│  ───────────         ─────         ──────────────   ────────     │
+│  🔧 Code       ←──→ 👑 Decide ←──→ 📝 Governance    🌐 Research │
+│  📋 Tech plans       Route          ✏️ Prose docs     ✍️ Drafts   │
+│  🤖 Automate         Approve        🔍 Gap-find      📥 Inbox    │
+│  🔨 Fix (code)       Merge          📊 Diagrams      ⏳ Long ops │
+│                                                                  │
+│  RULES:                                                          │
+│  1. One owner per file                                           │
+│  2. Review ≠ Edit                                                │
+│  3. Handoff before switching agents                              │
+│  4. Claude writes to scratch/, you pull it in                    │
+│  5. "Do not" line is the fence                                   │
+│  6. Governance always needs your approval                        │
+│  7. Nothing from Cowork is authoritative until promoted          │
+│  8. Cowork writes to cowork_inbox/ ONLY                          │
+│                                                                  │
+│  WHEN IN DOUBT: Ask. Don't edit.                                 │
+└──────────────────────────────────────────────────────────────────┘
 ```
 
 ---
@@ -292,25 +342,8 @@ This is the critical line for preventing conflicts. Examples:
 >
 > If unanswered: B (least disruptive)
 
-## [DECISION NEEDED] Claude Code Instructions
 
-> How do you give Claude Code its rules? Options:
->
-> A) A `CLAUDE.md` file in the project root that Claude Code reads automatically
->    — I can draft this for you
-> B) You paste the relevant rules into Claude Code at the start of each session
-> C) Something else you already have set up
->
-> If unanswered: A (most reliable)
 
-<!-- @agent R22: evidence beneath this flag, not an answer to it — the decision stays yours (N5).
-     Option A already exists and has since before this plan was written:
-       ~/.claude/CLAUDE.md      ->  @~/.claude/rules/AGENTS.core.md
-       ~/.claude/rules/         ->  all six contract files
-       python scripts/install.py --check  ->  "All installed copies match the repo."
-     install.py maintains it; Claude Code is reading v7.5 through it right now.
-     Drafting a second CLAUDE.md in a project root would load alongside the installed
-     contract and drift from it — the duplication this plan exists to prevent. -->
 
 
 ---
@@ -321,3 +354,4 @@ This is the critical line for preventing conflicts. Examples:
 |---|---|---|---|---|
 | 01 | 2026-09-30 | antigravity | R1 | Created — multi-agent workflow plan |
 | 02 | 2026-10-02 | antigravity | R2 | Revised RACI — Claude as co-author for governance & prose; added comparative strengths table; split document authoring by type; added plan review row; updated ownership defaults and quick-reference card |
+| 03 | 2026-10-02 | antigravity | R3 | Added Cowork as third tool — RACI column, strengths table, ownership row, Cowork section with promotion protocol, updated quick-reference card. Deleted resolved [DECISION NEEDED] re Claude Code instructions (already installed via install.py). Two gaps remain: path discipline, session boundaries |
