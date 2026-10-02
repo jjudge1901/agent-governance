@@ -3,43 +3,121 @@ project: governance
 topic:   multi-agent-workflow
 type:    plan
 status:  draft
-version: "03"
+version: "04"
 created: 2026-09-30
 updated: 2026-10-02
-tool:    antigravity
-r_id:    R3
+tool:    claude-code
+r_id:    R23
 ---
 
 # Multi-Agent Workflow: Antigravity + Claude Code + Cowork
 
-## Problem Statement
+## What this is for
 
-You use two AI coding tools — **Antigravity** and **Claude Code** — across a
-growing portfolio of projects. Today, both can edit the same files, leading to:
+**So you can hand a document to a colleague without having read every line of it.**
 
-- Overwritten work and silent merge conflicts
-- Lost context when re-explaining state to the second tool
-- No clear record of which agent last touched a file or why
-- Review feedback that accidentally becomes an edit
+Everything below exists to protect that. A rule that does not serve it is ceremony.
 
-## Design Principles
+## The problem, as measured
 
-1. **One owner per file at any moment.** The agent that created or was
-   assigned a file is the only one who edits it until ownership is explicitly
-   transferred.
-2. **Review ≠ Edit.** An agent reviewing a file may comment, flag, and
-   suggest — it never modifies.
-3. **Handoff is a written record, not a conversation.** Context travels via
-   the `handoff.md` file, not chat memory.
-4. **Ceremony scales with risk.** A flowchart diagram in `scratch/` needs
-   less process than a rewrite of a governance rule.
-5. **Git is the safety net, not the workflow.** Commits gate irreversible
-   moments, but daily coordination uses file-level ownership and handoff
-   notes — no branching, no PRs for routine work.
+Three tools. None can see the others — not each other's screens, not each other's
+history. The only thing all three can see is the file system.
+
+Antigravity and Claude Code run on this machine, in the same folders, so they share
+files instantly. Nothing is transferred between them. Cowork runs in the cloud and
+shares nothing.
+
+What has actually gone wrong, with evidence:
+
+| What happened | Evidence |
+|:---|:---|
+| Cowork wrote into `knowledge/` and `.agent/`, duplicated outputs across two folders, could not clean up | `docs/governance_tool-workflow_spec.md`; 29 files quarantined, 2026-09-04 |
+| A document was written into a conversation-scoped folder no other session could find | `antigravity/brain/` holds 137 session folders; this plan was in one of them |
+| 13 days of drafting with no commit, so no version to go back to | meetings spec, last commit 2026-09-03 until 2026-09-16 |
+| One tool stated another tool's configuration and was wrong | Antigravity reported Claude Code had no rules hook; it has had one for weeks |
+| A file was edited by a second tool while the first tool's work sat uncommitted | 2026-10-02, 100 insertions / 66 deletions, readable only because the prior state was committed |
+
+**What has never happened: a merge conflict, or two tools editing the same file at
+the same moment.** One person drives one tool at a time. The real failure is
+uncommitted work getting tangled together, not simultaneous writes.
+
+## The workflow — five rules
+
+This is the whole operative part. Everything after it is reasoning and reference.
+
+**1. Work lives in `projects/<name>/`.**
+Never in a tool's session folder, never loose in the workspace root. A session
+folder is visible to one conversation and invisible to every other tool and every
+later session. Each project's `docs/<project>_artifacts_index.md` is the register of
+what exists — read it instead of asking where something is.
+
+**2. Commit before you switch tools.**
+Not to transfer anything — both tools already see the same files. Committing creates
+a *before* picture. Without one, the next tool sees a file but cannot tell what just
+changed in it. This is the single habit that prevents the only failure mode this
+setup actually has.
+
+**3. When you ask a tool to review, it reports. It does not edit.**
+This is the one rule git cannot give you. A tool that "helpfully" fixes things while
+reviewing hands you an opinion and a rewrite tangled together, and you cannot
+separate them.
+
+**4. Whoever started a file keeps editing it, unless you say otherwise.**
+A default, not a fence — so you are not deciding routing every time. Override it
+whenever you like; just say so out loud.
+
+**5. Cowork writes only to its inbox, and nothing it produces counts until a tool
+that can run commands has checked it.**
+Cowork has no shell, no git, and cannot delete. It cannot verify its own work — only
+claim. See the Cowork section below.
+
+### What is deliberately *not* here
+
+No branches. No pull requests between tools. No ownership transfer ceremony. No
+approval gates beyond the ones you choose. Branching exists so several people can
+change the same thing at once and merge later; you have one person and one folder,
+so it would create the problem it is meant to prevent.
 
 ---
 
-## Responsibility Matrix (RACI)
+## What each tool actually is
+
+Measured, not assumed. The capability claims in the original design were wrong and
+are corrected here.
+
+| | Shell | Git | Delete files | Loads your rules |
+|:---|:---|:---|:---|:---|
+| **Antigravity** | yes, full | yes | yes | yes, via `GEMINI.md` |
+| **Claude Code** | yes, full | yes | yes | yes, via `~/.claude/` |
+| **Cowork** | **no** | **no** | **no** | **no — cloud, manual only** |
+
+Evidence: a single Antigravity session issued **209 `run_command` calls**, including
+`git status`, `python -c`, `npx`, PowerShell cmdlets, `findstr`, `Copy-Item`, venv
+activation, and `gh repo create`. That is a full shell.
+
+**The real split is Cowork versus the other two.** Antigravity and Claude Code are
+close to interchangeable in capability, so dividing work between them by "strength"
+routes work on assumptions nobody tested. Rule 4 divides it by who started the file
+instead, which is a fact rather than a guess.
+
+This also corrects `docs/governance_tool-workflow_spec.md` lines 25–26, which say
+*"only Claude Code may say a thing is verified — it is the only tool with a shell."*
+The second half is false. The principle survives in a better form: **a claim needs
+the command and its output beside it, whoever makes it** (N4). Cowork is excluded not
+by rank but because it cannot run a command at all.
+
+---
+
+# Background and superseded reasoning
+
+Everything from here down is the original capability-based design, kept for the
+reasoning rather than as instructions. **The five rules above are what to follow.**
+The RACI matrix and the six-phase cycle below assign work by tool strength, which
+the table above shows is not a real distinction between Antigravity and Claude Code.
+
+---
+
+## Responsibility Matrix (RACI) — superseded, see rule 4
 
 ### Comparative Strengths
 
@@ -84,7 +162,7 @@ growing portfolio of projects. Today, both can edit the same files, leading to:
 
 ---
 
-## File Ownership Model
+## File Ownership Model — mostly superseded; rules 3 and 4 are what survived
 
 ### Rule: One Owner at a Time
 
@@ -129,7 +207,7 @@ A non-owner agent **may not**:
 
 ---
 
-## The Workflow — Step by Step
+## The Workflow — Step by Step — superseded, see the five rules
 
 ### Phase 1: Plan (Antigravity leads)
 
@@ -297,15 +375,14 @@ This is the critical line for preventing conflicts. Examples:
 │  🤖 Automate         Approve        🔍 Gap-find      📥 Inbox    │
 │  🔨 Fix (code)       Merge          📊 Diagrams      ⏳ Long ops │
 │                                                                  │
-│  RULES:                                                          │
-│  1. One owner per file                                           │
-│  2. Review ≠ Edit                                                │
-│  3. Handoff before switching agents                              │
-│  4. Claude writes to scratch/, you pull it in                    │
-│  5. "Do not" line is the fence                                   │
-│  6. Governance always needs your approval                        │
-│  7. Nothing from Cowork is authoritative until promoted          │
-│  8. Cowork writes to cowork_inbox/ ONLY                          │
+│  THE FIVE RULES:                                                 │
+│  1. Work lives in projects/<name>/                               │
+│  2. Commit before you switch tools                               │
+│  3. Review means report, not edit                                │
+│  4. Whoever started a file keeps editing it                      │
+│  5. Cowork writes to its inbox; nothing counts until checked     │
+│                                                                  │
+│  NOT NEEDED: branches · pull requests · ownership transfers      │
 │                                                                  │
 │  WHEN IN DOUBT: Ask. Don't edit.                                 │
 └──────────────────────────────────────────────────────────────────┘
@@ -322,11 +399,16 @@ This is the critical line for preventing conflicts. Examples:
 
 ## What This DOES Require
 
-- ✅ You route work explicitly ("Antigravity, do X" / "Claude, review Y")
-- ✅ Agents declare ownership via creation or handoff
-- ✅ Review output stays in chat or `@me:` comments — never in-place edits
-- ✅ Commits happen before agent switches
-- ✅ The `Do not` line in handoffs is honored
+- ✅ You say which tool does what
+- ✅ Commits happen before you switch tools — the one habit that matters
+- ✅ Review output stays in chat — never an in-place edit
+- ✅ Project files live in `projects/<name>/`, registered in the artifacts index
+- ✅ Nothing from Cowork counts until a tool that can run commands has checked it
+
+> [!NOTE]
+> Review output goes in **chat**, not into the file as an `@me:` comment. `@me:` is
+> your channel — agents reply with `@agent` beneath yours and never author `@me:`
+> themselves (`20_documents.md` §5). An earlier version of this list got that wrong.
 
 ---
 
@@ -354,4 +436,5 @@ This is the critical line for preventing conflicts. Examples:
 |---|---|---|---|---|
 | 01 | 2026-09-30 | antigravity | R1 | Created — multi-agent workflow plan |
 | 02 | 2026-10-02 | antigravity | R2 | Revised RACI — Claude as co-author for governance & prose; added comparative strengths table; split document authoring by type; added plan review row; updated ownership defaults and quick-reference card |
+| 04 | 2026-10-02 | claude-code | R23 | **Rewritten around what the evidence supports.** Added a purpose line, replaced the problem statement with the five measured failures, and replaced the design principles with five operative rules: work lives in `projects/<name>/`, commit before switching tools, review means report not edit, whoever started a file keeps it, Cowork writes only to its inbox. Corrected the capability table — Antigravity has a full shell (209 `run_command` calls in one session, including `git`, `python`, `npx`, `gh repo create`), so the RACI matrix and six-phase cycle divide work on a distinction that does not exist; both are kept below as superseded reasoning rather than deleted. Noted that `governance_tool-workflow_spec.md` lines 25–26 are wrong for the same reason. Corrected the "review goes in `@me:` comments" line — `@me:` is the user's channel (`20_documents.md` §5) |
 | 03 | 2026-10-02 | antigravity | R3 | Added Cowork as third tool — RACI column, strengths table, ownership row, Cowork section with promotion protocol, updated quick-reference card. Deleted resolved [DECISION NEEDED] re Claude Code instructions (already installed via install.py). Two gaps remain: path discipline, session boundaries |
