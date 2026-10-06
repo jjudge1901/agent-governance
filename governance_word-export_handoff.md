@@ -222,7 +222,7 @@ anything named by hand. Worth fixing, not yet fixed.
   folder (whose `AGENTS.md` was never built), `WORKSPACE_GUIDELINES.md`.
 - **No `.claude` or `.codex` folder exists on this machine.** `SETUP.md` says
   `install.py` targets three tools; only the Antigravity target (`~/.gemini/GEMINI.md`)
-  exists here. `python scripts/install.py --doctor` will confirm.
+  exists here. `python scripts/deploy_LLM_contract.py --doctor` will confirm.
 - **Cowork ≠ Antigravity.** Cowork runs in the cloud and cannot read local config.
   Antigravity slash commands in `.agent/workflows/` do not exist for Cowork either.
 - Cowork's connected folders this session: `knowledge/antigravity_governance` (+

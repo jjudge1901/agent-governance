@@ -348,7 +348,7 @@ the table above shows is not a real distinction between Antigravity and Claude C
 > Cowork runs in Anthropic's cloud. It has **no shell, no git, and no local config**.
 > It cannot run `validate_pass.py` or any check. Under N4, it therefore **cannot
 > verify anything, ever** — any claim of "verified" from Cowork is an N4 violation
-> by construction. See [`governance_tool-workflow_spec.md`](file:///C:/Users/<user>/.gemini/projects/agent-governance/docs/governance_tool-workflow_spec.md) §6 for the full damage report.
+> by construction. See [`governance_tool-workflow_spec.md`](governance_tool-workflow_spec.md) §6 for the full damage report.
 
 ### RACI Assignments
 
@@ -514,7 +514,7 @@ Antigravity:
 
 Cowork runs in Anthropic's cloud. It is useful for web research, long unattended
 tasks, and first drafts — but it **caused the documented mess** that prompted the
-[tool-workflow spec](file:///C:/Users/<user>/.gemini/projects/agent-governance/docs/governance_tool-workflow_spec.md)
+[tool-workflow spec](governance_tool-workflow_spec.md)
 (writing into `knowledge/` and `.agent/`, scattering duplicates, and leaving
 damage it could not clean up).
 
@@ -546,7 +546,7 @@ Cowork  ──drafts──>  cowork_inbox/drafts/  ──you read──>  promot
    commands, renames to the artifact scheme, commits under N1.
 4. You clear the inbox copy by hand.
 
-Full protocol: [`governance_tool-workflow_spec.md` §7](file:///C:/Users/<user>/.gemini/projects/agent-governance/docs/governance_tool-workflow_spec.md).
+Full protocol: [`governance_tool-workflow_spec.md` §7](governance_tool-workflow_spec.md).
 
 ## Handoff Protocol
 

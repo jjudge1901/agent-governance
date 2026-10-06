@@ -35,7 +35,7 @@ rules/40_workspace.md
 Contract version is **7.2**. `AGENTS.md` in the repo root is GENERATED — never edit it.
 
 Optional, and better than reading them every session:
-`python scripts/install.py` writes the contract into `~/.claude/rules/` so future
+`python scripts/deploy_LLM_contract.py` writes the contract into `~/.claude/rules/` so future
 Claude Code sessions load it natively. `--doctor` first to see what this machine has.
 
 **You have capabilities the previous session did not.** It was Cowork, running in

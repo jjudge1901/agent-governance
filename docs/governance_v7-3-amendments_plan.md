@@ -231,7 +231,7 @@ If approved:
    becoming 15 instruction cycles*.
 3. `python scripts/build_agents.py --check` — `AGENTS.md` is generated and must
    match its sources.
-4. `python scripts/install.py` — push the amended contract to `~/.claude/rules/`.
+4. `python scripts/deploy_LLM_contract.py` — push the amended contract to `~/.claude/rules/`.
 5. Rebuild both sandboxes from the amended contract and re-run T6 and T10.
 6. Compare against §6. Both must still PASS.
 

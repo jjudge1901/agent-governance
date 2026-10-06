@@ -8,11 +8,12 @@ Define all approved abbreviations used across the Antigravity system.
 
 This document is the single source of truth for artifact naming conventions and must be referenced by:
 
-- AGENTS.md  
-- EXPORT_TO_WORD.md  
-- WORKFLOWS.md  
-- TEMPLATES.md  
-- All artifact generation processes  
+- `AGENTS.md` — the generated contract at the repo root
+- `reference/export_to_word.md` — was `EXPORT_TO_WORD.md`
+- All artifact generation processes
+
+`WORKFLOWS.md` and `TEMPLATES.md` were listed here and **have never existed in this
+repo** — checked 2026-10-06. Removed rather than left as pointers to nothing.
 
 ---
 
@@ -172,9 +173,8 @@ Must include:
 ## 15. System Integration
 
 Referenced by:
-- AGENTS.md  
-- EXPORT_TO_WORD.md  
-- WORKFLOWS.md  
+- `AGENTS.md`
+- `reference/export_to_word.md`
 
 ---
 
