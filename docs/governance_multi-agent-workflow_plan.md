@@ -319,7 +319,8 @@ by rank but because it cannot run a command at all.
 # Background and superseded reasoning
 
 Everything from here down is the original capability-based design, kept for the
-reasoning rather than as instructions. **The five rules above are what to follow.**
+reasoning rather than as instructions. **The eight rules above are what to follow**, and `rules/60_multi-agent.md` is the
+copy the tools actually load.
 The RACI matrix and the six-phase cycle below assign work by tool strength, which
 the table above shows is not a real distinction between Antigravity and Claude Code.
 
@@ -415,7 +416,7 @@ A non-owner agent **may not**:
 
 ---
 
-## The Workflow — Step by Step — superseded, see the five rules
+## The Workflow — Step by Step — superseded, see the eight rules
 
 ### Phase 1: Plan (Antigravity leads)
 
