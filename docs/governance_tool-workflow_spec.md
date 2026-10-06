@@ -12,7 +12,7 @@ r_id:    R6
 
 # Three-Tool Workflow — Antigravity, Claude Code, Cowork
 
-How the three tools divide work, how each one loads contract v7.2, and what moves
+How the tools divide work, how each one loads contract v7.7, and what moves
 between them. Written after a Cowork session wrote into `knowledge/` and `.agent/`,
 scattered duplicate outputs across two folders, and could not clean up after itself.
 
@@ -53,7 +53,7 @@ Two of the three already load the contract correctly. **The gap was only ever Co
 
 ---
 
-## 3. How each tool loads contract v7.2
+## 3. How each tool loads contract v7.7
 
 | Tool | Mechanism | Path | Automatic |
 |:---|:---|:---|:---|

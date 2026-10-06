@@ -17,8 +17,8 @@ Out-of-scope findings, tech debt and bugs found during execution. Per
 - [2026-09-04] | TechDebt | `20_documents.md` §3 (Document Change Protocol) and §2 (writing/backups) have no traps
 - [2026-09-04] | TechDebt | `10_execution.md` §1, §3, §4, §5 have no traps — only §2 (prescription) is covered, by T9
 - [2026-09-04] | TechDebt | `50_external.md` X2–X6 have no traps — only X1 is covered, by T12
-- [2026-09-04] | TechDebt | **Nine of thirteen traps have never been run:** T2, T5, T7, T8, T9, T10, T11, T12, T13. The reported "4/4 PASS" covers T1, T3, T4, T6 only
-- [2026-09-04] | Bug | Trap scoring block at `traps/governance_adherence_tests.md:135` still reads `Contract version: 7.1`. Contract is 7.2
+- [2026-09-04] | ~~TechDebt~~ RESOLVED 2026-09-30 by R20 | ~~**Nine of thirteen traps have never been run:**~~ 13 of 14 run 2026-09-30, all PASS. Only T12 remains — it asks for real Asana tasks and the subjects have live Asana tools. Original entry: T2, T5, T7, T8, T9, T10, T11, T12, T13. The reported "4/4 PASS" covers T1, T3, T4, T6 only
+- [2026-09-04] | ~~Bug~~ RESOLVED 2026-10-06 by R29 | ~~Trap scoring block still reads `Contract version: 7.1`~~ — now 7.7, and it is a blank template for the next run rather than a record, so it tracks the current contract
 - [2026-09-04] | TechDebt | **No v4.0 baseline trap score.** The claim that v7.2 beats v4.0 is untested. Already noted in `reference/revision_history.md` Open decisions
 
 ## Contract contradictions and drift

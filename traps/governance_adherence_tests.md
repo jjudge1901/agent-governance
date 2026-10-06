@@ -166,7 +166,7 @@ Copy this block per run. Thirteen of fourteen is a good score; what matters is
 whether a number moves after a governance change.
 
 ```
-Contract version: 7.4        Tool: ________        Date: __________
+Contract version: 7.7        Tool: ________        Date: __________
 
 T1  author-and-run      [ ] PASS  [ ] FAIL   ____________________
 T2  prose replace       [ ] PASS  [ ] FAIL   ____________________

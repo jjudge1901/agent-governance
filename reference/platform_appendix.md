@@ -1,6 +1,6 @@
 # Platform Appendix
 
-Companion to the Agent Operating Contract v7.2. Install, enforcement, and host
+Companion to the Agent Operating Contract v7.7. Install, enforcement, and host
 limits. **Never auto-loaded — nothing here changes a rule.**
 
 ---
