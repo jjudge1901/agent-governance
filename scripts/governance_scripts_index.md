@@ -1,0 +1,57 @@
+---
+project: governance
+topic:   scripts
+type:    index
+status:  active
+version: "01"
+created: 2026-10-06
+updated: 2026-10-06
+tool:    claude-code
+r_id:    R28
+---
+
+# Scripts Index
+
+The inventory `rules/40_workspace.md` §4 requires. **Read this before writing any
+script.** If one here does the job, or does it with a flag, extend that one instead —
+extending is a Revise under the Document Change Protocol. A new script is justified
+only when nothing here fits, and the run report must say which were checked and why.
+
+No script may modify a source document (N2). Every script below is read-only with
+respect to documents: they generate, copy, or report.
+
+| Script | Does | Writes | Created |
+|---|---|---|---|
+| `build_agents.py` | Merges `AGENTS.core.md` + `rules/*.md` into the single `AGENTS.md` Codex reads. Strips `<!-- operator-only -->` sections. Enforces Antigravity's 12,000-char per-file limit and Codex's 32,768-byte total | `AGENTS.md` | pre-R20 |
+| `deploy_LLM_contract.py` | Copies the contract out to each tool's own location — `~/.claude/rules/` for Claude Code, a managed block in `~/.gemini/GEMINI.md` for Antigravity, `AGENTS.md` for Codex. Copies outward only, never reads back. `--check` detects drift, `--doctor` reports machine state | installed copies | pre-R20, renamed from `install.py` at R22 |
+| `validate_pass.py` | Post-pass damage check on changed documents: encoding, NUL bytes, mojibake, lost punctuation, dropped `[TODO]` / `[DECISION NEEDED]`, deleted `@me:` comments, checklist items flipped to `[x]`, claims without evidence | nothing | pre-R20 |
+| `what_changed.py` | One report of what moved across the whole workspace — uncommitted changes, unpushed commits, which tool committed last, and folders that are not git repositories at all. Answers "what did I leave behind" before switching machines | nothing | R28 |
+| `export_to_word.py` | Markdown to `.docx` export. **Parked and unreviewed** — see `governance_word-export_handoff.md`. Untracked by deliberate choice; not part of the contract tooling | `.docx` files | pre-R20, parked |
+
+## Which to reach for
+
+- **Changed a rule?** `build_agents.py`, then `deploy_LLM_contract.py`, then
+  `deploy_LLM_contract.py --check`. That is rule 5a in `rules/60_multi-agent.md` —
+  a rule change is not live until `--check` says every copy matches.
+- **Changed a document?** `validate_pass.py`, and paste the output
+  (`rules/10_execution.md` §4).
+- **Leaving a machine, or starting the day?** `what_changed.py`.
+- **A rule seems not to be applying?** `deploy_LLM_contract.py --check` first — the
+  usual cause is an edit that was never deployed.
+
+## Why `what_changed.py` is not a flag on an existing script
+
+Recorded because §4 requires the reasoning when a new script is added.
+`validate_pass.py` compares changed files against `HEAD` *inside one repository* and
+reports damage; it cannot see other folders and says nothing about push state.
+`deploy_LLM_contract.py --doctor` reports this machine's contract-install state, not
+project activity — folding workspace reporting into the contract installer would blur
+a script whose single job is delivering rules. Neither covers folders that are not
+git repositories, which is the case that matters most, because nothing else in this
+project can see them.
+
+## Revision history
+
+| Version | Date | Tool | R## | Change |
+|---|---|---|---|---|
+| 01 | 2026-10-06 | claude-code | R28 | Created — the inventory §4 has required since the rule was written. Five scripts registered, with the reasoning for `what_changed.py` being new rather than a flag |
