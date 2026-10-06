@@ -3,14 +3,19 @@ project: governance
 topic:   tool-workflow
 type:    spec
 status:  active
-version: "01"
+version: "02"
 created: 2026-09-04
-updated: 2026-09-04
+updated: 2026-10-06
 tool:    claude-code
-r_id:    R6
+r_id:    R30
 ---
 
-# Three-Tool Workflow — Antigravity, Claude Code, Cowork
+# Tool Workflow — Antigravity, Claude Code, Cowork, Codex
+
+> Codex runs on the home machine and is not installed here, so the capability table
+> in §2 does not characterise it — `deploy_LLM_contract.py --doctor` reports
+> `[codex] not installed on this machine`. It is covered in §3, which is about how
+> each tool loads the contract, because `AGENTS.md` is generated for it.
 
 How the tools divide work, how each one loads contract v7.7, and what moves
 between them. Written after a Cowork session wrote into `knowledge/` and `.agent/`,
@@ -20,10 +25,24 @@ scattered duplicate outputs across two folders, and could not clean up after its
 
 ## 1. The one-line rule
 
-**Antigravity builds it. Claude Code proves it. Cowork drafts it.**
+**A claim needs its command and its output beside it — whoever makes it.**
 
-If you only remember one thing: **only Claude Code may say a thing is verified.** It
-is the only tool with a shell.
+That is N4, and it applies to every tool equally. Cowork is the one exception, and
+not by rank: it cannot run a command at all, so it can never produce the evidence N4
+asks for.
+
+> **Corrected 2026-10-06.** Until this date §1 read *"Antigravity builds it. Claude
+> Code proves it. Cowork drafts it. If you only remember one thing: only Claude Code
+> may say a thing is verified. It is the only tool with a shell."* The second
+> sentence is false. One Antigravity session issued **209 `run_command` calls**,
+> including `git status`, `python -c`, `npx`, PowerShell cmdlets, `findstr`,
+> `Copy-Item`, virtualenv activation and `gh repo create`. Antigravity has a full
+> shell and uses it constantly. The division of labour below was derived from that
+> false premise and has been corrected with it.
+>
+> **The operative workflow now lives in `rules/60_multi-agent.md`**, which every tool
+> loads automatically. This spec remains the reference for the Cowork promotion
+> protocol (§7), where files belong (§8), and how each tool loads the contract (§3).
 
 ---
 
@@ -35,8 +54,8 @@ The roles are not preferences. They follow from what each tool can physically do
 |:---|:---|:---|:---|
 | Reads contract automatically | **yes** | **yes** | **no — cloud** |
 | Local files | full | full | connected folders only |
-| Shell / can run scripts | limited | **yes** | **no** |
-| Git | via shell | **yes** | **no** |
+| Shell / can run scripts | **yes, full** | **yes, full** | **no** |
+| Git | **yes** | **yes** | **no** |
 | Can delete a file | yes | yes | **no** |
 | Web browsing | yes | fetch/search | **yes, sandboxed** |
 | Scheduled / unattended | no | no | **yes** |
@@ -93,15 +112,22 @@ in `.agent/workflows/`. Reads the contract natively and has the full workspace.
 
 **Owns:** `~/.gemini/projects/*`, `documents/`, the slash commands.
 
-**Hands to Claude Code when:** a claim needs evidence, git history is involved, a
-script must actually run, or two files disagree and someone has to grep the repo.
+**Hands to Claude Code when:** you want a second reading of its own work. Not
+because of capability — both have a shell, git and subagents — but because a tool
+reviewing its own output is the weakest kind of review. `rules/60_multi-agent.md`
+rule 4 divides work by who started a file, which is a fact, rather than by tool
+strength, which here is not a real distinction.
 
 ---
 
-## 5. Claude Code — secondary. Verification and gap analysis.
+## 5. Verification and gap analysis — either local tool
 
-The only tool that can turn an assertion into evidence, because it is the only one
-with a shell. Under N4, that makes it the only tool whose "verified" means anything.
+Both Antigravity and Claude Code can turn an assertion into evidence: both have a
+full shell. What follows is a practice, not a privilege, and whichever tool runs it
+must paste what came back (N4).
+
+The value is in *who* checks, not *which* tool. A tool re-reading its own work
+confirms its own assumptions; a second tool reading the files cold does not.
 
 ### The verification battery
 
@@ -132,7 +158,8 @@ examples from the session that produced this file:
 **The pattern: a handoff written without a shell states things it could not check.**
 Claude Code's job is to check them.
 
-**Owns:** git, all scripts in `scripts/`, `traps/`, anything claiming to be verified.
+**Owns:** nothing by capability. Ownership follows `rules/60_multi-agent.md` rule 4 —
+whoever started a file keeps editing it, unless the user says otherwise.
 
 ---
 
@@ -216,8 +243,9 @@ Blocked by / Do not. `State` is bound by N4.
 ## 10. Do not
 
 - **Do not let Cowork write outside its inbox.** The rule this document exists for.
-- **Do not accept "verified" from Antigravity or Cowork** without the command and
-  output. Neither can run the checks.
+- **Do not accept "verified" from any tool** without the command and the output
+  beside it (N4). Antigravity and Claude Code can both run the checks; Cowork cannot
+  run anything, so from Cowork the word is an N4 violation by construction.
 - **Do not edit an installed copy** — `~/.claude/rules/*`, the `GEMINI.md` managed
   block. Edit the repo, run `deploy_LLM_contract.py`.
 - **Do not put governance or working files in `knowledge/`.** Retrieval only.
@@ -247,3 +275,4 @@ Blocked by / Do not. `State` is bound by N4.
 | Version | Date | Tool | R## | Change |
 |---|---|---|---|---|
 | 01 | 2026-09-04 | claude-code | R6 | Created — three-tool workflow, contract-load matrix including the Cowork row, promotion protocol |
+| 02 | 2026-10-06 | claude-code | R30 | **Corrected the false premise this spec was built on.** §1 claimed Claude Code was "the only tool with a shell" and therefore the only tool whose "verified" means anything. One Antigravity session issued 209 `run_command` calls including `git`, `python -c`, `npx`, PowerShell cmdlets and `gh repo create`. §1 now states N4 plainly — a claim needs its command and output beside it, whoever makes it — with the original wording quoted in a correction note rather than erased. §2's table corrected to "yes, full" for Antigravity's shell and git. §4's hand-off trigger, §5's framing and ownership line, and §10's "Do not accept verified" bullet all rewritten, since each derived from the same premise. Title no longer claims three tools; Codex added with a note that §2 does not characterise it, as it is not installed here. Points at `rules/60_multi-agent.md` as the operative workflow, leaving this spec as the reference for Cowork promotion, file locations and contract loading |

@@ -3,11 +3,11 @@ project: governance
 topic:   artifacts
 type:    index
 status:  active
-version: "08"
+version: "09"
 created: 2026-09-04
 updated: 2026-10-06
 tool:    claude-code
-r_id:    R28
+r_id:    R30
 ---
 
 # Artifact Index
@@ -25,7 +25,7 @@ put right. The handoffs are the diary of what happened. Different artifacts, all
 
 | Artifact | Type | Status | Version | R## | Summary |
 |---|---|---|---|---|---|
-| `docs/governance_tool-workflow_spec.md` | spec | active | 01 | R6 | Three-tool workflow — Antigravity authors, Claude Code verifies, Cowork drafts. Contract-load matrix incl. the manual Cowork row |
+| `docs/governance_tool-workflow_spec.md` | spec | active | 02 | R30 | Contract-load mechanics for each tool, the Cowork promotion protocol, and where files belong — **superseded as the workflow by `rules/60_multi-agent.md`**; its "only Claude Code has a shell" premise was corrected at v02 |
 | `docs/governance_v7-buildout_handoff.md` | handoff | active | 01 | R8* | The v4.0 → v7.2 rewrite: rationale, verified results, known gaps, requirements never implemented |
 | `docs/governance_corrections.md` | corrections | active | 01 | R8 | Corrections log — four entries backfilled from 2026-09-04 |
 | `docs/governance_artifacts_index.md` | index | active | 01 | R8 | This file |
