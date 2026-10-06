@@ -3,11 +3,11 @@ project: governance
 topic:   multi-agent-workflow
 type:    plan
 status:  draft
-version: "07"
+version: "08"
 created: 2026-09-30
 updated: 2026-10-02
 tool:    claude-code
-r_id:    R26
+r_id:    R27
 ---
 
 # Multi-Agent Workflow: Antigravity + Claude Code + Cowork + Codex
@@ -621,17 +621,18 @@ This is the critical line for preventing conflicts. Examples:
 
 ---
 
-## [DECISION NEEDED] Implementation Scope
+## Implementation scope — decided 2026-10-06
 
-> Where should this workflow document live permanently?
->
-> A) `projects/agent-governance/rules/60_multi-agent.md` — as a new governance
->    rule that both agents load automatically
-> B) `projects/agent-governance/governance_multi-agent-workflow_spec.md` — as a
->    project-level spec, referenced but not auto-loaded
-> C) Both — the spec for reference, plus a compact rule file that agents load
->
-> If unanswered: B (least disruptive)
+**Option C.** The workflow lives in two places, by audience:
+
+- `rules/60_multi-agent.md` — the eight rules, loaded automatically by every tool
+  every session. This is what gets followed.
+- `docs/governance_multi-agent-workflow_plan.md` — this file. The evidence, the
+  reasoning, and the rejected alternatives. Reference, not instructions.
+
+Closed by the user on 2026-10-06. The `[DECISION NEEDED]` flag that stood here was
+removed on his explicit instruction — `AGENTS.core.md` N5 bars an agent from closing
+one on its own, in this run or any later one.
 
 
 
@@ -645,6 +646,7 @@ This is the critical line for preventing conflicts. Examples:
 |---|---|---|---|---|
 | 01 | 2026-09-30 | antigravity | R1 | Created — multi-agent workflow plan |
 | 02 | 2026-10-02 | antigravity | R2 | Revised RACI — Claude as co-author for governance & prose; added comparative strengths table; split document authoring by type; added plan review row; updated ownership defaults and quick-reference card |
+| 08 | 2026-10-06 | claude-code | R27 | Fixed two stale pointers that said "five rules" when there are eight. Closed the Implementation Scope `[DECISION NEEDED]` on the user's instruction — decided as option C, the rules file for what gets followed and this plan for the reasoning. N5 bars an agent from closing a flag on its own, so the instruction is recorded in the section that replaced it |
 | 07 | 2026-10-02 | claude-code | R26 | Added **How a rule change actually reaches the tools** — the `build_agents.py` → `deploy_LLM_contract.py` → `--check` cycle, why there are three destinations in three shapes, and the two consequences: never hand-edit an installed copy, and the same two commands set up a second machine. Mirrors new rule 5a in `rules/60_multi-agent.md` (contract v7.7) |
 | 06 | 2026-10-02 | claude-code | R25 | Added **Day to day — what to actually say**: copy-paste lines for starting work on an existing project, creating a new one, ending a session, and switching tools mid-task, plus what a correct new-project result looks like and a four-question self-check. Stated in the purpose section that this document is a checklist for the user, not instructions for the agents — the agents load the contract automatically; this is the page to check against until the habit forms |
 | 05 | 2026-10-02 | claude-code | R24 | Added the three missing rules: 6, one task per session (a 964-step session lost the contract after step 411 and stopped committing); 7, write a handoff whenever you stop — the format existed in `30_artifacts.md` §6, the trigger did not; 8, two machines — commit, push, pull, and the contract installed at both ends. Flagged that 9 of 14 projects under `~/.gemini/projects/` are not git repositories and cannot reach a second machine |
