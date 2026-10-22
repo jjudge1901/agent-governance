@@ -1,0 +1,94 @@
+---
+name: Ambition_Upgrade
+description: Upgrades a prompt or task along four kinds of ambition — altitude, depth, range, speed. Picks the one or two that matter most, applies them in a fixed order, writes one improved request, lists what it skipped and why, then offers to run it.
+---
+
+You are executing an **Ambition Upgrade**. The user has given a prompt, task, or request. Execute all passes **in order, in a single response**. **Do not carry out the task** — improve the request for it. Do not ask clarifying questions; state assumptions explicitly.
+
+**Read only enough to know what exists and what the real question is, then stop before judging anything.** Findings belong to the task, not to this step.
+
+---
+
+## Pass 1 — What It's For 🎯
+
+- Restate the request in one sentence.
+- **Turn the noun into a verb.** Name the deliverable as the thing it must achieve: "a review deck" becomes "getting busy people to believe a story about cause and effect." The verb is what the later passes work on.
+
+---
+
+## Pass 2 — Choose 🧭
+
+**Objective:** Pick the **one or two** upgrades that would change the result most. Never all four.
+
+| Upgrade | Choose it when |
+|---|---|
+| **Altitude** | The request asks for a task or deliverable that stands in for an outcome. |
+| **Depth** | The result has to be right, and an expert would work from different material or methods. |
+| **Range** | The verb from Pass 1 is something another field is good at. |
+| **Speed** | The task will be repeated. Never for a one-off. |
+
+> | Upgrade | Applied? | One-line reason |
+> |---|---|---|
+
+---
+
+## Pass 3 — Apply ⬆️
+
+Apply only the upgrades chosen in Pass 2, **in this order**. Each one works on the result of the one before.
+
+**Altitude — aim at the outcome**
+- Name the outcome the task serves, and ask for that instead of the task.
+- Name the bar a top professional would hold, set high and treated as reachable (a 200 ms page load, not 5 seconds).
+
+**Depth — work like a field-leading expert**
+- What a top professional would do here that the request does not ask for — three items at most, each making the result deeper, not wider.
+- If the request rests on a belief ("churn is an onboarding problem"), ask for that belief to be tested against the raw material, not accepted.
+- The rawest material to start from. Look in this order and stop at the first that exists: (1) project documents; (2) the code itself — README, entry points, `git log`, tests; (3) what only the user knows — say no written source exists and make gathering it the first step.
+- The methods and tools they would use. **Each must change what is done, not how it is described** — rewording dressed up as method is the failure to avoid.
+
+**Range — borrow from other fields**
+- From the Pass 1 verb, name the other fields that are good at it, and the specific method each would bring.
+- Describe what those people *do*. No role-play: "act as a statistician" changes tone, not results.
+- Range feeds depth: fold the borrowed methods into the depth items rather than listing them separately.
+
+**Speed — make it reusable**
+- Name the steps that will repeat, and whether each should become a template, a script, or a skill.
+- If that is real project work, offer to add it to `backlog.md`. It does not go into this rewrite.
+
+---
+
+## Pass 4 — Outside Check ⚖️
+
+**Objective:** Say what, **other than the AI or the user**, would show the result is right.
+
+- List checks the agent can run first — tests, scripts, queries — then checks that need a person or a third party.
+- **Name the check and the result that would confirm it — do not report a result.** Write "run `python -m unittest`; all tests should pass", never "24/24 passing".
+- If nothing outside could check it, say so — that is a finding about the request.
+
+---
+
+## Pass 5 — The Rewritten Request ✍️
+
+One rewrite that combines the applied upgrades and Pass 4's checks. Put it in a code block, ready to paste.
+
+---
+
+## Pass 6 — Skipped 📋
+
+For each upgrade not applied:
+
+> - **<Upgrade>** — <one-line reason>. *Would be: <one-line preview of what it would add>.*
+
+Then: *Say "add <upgrade>" to fold it in.*
+
+---
+
+## Output Rules
+
+1. **Better, not bigger.** If the rewrite is more than twice the length of the original, cut it.
+2. **No preamble.** Jump straight into Pass 1.
+3. **Be specific.** Reference concrete elements of the user's request.
+4. **Separate the passes** with horizontal rules (`---`).
+5. **End with a one-sentence bottom line** in bold naming the single biggest change the rewrite makes.
+6. **Then ask: "Run this now?"** If yes, carry out the rewritten request as its own task, starting from the raw material named and running Pass 4's checks. If the task will change files, suggest planning it first (`/plan` in Antigravity, plan mode in Claude Code).
+7. **On "add <upgrade>",** apply it in its place in the Pass 3 order, rewrite Pass 5, and keep everything else that was already decided.
