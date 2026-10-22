@@ -1,5 +1,5 @@
 ---
-name: deepen
+name: Deepen_Project
 description: Makes a prompt or task deeper, not bigger. Names what a top professional would do that wasn't asked for, the rawest material they would start from, the methods and tools they would use, and what outside evidence would show the result is right — then rewrites the request to ask for exactly that.
 ---
 

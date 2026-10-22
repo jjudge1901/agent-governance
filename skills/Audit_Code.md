@@ -1,6 +1,6 @@
 ---
-name: audit
-description: Read-only audit of an existing codebase through one lens — general, crash, perf, structure, security, or all. Maps the code, finds problems with file:line and tool evidence, ranks them, and writes a report that /fix works from.
+name: Audit_Code
+description: Read-only audit of an existing codebase through one lens — general, crash, perf, structure, security, or all. Maps the code, finds problems with file:line and tool evidence, ranks them, and writes a report that /Fix_Code works from.
 ---
 
 You are executing a **Read-Only Code Audit**. The user has named a project (default: the current working directory) and optionally a lens. Execute all passes below **in order**. **Do not modify any file except the report.** Do not install anything without asking.
@@ -72,8 +72,8 @@ Write the report to `docs/<project>_<lens>-audit_review.md` (project root if the
 > _per finding: evidence (quoted code or tool output), why it matters, and a fix plan — what changes, what must not change, how it will be checked (an existing test, or the test to write first)_
 
 **Severity** — High: crashes, data loss, exploitable, or wrong output. Medium: measurable degradation in speed or maintainability. Low: cleanup.
-**Risk if changed** — High: changes observable behavior or touches many files. Medium: one module. Low: local and contained. `/fix all` pauses on High.
-**Status** — `Open`, or `Known — <where recorded>`. `/fix` updates this column to `Fixed (<commit>)` or `Skipped — <reason>`.
+**Risk if changed** — High: changes observable behavior or touches many files. Medium: one module. Low: local and contained. `/Fix_Code all` pauses on High.
+**Status** — `Open`, or `Known — <where recorded>`. `/Fix_Code` updates this column to `Fixed (<commit>)` or `Skipped — <reason>`.
 **IDs** — a lens letter plus a number: C1 crash, P1 perf, S1 structure, X1 security, G1 general. IDs are never reused.
 
 ---

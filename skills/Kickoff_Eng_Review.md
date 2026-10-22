@@ -1,5 +1,5 @@
 ---
-name: kickoff
+name: Kickoff_Eng_Review
 description: Designs a new project before any code is written. Clarifies the idea, challenges it, produces a right-sized design and a first slice, has an independent subagent stress-test it with the Steel & Straw Men passes, then stops for approval.
 ---
 
