@@ -1,16 +1,16 @@
 ---
-name: Fix_Code
-description: Fixes problems one at a time, each proven by a test and committed on its own. Takes an audit finding ID, a bug description, or "all" to work through an /Audit_Code report fix by fix without stopping between them.
+name: fix_code
+description: Fixes problems one at a time, each proven by a test and committed on its own. Takes an audit finding ID, a bug description, or "all" to work through an /audit_code report fix by fix without stopping between them.
 ---
 
 You are executing a **Test-Proven Fix**. The user has given one of the inputs below. Execute the passes **in order**. Change only what the fix needs.
 
 | Input | What happens |
 |---|---|
-| An audit finding ID (e.g. `C1`) | Read that row and its detail from the `/Audit_Code` report in `docs/`. |
+| An audit finding ID (e.g. `C1`) | Read that row and its detail from the `/audit_code` report in `docs/`. |
 | A bug description or error message | Investigate it yourself in Pass 1. No audit needed. |
 | `all`, or "the audit report" | Run **Fix All mode** (below) over every Open finding. |
-| Something vague ("clean this up", "make it faster") | Stop. Suggest `/Audit_Code` with the matching lens. Vague input to a skill that changes code is how rewrites happen. |
+| Something vague ("clean this up", "make it faster") | Stop. Suggest `/audit_code` with the matching lens. Vague input to a skill that changes code is how rewrites happen. |
 
 ---
 

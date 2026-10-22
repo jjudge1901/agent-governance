@@ -1,5 +1,5 @@
 ---
-name: Kickoff_Eng_Review
+name: kickoff_eng_review
 description: Designs a new project before any code is written. Clarifies the idea, challenges it, produces a right-sized design and a first slice, has an independent subagent stress-test it with the Steel & Straw Men passes, then stops for approval.
 ---
 
@@ -62,7 +62,7 @@ List what is deliberately left out of the first version, and why. This list is w
 
 ## Pass 5 — Independent Stress Test 🛡️🔥
 
-- Spawn a subagent with a fresh context. Give it **only** the Pass 0 answers and Passes 2–4 — not your reasoning. Instruct it to run the **Steel & Straw Men** review: Steel-Man, Straw-Man, then Synthesis with verdict, three weakest links, de-risk plan, and kill criteria.
+- Spawn a subagent with a fresh context. Give it **only** the Pass 0 answers and Passes 2–4 — not your reasoning. Instruct it to run the **Steel & Straw Men** review (the `steel_and_straw_men` skill): Steel-Man, Straw-Man, then Synthesis with verdict, three weakest links, de-risk plan, and kill criteria.
 - If subagents are unavailable, run the review yourself and label it **not independent**.
 - Revise the design for any weakest link marked deal-breaker. List the others, with whether you changed the design.
 

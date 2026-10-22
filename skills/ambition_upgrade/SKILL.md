@@ -1,5 +1,5 @@
 ---
-name: Ambition_Upgrade
+name: ambition_upgrade
 description: Upgrades a prompt or task along four kinds of ambition — altitude, depth, range, speed. Picks the one or two that matter most, applies them in a fixed order, writes one improved request, lists what it skipped and why, then offers to run it.
 ---
 
