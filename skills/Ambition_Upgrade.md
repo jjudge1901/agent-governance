@@ -25,7 +25,7 @@ You are executing an **Ambition Upgrade**. The user has given a prompt, task, or
 | **Altitude** | The request asks for a task or deliverable that stands in for an outcome. |
 | **Depth** | The result has to be right, and an expert would work from different material or methods. |
 | **Range** | The verb from Pass 1 is something another field is good at. |
-| **Speed** | The task will be repeated. Never for a one-off. |
+| **Speed** | The task will be repeated, **or** the same facts are kept by hand in two or more places that must stay in sync. A one-off decision can still sit on facts that are redone every time they change. |
 
 > | Upgrade | Applied? | One-line reason |
 > |---|---|---|
@@ -53,6 +53,7 @@ Apply only the upgrades chosen in Pass 2, **in this order**. Each one works on t
 
 **Speed — make it reusable**
 - Name the steps that will repeat, and whether each should become a template, a script, or a skill.
+- Where the same facts are kept by hand in several places, name one as the source and say what should generate the others from it.
 - If that is real project work, offer to add it to `backlog.md`. It does not go into this rewrite.
 
 ---
@@ -78,6 +79,8 @@ One rewrite that combines the applied upgrades and Pass 4's checks. Put it in a 
 For each upgrade not applied:
 
 > - **<Upgrade>** — <one-line reason>. *Would be: <one-line preview of what it would add>.*
+
+If an upgrade was nearly chosen, or its preview would fix a root cause the request names, mark it **— close call** after the upgrade name, so the user knows which lines to check.
 
 Then: *Say "add <upgrade>" to fold it in.*
 
