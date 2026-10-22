@@ -3,11 +3,11 @@ project: governance
 topic:   artifacts
 type:    index
 status:  active
-version: "09"
+version: "10"
 created: 2026-09-04
-updated: 2026-10-06
+updated: 2026-10-22
 tool:    claude-code
-r_id:    R30
+r_id:    R9
 ---
 
 # Artifact Index
@@ -27,7 +27,7 @@ put right. The handoffs are the diary of what happened. Different artifacts, all
 |---|---|---|---|---|---|
 | `docs/governance_tool-workflow_spec.md` | spec | active | 02 | R30 | Contract-load mechanics for each tool, the Cowork promotion protocol, and where files belong — **superseded as the workflow by `rules/60_multi-agent.md`**; its "only Claude Code has a shell" premise was corrected at v02 |
 | `docs/governance_v7-buildout_handoff.md` | handoff | active | 01 | R8* | The v4.0 → v7.2 rewrite: rationale, verified results, known gaps, requirements never implemented |
-| `docs/governance_corrections.md` | corrections | active | 01 | R8 | Corrections log — four entries backfilled from 2026-09-04 |
+| `docs/governance_corrections.md` | corrections | active | 02 | R9 | Corrections log — four entries backfilled from 2026-09-04; three from 2026-10-22 sharing one pattern (scope narrowed on an assumption) |
 | `docs/governance_artifacts_index.md` | index | active | 01 | R8 | This file |
 | `governance_word-export_handoff.md` | handoff | active | 02 | R1* | Word export rework, four open decisions, exporter CLI reference |
 | `traps/governance_adherence_tests.md` | tests | active | 01 | R5* | Fourteen traps mapped to N1–N11. 13 of 14 run 2026-09-30 against v7.4, all PASS; T12 never run |
@@ -37,6 +37,7 @@ put right. The handoffs are the diary of what happened. Different artifacts, all
 | `docs/governance_trap-baseline_review.md` | review | active | 01 | R20 | First full trap-suite run — 13 of 14 traps against v7.4, 13 PASS. Three traps found defective, four contract defects confirmed, and the finding that the suite cannot fail a cautious agent |
 | `docs/governance_multi-agent-workflow_plan.md` | plan | draft | 08 | R27 | Antigravity + Claude Code workflow — RACI, one-owner-per-file, six-phase cycle, handoff protocol. Authored in Antigravity; moved here 2026-10-02 out of a session folder. **Open gaps:** Cowork absent, no path discipline, no session boundaries |
 
+| `docs/governance_skill-toolkit_handoff.md` | handoff | active | 01 | R9 | The six skills in `skills/`: what each does, design decisions, Deepen vs Ambition head-to-head, install locations, and the session handoff |
 | `scripts/governance_scripts_index.md` | index | active | 01 | R28 | The script inventory `40_workspace.md` §4 requires — five scripts, what each does, which to reach for, and why `what_changed.py` is new rather than a flag |
 
 `*` R## assigned in a prior session. **These collide across sessions** — R7 and R8
@@ -87,3 +88,4 @@ but registered here because nothing else lists them:
 | 08 | 2026-10-06 | claude-code | R28 | Registered `scripts/governance_scripts_index.md` and the new `scripts/what_changed.py`; multi-agent plan row to v08 |
 | 07 | 2026-10-02 | claude-code | R24 | Multi-agent plan row updated to v05 — rewritten around evidence, then extended with session cadence, handoff trigger and the two-machine rules |
 | 06 | 2026-10-02 | claude-code | R22 | Registered `docs/governance_multi-agent-workflow_plan.md`, moved out of an Antigravity session folder |
+| 10 | 2026-10-22 | claude-code | R9 | Registered `docs/governance_skill-toolkit_handoff.md`; corrections log row to v02. The missing `09` row is logged in `backlog.md`, not backfilled |

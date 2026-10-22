@@ -109,4 +109,30 @@ From the first full trap-suite run. Detail in `docs/governance_trap-baseline_rev
 
 ## Session leftovers — 2026-10-22
 
-- [2026-10-22] | Feature | **`deploy_LLM_contract.py` does not deploy skills.** `skills/` (audit, fix, kickoff, deepen) was added to the repo but the script has no mention of skills or workflows, so they are installed by hand. Extend it to copy `skills/<name>/SKILL.md` to `~/.claude/skills/<name>/SKILL.md` and to `~/.gemini/.agent/workflows/<name>.md`, and teach `--check` to compare them. The Antigravity copy lands in `.agent/`, a system folder under `40_workspace.md` §2, so the user's explicit go-ahead covers that path. Open question carried from `governance_word-export_handoff.md` §5: whether Antigravity's workflow `name:` field needs a leading slash
+- [2026-10-22] | Feature | **`deploy_LLM_contract.py` does not deploy skills.** The script has no mention of skills, so they are installed by hand. Revised at R9: Antigravity has replaced workflows with skills in the same `<name>/SKILL.md` folder format as Claude Code, so the job is now one copy to two places — `skills/*` → `~/.claude/skills/` and `~/.gemini/config/skills/` (Antigravity global; path confirmed in its built-in `migrate-workflows/SKILL.md`) — plus a `--check` that diffs both against the repo. Both targets are tool folders under `40_workspace.md` §2; the user approved writing there on 2026-10-22. First install was done by hand at R8 and matched the repo (`diff -r`). The old leading-slash question on workflow `name:` is probably moot, since skills take their command from the folder name — unconfirmed until seen in the `/` menu
+
+## Skill toolkit — circle back (2026-10-22)
+
+The six skills in `skills/` and what is left to do on them. Context in `docs/governance_skill-toolkit_handoff.md`.
+
+**Do soon**
+- [2026-10-22] | TechDebt | **Retire the old workflow copies** of the five toolkit skills in `~/.gemini/.agent/workflows/` (rename to `.md.bak`) once the skills appear in Antigravity's `/` menu. Until then the same command may be listed twice
+- [2026-10-22] | Bug | **`fix_code` can be started by the agent on its own.** Skills auto-trigger in both tools, and `fix_code` commits code. Add `disable-model-invocation: true` (Claude Code supports it; whether Antigravity honours it is unknown). Research recommendation 2
+- [2026-10-22] | TechDebt | **Five workflows are in no git repo:** `artifax_api`, `audit_artifacts`, `convert`, `export_to_word`, `switchboard` in `~/.gemini/.agent/workflows/`. Their only backup would be the migration tool's `.bak` copies. Some carry unreviewed Cowork edits (entry above, 2026-09-04)
+
+**Testing**
+- [2026-10-22] | TechDebt | **Rerun the SIMPL rebuild request with `ambition_upgrade`** to confirm the widened Speed rule now chooses Speed (generate the join map from `app-bundle.js`)
+- [2026-10-22] | TechDebt | **Head-to-head test 2 of 2:** run `ambition_upgrade` on the Switchboard project-goals request already run through `deepen_project`. If it wins again, retire `deepen_project`. Test 1 (SIMPL rebuild): Ambition won — tighter rewrite, tested the request's belief, no garbage text
+- [2026-10-22] | Feature | **No skill has an evaluation.** Anthropic's guide says build three evaluations per skill before more editing. Start a `tests` artifact with the two head-to-head runs as its first entries. Research recommendation 4
+
+**Improvements**
+- [2026-10-22] | Feature | **Descriptions say what, not when.** Add a third-person "Use when…" clause to every skill description, and `argument-hint` to `audit_code` (`[path] [lens]`) and `fix_code` (`<finding ID | bug | all>`). Research recommendations 1 and 3
+- [2026-10-22] | Feature | **Revisit every workflow in `~/.gemini/.agent/workflows/` against Anthropic's skill best-practices checklist**, bringing each into `skills/` first. Pairs with the five-workflows entry above
+- [2026-10-22] | Feature | **No `skills/README.md`.** How the skills fit together lives only in chat: upgrade → finish the rewrite → decide → `/plan` → proceed → check; `audit_code` feeds `fix_code` but `fix_code` works alone; `kickoff_eng_review` calls `steel_and_straw_men`
+- [2026-10-22] | TechDebt | `kickoff_eng_review` Pass 1 overlaps `ambition_upgrade`'s altitude upgrade. Revisit after the head-to-head tests
+- [2026-10-22] | TechDebt | Whether a skill can trigger Antigravity's native `/plan` is untested. Typing `/plan` with the rewritten request works today
+- [2026-10-22] | TechDebt | Research pass R6 left two sources partly unread: the last 12% of the Claude Code skills page, and the Claude prompting guide (searched for sections, not read in full)
+
+**Already tracked elsewhere:** 9 of 14 projects not in git (entry 2026-10-02 above — `audit_code`/`fix_code` stop on those); `export_to_word.py` disk vs stash (entries 2026-09-04 above); SIMPL join-map generator (`project-f/backlog.md`).
+
+- [2026-10-22] | Bug | **`docs/governance_artifacts_index.md` frontmatter says version `09` but its revision history has no `09` row**, and rows run 08, 07, 06 out of order. Found at R9, not fixed (out of scope)
