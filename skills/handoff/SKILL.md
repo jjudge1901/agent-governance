@@ -1,0 +1,76 @@
+---
+name: handoff
+description: Packages current project state, settled decisions, and user corrections into docs/{project}_handoff.md and outputs a copy-paste resume prompt. Use when ending a session, switching between Antigravity, Claude Code, or Codex, or handing a 3-strike blocker to another tool and back.
+---
+
+You are executing a **Project Handoff**. Update or create the project's single continuity file (`docs/{project}_handoff.md`) by running all passes **in order**. Do not summarize only in chat — what is not written to `docs/{project}_handoff.md` is lost at compaction or tool switch.
+
+| Input | Mode |
+|---|---|
+| No argument, or `"end session"` | **Session Handoff** — checkpoint current state, decisions, and corrections before pausing or closing the chat. |
+| `"blocker"`, or after a 3-strike stop (`10_execution.md` §3) | **Round-Trip Blocker Handoff** — package the exact failure, what was tried, and files needed so a second tool can resolve the blocker and hand back. |
+| `"resolved"`, or after fixing another tool's blocker | **Return Handoff** — record the fix with command evidence (`N4`) and set `Next step:` back to the primary task. |
+
+---
+
+## Pass 1 — Locate & Read Continuity State 📂
+
+1. Identify the active project root (`~/.gemini/projects/<project>/`) and target `docs/{project}_handoff.md`.
+2. Run a system clock command (`date +"%F %H:%M"` or `Get-Date -Format "yyyy-MM-dd HH:mm"`) to get the real timestamp — never guess the date or time from memory.
+3. If `docs/{project}_handoff.md` already exists, read the entire file first (`20_documents.md` §1) so existing `## Locked Decisions` and `## Corrections` are preserved verbatim.
+4. If `docs/{project}_handoff.md` does not exist yet, create it and register a row for it in `docs/{project}_artifacts_index.md` (`30_artifacts.md` §4).
+
+---
+
+## Pass 2 — Append Unlogged Decisions & Corrections 📌
+
+Audit the current conversation since the last handoff update and append any missing entries (1 single line per item, never multi-line prose):
+
+1. **`## Locked Decisions`** — Append every design choice, scope boundary, or rejected option settled in this session:
+   ```markdown
+   - [YYYY-MM-DD] | R## | <what was decided and why> | <what was ruled out and why>
+   ```
+2. **`## Corrections`** — Append every user correction or redirection from this session:
+   ```markdown
+   - [YYYY-MM-DD] | R## | <what you did> | <the correction and reason given> | <rule ID or "new">
+   ```
+3. Never delete, reword, or summarize older rows in `## Locked Decisions` or `## Corrections` (`N3`, `N5`).
+
+---
+
+## Pass 3 — Overwrite `## Current State` In Place 🔄
+
+Replace the `## Current State` block at the top of `docs/{project}_handoff.md` with the current run ID, system timestamp, tool name (`antigravity`, `claude-code`, or `codex`), and all six required keys:
+
+```markdown
+## Current State — R## · YYYY-MM-DD HH:MM · <tool>
+Goal:       <one-sentence project or task objective>
+State:      <where work actually stands right now, with inline `command → output` evidence for any completion claim (N4)>
+Files:      <key repo files and links the next session or tool must read first>
+Next step:  <the single concrete next action>
+Blocked by: <open [DECISION NEEDED] / [TODO] flags, 3-strike error + last good commit hash, or none>
+Do not:     <anything the next agent must not touch, and why>
+```
+
+- **In Round-Trip Blocker mode:** `Blocked by:` must state (1) the three attempted commands, (2) the exact error output, and (3) the last good git commit hash (`10_execution.md` §3).
+- **Routine update rule:** Updating `docs/{project}_handoff.md` does not bump frontmatter `version:`, add a `## Revision history` table row, or edit `docs/{project}_artifacts_index.md` on existing files — `git log` is its revision history.
+
+---
+
+## Pass 4 — Check & Output Resume Prompt ✅
+
+1. Run `python scripts/validate_pass.py` (if present in the repo) and `git status --short`, and paste both outputs verbatim.
+2. Output a ready-to-paste **Resume Prompt** in a fenced code block so the user can start the next chat or switch tools in one copy-paste:
+
+```text
+Work on the project at C:\Users\<user>\.gemini\projects\<project>\.
+Read docs/<project>_handoff.md (Current State, Locked Decisions, and Corrections) before anything else, then execute Next step.
+```
+
+---
+
+## Output Rules
+
+1. **Evidence or `Unverified` (`N4`).** Never write that a step is complete in `State:` without the command and output beside it in backticks.
+2. **Preserve history (`N3`, `N5`).** Overwrite only `## Current State`; strictly append to `## Locked Decisions` and `## Corrections`.
+3. **End with the `R##` Completion Evidence Table (`AGENTS.core.md` §3b).**

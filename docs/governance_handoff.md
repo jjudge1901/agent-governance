@@ -11,10 +11,10 @@ r_id:    R22
 
 # governance — Handoff
 
-## Current State — R22 · 2026-10-30 00:03 · antigravity
+## Current State — R26 · 2026-10-30 00:11 · antigravity
 Goal:       Prepare Agent Operating Contract v8.0 as the final rules update for current models, combining v7.8 (Question Protocol §2, Comms Standard §3a, Markdown R## table §3b), the unified single-file handoff protocol (`docs/{project}_handoff.md`), and After-Action Review (AAR).
-State:      Contract v7.8 is live and verified via `python scripts/build_agents.py --check` (`AGENTS.md up to date (32747 bytes, 7 sources)`). Unified handoff specification and v8.0 implementation diffs are staged in `docs/governance_handoff-protocol_plan.md`, and this file (`docs/governance_handoff.md`) is live with all historical corrections and session decisions consolidated.
-Files:      `AGENTS.core.md`, `rules/30_artifacts.md`, `rules/60_multi-agent.md`, `rules/40_workspace.md`, `scripts/validate_pass.py`, `scripts/deploy_LLM_contract.py`, `docs/governance_handoff-protocol_plan.md`
+State:      Contract v7.8 is live (`python scripts/build_agents.py --check` → `AGENTS.md up to date (32747 bytes, 7 sources)`). Unified handoff specification is staged in `docs/governance_handoff-protocol_plan.md` (`fbc4c3c`), `docs/governance_handoff.md` is live, and the `/handoff` skill (`skills/handoff/SKILL.md`) is created and installed into `~/.gemini/config/skills/handoff/SKILL.md` and `~/.claude/skills/handoff/SKILL.md`.
+Files:      `AGENTS.core.md`, `rules/30_artifacts.md`, `rules/60_multi-agent.md`, `rules/40_workspace.md`, `scripts/validate_pass.py`, `scripts/deploy_LLM_contract.py`, `docs/governance_handoff-protocol_plan.md`, `skills/handoff/SKILL.md`
 Next step:  Define the AAR scope for Contract v8.0 (or review other session items) before applying the staged diffs in `docs/governance_handoff-protocol_plan.md` as v8.0.
 Blocked by: User go-ahead on final v8.0 rollup timing and AAR scope (`AGENTS.core.md` §4).
 Do not:     Do not apply, commit, or push Contract v8.0 until the user gives explicit go-ahead. Do not touch `scripts/export_to_word.py` or `reference/export_to_word.md` (parked per `governance_word-export_handoff.md`).
@@ -31,6 +31,7 @@ Do not:     Do not apply, commit, or push Contract v8.0 until the user gives exp
 - [2026-10-29] | R17 | Include `Goal:` and `Files:` inside `## Current State` alongside `State:`, `Next step:`, `Blocked by:`, and `Do not:`, and support mid-task 3-strike blocker handoffs between tools (from Video #2, Paul J Lipsky) | Ruled out keeping only `State / Next step / Blocked by / Do not` because a cold session or second tool lacks the overarching project objective and entry-point file paths.
 - [2026-10-29] | R19 | Drop the 100-line cap on `docs/{project}_handoff.md` and rely on in-place `Current State` updates plus 1-line-per-entry formatting for `Locked Decisions` and `Corrections` | Ruled out Video #1's hard 100-line ceiling because `read_file` reads 800 lines at once and a hard cap incentivizes agents to delete older decisions or corrections (violating N3/N5 and tripping `validate_pass.py`).
 - [2026-10-30] | R21 | Hold live contract edits until the unified Contract v8.0 release while dogfooding `docs/governance_handoff.md` and staging the v8.0 implementation plan in `docs/governance_handoff-protocol_plan.md` | Ruled out cutting an intermediate Contract v7.9 release because v8.0 will bundle Handoff, AAR, and today's v7.8 updates in one final rules update for current models.
+- [2026-10-30] | R26 | Create and install the `/handoff` skill (`skills/handoff/SKILL.md`, `~/.gemini/config/skills/handoff/SKILL.md`, and `~/.claude/skills/handoff/SKILL.md`) with Session, Round-Trip Blocker, and Return Handoff modes | Ruled out waiting until Contract v8.0 to install the skill because `/handoff` works immediately with `docs/{project}_handoff.md` without modifying `AGENTS.core.md` or `rules/*.md`.
 
 ## Corrections
 - [2026-09-04] | R2-R4 | Reported in the contract's `R##` block format with dense tables, git hashes, and rule citations throughout without plain-language synthesis | "you need to expain what is going on differently. im confused" — explain in plain language before the `R##` record | `AGENTS.core.md` §3a (resolved in v7.8 via BLUF + Minto Pyramid + 80% ASD-STE100).
