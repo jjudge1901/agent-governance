@@ -1,6 +1,6 @@
 # Workspace Rules
 
-Agent Operating Contract v7.7. Loads when creating projects, scripts, or files in
+Agent Operating Contract v7.8. Loads when creating projects, scripts, or files in
 new locations. Assumes `AGENTS.core.md`.
 
 ---
@@ -48,9 +48,7 @@ be read and edited when the user directs it. Logs, config, memory, servers and
 anything under a `.system_generated/` path stay off limits. If you cannot tell which
 a file is, it is tool state: stop and ask.
 
-This is the resolution of a conflict that stood until v7.5: this section read as an
-absolute ban while `10_execution.md` §5 permitted the same writes with per-file
-confirmation. **`40_workspace.md` §2 governs what may be touched; `10_execution.md`
+**`40_workspace.md` §2 governs what may be touched; `10_execution.md`
 §5 governs the confirmation needed to touch it.**
 
 ---

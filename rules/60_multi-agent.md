@@ -1,6 +1,6 @@
 # Multi-Agent and Multi-Machine Rules
 
-Agent Operating Contract v7.7. Loads always — more than one tool, or more than one
+Agent Operating Contract v7.8. Loads always — more than one tool, or more than one
 machine, is the normal case here. Assumes `AGENTS.core.md`.
 
 **Antigravity**, **Claude Code** and **Cowork** cannot see each other's screens or

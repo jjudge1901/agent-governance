@@ -9,7 +9,7 @@ paths:
 
 # Document Rules
 
-Agent Operating Contract v7.7. Loads when working with documents and text data.
+Agent Operating Contract v7.8. Loads when working with documents and text data.
 Assumes `AGENTS.core.md` — N2, N3 and N10 apply in full here.
 
 ---
@@ -46,14 +46,11 @@ Most document damage starts with a bad read, not a bad write.
 Every edit to an existing document declares its type:
 **Add · Revise · Refactor · Replace · Archive**.
 
-Before editing, evaluate and state three things:
-
-1. **Duplication** — does this repeat something already in the document?
-2. **Conflict** — does it contradict another section?
-3. **Structural impact** — what does it change about how the document is organized?
-
-Prefer the least disruptive type that does the job — Revise over Refactor,
-Refactor over Replace. **Replace and Archive require the user's explicit go-ahead.**
+Before editing, check three things (state them in chat only on a conflict or
+`Refactor`/`Replace`): (1) **Duplication** — does it repeat? (2) **Conflict** —
+does it contradict? (3) **Structural impact** — does organization change? Prefer
+the least disruptive type — `Revise` over `Refactor`, `Refactor` over `Replace`.
+**`Replace` and `Archive` require the user's explicit go-ahead.**
 
 ---
 

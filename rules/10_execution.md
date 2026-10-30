@@ -1,12 +1,12 @@
 # Execution Rules
 
-Agent Operating Contract v7.7. Loads always. Assumes `AGENTS.core.md`.
+Agent Operating Contract v7.8. Loads always. Assumes `AGENTS.core.md`.
 
 ---
 
 ## 1. Before execution (REQUIRED)
 
-- Restate the request in one sentence and name every file you will touch.
+- Name every file you will touch before editing.
 - **(CRITICAL)** Unclear request, missing detail, or a required assumption →
   STOP and ask, in the core §2 format.
 - **Assumptions** are written as `[ASSUMPTION]` where the work lives, carried
@@ -60,9 +60,8 @@ hand back. The revert is the user's command to run (N3). Do not try a fourth app
 - After any pass that touched a document, run `python scripts/validate_pass.py` and
   paste its output verbatim. No validator in the workspace? Minimum is
   `git diff --stat` plus a targeted count of what should and should not be there.
-- **Simplification is reported, not just performed.** State what was removed and
-  why the remainder is sufficient. A simplification nobody can see is
-  indistinguishable from work you skipped.
+- **Simplification is reported** in the `R##` `Changed` row (core §3b): state what
+  was removed and why.
 
 ---
 

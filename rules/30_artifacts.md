@@ -5,7 +5,7 @@ paths:
 
 # Artifact and Continuity Rules
 
-Agent Operating Contract v7.7. Loads on markdown work. Assumes `AGENTS.core.md`.
+Agent Operating Contract v7.8. Loads on markdown work. Assumes `AGENTS.core.md`.
 
 ---
 
@@ -35,10 +35,8 @@ governance_adherence_tests.md
 Checkable:
 `^[a-z0-9]+(_[a-z0-9-]+)?_(plan|tasks|log|notes|handoff|index|corrections|review|spec|decisions|tests)\.md$`
 
-**The topic field is optional for per-project singletons** — the one-per-project
-files later sections mandate by name, `{project}_corrections.md` (§5) and
-`{project}_handoff.md` (§6). Everything else carries all three fields. Before v7.5
-the regex required three and those two names failed the check this file publishes.
+**The topic field is optional for per-project singletons** — `{project}_corrections.md`
+(§5) and `{project}_handoff.md` (§6). Everything else carries all three fields.
 
 **No version or status in the filename.** Git holds history, the frontmatter holds
 current status, the artifact index holds the register. A fact maintained in four
@@ -52,11 +50,8 @@ places drifts in three of them. The one exception is a deliberately frozen snaps
 Files in `scratch/` are exempt. Code, scripts and config keep plain `snake_case` —
 this scheme is for artifacts.
 
-**Exported documents keep the abbreviation scheme** —
-`[Project]-[Type]-v[##]-[Status].docx`, from `reference/abbreviations.md`. Two
-schemes, because they do different jobs: internal names are read in an IDE file
-list by one person, export names are read by people who need the version and status
-on the face of the file. This is what `ABBREVIATIONS.md` §2 already says.
+**Exported documents** — use `[Project]-[Type]-v[##]-[Status].docx`
+(`reference/abbreviations.md` §2) or H1 derivation (`scripts/export_to_word.py`).
 
 ---
 
