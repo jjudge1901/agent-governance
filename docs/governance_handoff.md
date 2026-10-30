@@ -11,12 +11,12 @@ r_id:    R22
 
 # governance — Handoff
 
-## Current State — R26 · 2026-10-30 00:11 · antigravity
+## Current State — R28 · 2026-10-30 00:15 · antigravity
 Goal:       Prepare Agent Operating Contract v8.0 as the final rules update for current models, combining v7.8 (Question Protocol §2, Comms Standard §3a, Markdown R## table §3b), the unified single-file handoff protocol (`docs/{project}_handoff.md`), and After-Action Review (AAR).
-State:      Contract v7.8 is live (`python scripts/build_agents.py --check` → `AGENTS.md up to date (32747 bytes, 7 sources)`). Unified handoff specification is staged in `docs/governance_handoff-protocol_plan.md` (`fbc4c3c`), `docs/governance_handoff.md` is live, and the `/handoff` skill (`skills/handoff/SKILL.md`) is created and installed into `~/.gemini/config/skills/handoff/SKILL.md` and `~/.claude/skills/handoff/SKILL.md`.
-Files:      `AGENTS.core.md`, `rules/30_artifacts.md`, `rules/60_multi-agent.md`, `rules/40_workspace.md`, `scripts/validate_pass.py`, `scripts/deploy_LLM_contract.py`, `docs/governance_handoff-protocol_plan.md`, `skills/handoff/SKILL.md`
-Next step:  Define the AAR scope for Contract v8.0 (or review other session items) before applying the staged diffs in `docs/governance_handoff-protocol_plan.md` as v8.0.
-Blocked by: User go-ahead on final v8.0 rollup timing and AAR scope (`AGENTS.core.md` §4).
+State:      Contract v7.8 is live (`python scripts/build_agents.py --check` → `AGENTS.md up to date (32747 bytes, 7 sources)`). Three commits are on `main` ahead of `origin/main` (`63c8a41` v7.8 core updates, `fbc4c3c` unified `docs/governance_handoff.md` + `docs/governance_handoff-protocol_plan.md`, and `c67f92d` `skills/handoff/SKILL.md` installed in both Antigravity and Claude Code).
+Files:      `docs/governance_handoff.md`, `docs/governance_handoff-protocol_plan.md`, `skills/handoff/SKILL.md`, `AGENTS.core.md`, `rules/30_artifacts.md`, `rules/60_multi-agent.md`, `rules/40_workspace.md`, `scripts/validate_pass.py`, `scripts/deploy_LLM_contract.py`
+Next step:  Define the AAR scope for Contract v8.0, then apply the staged diffs in `docs/governance_handoff-protocol_plan.md` as Contract v8.0 and push `main` to `origin/main`.
+Blocked by: Open `[DECISION NEEDED]` on pushing `63c8a41..c67f92d` to `origin/main` (N11) and user definition of AAR scope before applying Contract v8.0 (`AGENTS.core.md` §4).
 Do not:     Do not apply, commit, or push Contract v8.0 until the user gives explicit go-ahead. Do not touch `scripts/export_to_word.py` or `reference/export_to_word.md` (parked per `governance_word-export_handoff.md`).
 
 ## Locked Decisions
