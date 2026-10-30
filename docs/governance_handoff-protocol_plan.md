@@ -3,14 +3,14 @@ project: governance
 topic:   handoff-protocol
 type:    plan
 status:  draft
-version: "01"
+version: "02"
 created: 2026-10-30
 updated: 2026-10-30
 tool:    antigravity
-r_id:    R22
+r_id:    R44
 ---
 
-# Unified Single-File Handoff Protocol — Staged Plan for Contract v8.0
+# Unified Single-File Handoff & After-Action Review (AAR) Protocol — Staged Plan for Contract v8.0
 
 ## 1. Objective and Origins
 
@@ -145,11 +145,18 @@ Current `AGENTS.md` size in v7.8 is **`32,747 / 32,768` bytes** (`21 bytes` head
 - **Schema check on modified `*_handoff.md` files:**
   When `path.endswith("_handoff.md")`, verify presence of `## Current State`, `Goal:`, `State:`, `Files:`, `Next step:`, `Blocked by:`, `Do not:`, `## Locked Decisions`, and `## Corrections`.
 
+### 3.7 `rules/30_artifacts.md` (`Add` — 3-Line After-Action Review `/aar` Hook in §5)
+
+To keep compiled `AGENTS.md <= 32,768` bytes while wiring `/aar` into the contract, append this 3-line bullet to `rules/30_artifacts.md` §5 (`Project handoff: state, decisions, and corrections`):
+```markdown
+- **After-Action Review (`/aar`):** On a recurring bug, 3-strike recovery, or major milestone, run `/aar` (`skills/aar/SKILL.md`: 2-line Launch Mode in the active chat -> interactive Review Mode in a second window) to route `OBSERVED / REPORTED / INFERRED / UNKNOWN` findings into `{project}_handoff.md`, `backlog.md`, `{project}_{topic}_spec.md`, or staged core §4 rule proposals.
+```
+
 ---
 
-## 4. Staged `/handoff` Skill Specification (`skills/handoff/SKILL.md`)
+## 4. Staged `/handoff` and `/aar` Skill Specifications (`skills/handoff/SKILL.md` & `skills/aar/SKILL.md`)
 
-When built in a dedicated skill pass (installed to `~/.claude/skills/handoff/SKILL.md` and `~/.gemini/config/skills/handoff/SKILL.md`), `/handoff` executes four deterministic steps:
+When built in a dedicated skill pass (installed to `~/.claude/skills/<name>/SKILL.md` and `~/.gemini/config/skills/<name>/SKILL.md`), `/handoff` executes four deterministic steps:
 
 1. **Locate or create `docs/{project}_handoff.md`** in the active project repository.
 2. **Audit the current session since the last handoff update:**
@@ -158,6 +165,19 @@ When built in a dedicated skill pass (installed to `~/.claude/skills/handoff/SKI
 3. **Overwrite `## Current State`** in place with current system timestamp (`R## · YYYY-MM-DD HH:MM · <tool>`) and all 6 keys (`Goal`, `State` with N4 evidence, `Files`, `Next step`, `Blocked by`, `Do not`).
 4. **Run `python scripts/validate_pass.py` and `git status --short`**, then output a 2-line copy-paste prompt for the receiving tool:
    `Work on C:\Users\<user>\.gemini\projects\<project>\. Read docs/<project>_handoff.md and execute its Next step.`
+
+### 4.2 `/aar` Two-Window Skill (`skills/aar/SKILL.md`)
+
+Installed to `skills/aar/SKILL.md`, `~/.gemini/config/skills/aar/SKILL.md`, and `~/.claude/skills/aar/SKILL.md`, adapting MIT Lincoln Lab's After-Action Explanation (`AAE`, 2025) framework and Army `TC 7-0.1`:
+
+1. **Mode 1 (`Launch Mode`, inside an active working chat):**
+   - Makes zero file writes and spawns zero background subagents (`N1`, `N8`).
+   - Replies in `<= 2` lines with `[Parent Chat](conversation://<id>)` and a copy-paste `/aar review --project <project> --transcript "<path>" --cutoff R## --head <sha> --mode <checkpoint|standard|deep> --focus "<focus>"` command for a second chat window.
+2. **Mode 2 (`Review Mode`, in the second chat window):**
+   - **Pass 1 (Silent Forensic & Recurrence Pre-Fetch):** Reads `AGENTS.core.md`, `docs/{project}_handoff.md` (`Current State`, `Locked Decisions`, `Corrections` in full), and `backlog.md`, runs `git log -n 5 --stat <head>`, and runs a read-only Python `json.loads` spine extractor on `--transcript` up to `--cutoff`. Checks for semantic repeat bugs across `Locked Decisions`, `Corrections`, `backlog.md`, and `git log`.
+   - **Pass 2 (Evidence Snapshot + Open-Ended Opener):** Shows a `<= 5`-line spine + recurrence check and asks an open-ended question first (`TC 7-0.1` anti-anchoring rule), unless `--focus` already specified both the issue/win and target fix.
+   - **Pass 3 (Adaptive `1..N` `/grill-me` Diagnostic Interview):** Asks one `[DECISION NEEDED]` question per turn (`(Recommended)` first + `Other: ___` free text) across only the remaining unresolved layers (`Focal Moment`, `6-Part Causal Taxonomy / Counterfactual Win Contrast`, and `Durable Lock-In`), with state-progress anti-loop rules.
+   - **Pass 4 (Traceable Routing `E1 -> T1 -> F1 -> A1 -> D1`):** Routes approved findings into `docs/{project}_handoff.md` (`Locked Decisions` / `Corrections`), `backlog.md`, `docs/{project}_{topic}_spec.md`, `docs/{project}_{topic}_review.md`, or staged `AGENTS.core.md` §4 rule diffs, then runs `python scripts/validate_pass.py`.
 
 ---
 
@@ -174,3 +194,4 @@ When built in a dedicated skill pass (installed to `~/.claude/skills/handoff/SKI
 | Version | Date | Tool | R## | Change |
 |---|---|---|---|---|
 | 01 | 2026-10-30 | antigravity | R22 | Created — staged unified single-file handoff specification (`docs/{project}_handoff.md`), net-zero-byte contract diffs for v8.0, `validate_pass.py` punctuation exemption + schema check, and `/handoff` skill spec |
+| 02 | 2026-10-30 | antigravity | R44 | Added §3.7 (3-line Contract v8.0 `/aar` hook in `rules/30_artifacts.md` §5) and §4.2 (`skills/aar/SKILL.md` two-window Launch Mode + Silent Pre-Fetch + Open-Ended Opener + Adaptive `/grill-me` Funnel specification) |
