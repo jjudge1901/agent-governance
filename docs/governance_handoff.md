@@ -11,12 +11,12 @@ r_id:    R22
 
 # governance — Handoff
 
-## Current State — R44 · 2026-10-30 16:45 · antigravity
-Goal:       Prepare Agent Operating Contract v8.0 as the final rules update for current models, combining v7.8 (Question Protocol §2, Comms Standard §3a, Markdown R## table §3b), the unified single-file handoff protocol (`docs/{project}_handoff.md`), and After-Action Review (`/aar`).
-State:      Contract v7.8, `docs/governance_handoff.md`, `docs/governance_handoff-protocol_plan.md` (`v02`), `skills/handoff/SKILL.md`, and `skills/aar/SKILL.md` are built and synced across `skills/<name>/SKILL.md`, `~/.gemini/config/skills/<name>/SKILL.md`, and `~/.claude/skills/<name>/SKILL.md` (`Get-FileHash` → `1` unique hash per skill; `python scripts/validate_pass.py` → `0 FAIL, 0 WARN`). Both the unified handoff diffs and the 3-line Contract v8.0 `/aar` hook (`rules/30_artifacts.md` §5) are staged in `docs/governance_handoff-protocol_plan.md`.
+## Current State — R47 · 2026-10-30 16:56 · antigravity
+Goal:       Prepare Agent Operating Contract v8.0 as the final rules update for current models, combining v7.8 (Question Protocol §2, Comms Standard §3a, Markdown R## table §3b), the unified single-file handoff protocol (`docs/{project}_handoff.md`), After-Action Review (`/aar`), and any high-signal ideas from the user's recent 5-week YouTube AI watch history.
+State:      Contract v7.8, `docs/governance_handoff.md`, `docs/governance_handoff-protocol_plan.md` (`v02`), `skills/handoff/SKILL.md`, and `skills/aar/SKILL.md` are built, synced across `skills/<name>/SKILL.md`, `~/.gemini/config/skills/<name>/SKILL.md`, and `~/.claude/skills/<name>/SKILL.md` (`Get-FileHash` → `1` unique hash per skill; `python scripts/validate_pass.py` → `0 FAIL, 0 WARN`), and committed/pushed to `origin/main` (`git push origin main` → `927dcb6..3347795 main -> main`).
 Files:      `docs/governance_handoff.md`, `docs/governance_handoff-protocol_plan.md`, `skills/aar/SKILL.md`, `skills/handoff/SKILL.md`, `docs/governance_artifacts_index.md`, `AGENTS.core.md`, `rules/10_execution.md`, `rules/30_artifacts.md`, `rules/40_workspace.md`, `rules/60_multi-agent.md`, `scripts/validate_pass.py`, `scripts/deploy_LLM_contract.py`
-Next step:  Await user `[DECISION NEEDED]` go-ahead to either (1) commit and push `skills/aar/SKILL.md` + `docs/governance_handoff-protocol_plan.md` (`v02`), or (2) apply the full Contract v8.0 rollup across `AGENTS.core.md`, `rules/*.md`, and `scripts/*.py` (`AGENTS.core.md` §4).
-Blocked by: User go-ahead (`AGENTS.core.md` §4) before applying live Contract v8.0 changes (none blocking commit/push of `/aar` skill and staged plan).
+Next step:  Scrape the user's YouTube watch history from the last 5 weeks via Chrome DevTools MCP (`chrome-devtools-plugin`) to identify AI workflow/agent videos watched and surface candidate ideas (`[DECISION NEEDED]`) to consider before applying the final Contract v8.0 rollup.
+Blocked by: User go-ahead (`AGENTS.core.md` §4) before applying live Contract v8.0 changes (none blocking the 5-week YouTube AI watch-history review).
 Do not:     Do not apply, commit, or push Contract v8.0 until the user gives explicit go-ahead (`AGENTS.core.md` §4). Do not touch `scripts/export_to_word.py` or `reference/export_to_word.md` (parked per `governance_word-export_handoff.md`).
 
 ## Locked Decisions
