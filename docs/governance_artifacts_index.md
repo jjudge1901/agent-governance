@@ -3,11 +3,11 @@ project: governance
 topic:   artifacts
 type:    index
 status:  active
-version: "10"
+version: "11"
 created: 2026-09-04
-updated: 2026-10-22
-tool:    claude-code
-r_id:    R9
+updated: 2026-10-30
+tool:    antigravity
+r_id:    R22
 ---
 
 # Artifact Index
@@ -39,6 +39,8 @@ put right. The handoffs are the diary of what happened. Different artifacts, all
 
 | `docs/governance_skill-toolkit_handoff.md` | handoff | active | 01 | R9 | The six skills in `skills/`: what each does, design decisions, Deepen vs Ambition head-to-head, install locations, and the session handoff |
 | `scripts/governance_scripts_index.md` | index | active | 01 | R28 | The script inventory `40_workspace.md` §4 requires — five scripts, what each does, which to reach for, and why `what_changed.py` is new rather than a flag |
+| `docs/governance_handoff.md` | handoff | active | 01 | R22 | Single project continuity file dogfooding the unified v8.0 handoff schema (`Current State` with `Goal` and `Files`, `Locked Decisions`, and `Corrections`) |
+| `docs/governance_handoff-protocol_plan.md` | plan | draft | 01 | R22 | Staged specification for Contract v8.0: unified single-file `docs/{project}_handoff.md` schema, net-zero-byte contract diffs, `validate_pass.py` punctuation exemption + schema check, and `/handoff` skill spec |
 
 `*` R## assigned in a prior session. **These collide across sessions** — R7 and R8
 each name two different runs. See `backlog.md`.
@@ -89,3 +91,4 @@ but registered here because nothing else lists them:
 | 07 | 2026-10-02 | claude-code | R24 | Multi-agent plan row updated to v05 — rewritten around evidence, then extended with session cadence, handoff trigger and the two-machine rules |
 | 06 | 2026-10-02 | claude-code | R22 | Registered `docs/governance_multi-agent-workflow_plan.md`, moved out of an Antigravity session folder |
 | 10 | 2026-10-22 | claude-code | R9 | Registered `docs/governance_skill-toolkit_handoff.md`; corrections log row to v02. The missing `09` row is logged in `backlog.md`, not backfilled |
+| 11 | 2026-10-30 | antigravity | R22 | Registered `docs/governance_handoff.md` (single-file project handoff) and `docs/governance_handoff-protocol_plan.md` (staged v8.0 handoff protocol diffs and validator spec) |
