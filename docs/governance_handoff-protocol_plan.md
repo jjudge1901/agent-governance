@@ -3,11 +3,11 @@ project: governance
 topic:   handoff-protocol
 type:    plan
 status:  draft
-version: "03"
+version: "04"
 created: 2026-10-30
 updated: 2026-10-30
 tool:    antigravity
-r_id:    R12
+r_id:    R5
 ---
 
 # Unified Single-File Handoff & After-Action Review (AAR) Protocol — Staged Plan for Contract v8.0
@@ -174,12 +174,12 @@ Installed to `skills/aar/SKILL.md`, `~/.gemini/config/skills/aar/SKILL.md`, and 
 
 1. **Mode 1 (`Launch Mode`, inside an active working chat):**
    - Makes zero file writes and spawns zero background subagents (`N1`, `N8`).
-   - Replies in `<= 2` lines with `[Parent Chat](conversation://<id>)` and a copy-paste `/aar review --project <project> --transcript "<path>" --cutoff R## --head <sha> --mode <checkpoint|standard|deep> --focus "<focus>"` command for a second chat window.
+   - Auto-launches a new top-level review conversation in Antigravity via `agentapi new-conversation --title="AAR: <project> (<cutoff>)" "/aar review ..."` (with a 2-line copy-paste fallback for tools without `agentapi`) and replies in `<= 2` lines with `[Parent Chat](conversation://<id>)`.
 2. **Mode 2 (`Review Mode`, in the second chat window):**
-   - **Pass 1 (Silent Forensic & Recurrence Pre-Fetch):** Reads `AGENTS.core.md`, `docs/{project}_handoff.md` (`Current State`, `Locked Decisions`, `Corrections` in full), and `backlog.md`, runs `git log -n 5 --stat <head>`, and runs a read-only Python `json.loads` spine extractor on `--transcript` up to `--cutoff`. Checks for semantic repeat bugs across `Locked Decisions`, `Corrections`, `backlog.md`, and `git log`.
-   - **Pass 2 (Evidence Snapshot + Open-Ended Opener):** Shows a `<= 5`-line spine + recurrence check and asks an open-ended question first (`TC 7-0.1` anti-anchoring rule), unless `--focus` already specified both the issue/win and target fix.
-   - **Pass 3 (Adaptive `1..N` `/grill-me` Diagnostic Interview):** Asks one `[DECISION NEEDED]` question per turn (`(Recommended)` first + `Other: ___` free text) across only the remaining unresolved layers (`Focal Moment`, `6-Part Causal Taxonomy / Counterfactual Win Contrast`, and `Durable Lock-In`), with state-progress anti-loop rules.
-   - **Pass 4 (Traceable Routing `E1 -> T1 -> F1 -> A1 -> D1`):** Routes approved findings into `docs/{project}_handoff.md` (`Locked Decisions` / `Corrections`), `backlog.md`, `docs/{project}_{topic}_spec.md`, `docs/{project}_{topic}_review.md`, or staged `AGENTS.core.md` §4 rule diffs, then runs `python scripts/validate_pass.py`.
+   - **Pass 1 (Immediate Open-Ended Intake — `< 5s`, no `Observed Session Spine` dump):** Outputs a 1-line scope header and immediately asks the 3 open-ended intake questions (`1. Expected vs. Actual`, `2. Sustains & Improvements`, `3. Repeat Issues`) at the top of the viewport (`TC 7-0.1` anti-anchoring rule), unless `--focus` already specified both the issue/win and target fix.
+   - **Pass 2 (Targeted Forensic & Recurrence Scan — Silent, after user replies):** Reads `AGENTS.core.md`, `docs/{project}_handoff.md` (`Current State`, `Locked Decisions`, `Corrections` in full), and `backlog.md`, runs `git log -n 5 --stat <head>`, and inspects `--transcript` (`transcript.jsonl`) via native `read_file` line ranges (avoiding cross-conversation `python -c` sandbox `PermissionError` in `brain/<parent-id>/`). Checks for semantic repeat bugs across `Locked Decisions`, `Corrections`, `backlog.md`, and `git log`.
+   - **Pass 3 (Adaptive `1..N` `/grill-me` Diagnostic Interview):** Asks one `[DECISION NEEDED]` question per turn (`### [DECISION NEEDED]` + bold bullets, `(Recommended)` first + `Other: ___` free text) across only the remaining unresolved layers (`Focal Moment`, `6-Part Causal Taxonomy / Counterfactual Win Contrast`, and `Durable Lock-In`), with state-progress anti-loop rules.
+   - **Pass 4 (Traceable Routing `E1 -> T1 -> F1 -> A1 -> D1`):** Routes approved findings into `docs/{project}_handoff.md` (**strictly appending to `## Locked Decisions` and `## Corrections` only — never overwriting `## Current State`**), `backlog.md`, `docs/{project}_{topic}_spec.md`, `docs/{project}_{topic}_review.md`, or staged `AGENTS.core.md` §4 rule diffs, then runs `python scripts/validate_pass.py`.
 
 ### 4.3 `/create_project` Scaffold & Retrofit Skill (`skills/create_project/SKILL.md`)
 
@@ -210,3 +210,4 @@ Installed to `skills/create_project/SKILL.md`, `~/.gemini/config/skills/create_p
 | 01 | 2026-10-30 | antigravity | R22 | Created — staged unified single-file handoff specification (`docs/{project}_handoff.md`), net-zero-byte contract diffs for v8.0, `validate_pass.py` punctuation exemption + schema check, and `/handoff` skill spec |
 | 02 | 2026-10-30 | antigravity | R44 | Added §3.7 (3-line Contract v8.0 `/aar` hook in `rules/30_artifacts.md` §5) and §4.2 (`skills/aar/SKILL.md` two-window Launch Mode + Silent Pre-Fetch + Open-Ended Opener + Adaptive `/grill-me` Funnel specification) |
 | 03 | 2026-10-30 | antigravity | R12 | Added §4.3 (`skills/create_project/SKILL.md` full 5-subfolder + required `.md` scaffold and retrofit specification) and updated §3.2, §3.3, and §3.5 to loop `/create_project` into `40_workspace.md` §1, `60_multi-agent.md` §9, and `deploy_LLM_contract.py` |
+| 04 | 2026-10-30 | antigravity | R5 | Updated §4.2 (`skills/aar/SKILL.md`) from live dogfooding: Mode 1 auto-launches via `agentapi new-conversation`, Mode 2 removes `Observed Session Spine` and opens immediately with 3 open-ended intake questions before targeted `read_file` log scan + `/grill-me` interview, and Pass 4 appends only to `Locked Decisions` / `Corrections` without overwriting `Current State` |
