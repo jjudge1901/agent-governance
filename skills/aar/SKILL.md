@@ -88,7 +88,7 @@ Open the review conversation with a compact (`<= 5`-line) **Observed Session Spi
 
 After the user responds (or via the fast-path), transition to structured `/grill-me` questioning (`AGENTS.core.md` §2). **The number of questions shrinks or grows (`1..N`) based on how much the user's open-ended answer already resolved:**
 
-- **Format (`AGENTS.core.md` §2):** Ask **one `[DECISION NEEDED]` question per turn**, put `(Recommended)` first, ground options `A / B / C` in `OBSERVED` / `INFERRED` evidence from Pass 1, and always include a blank free-text option (`- D) Other: ___`).
+- **Format (`AGENTS.core.md` §2):** Render as Markdown (`### [DECISION NEEDED] ...` + bold bullets, never a code block), ask **one question per turn**, put `(Recommended)` first, ground options `A / B / C` in `OBSERVED` / `INFERRED` evidence from Pass 1, and always include a blank free-text option (`- **D) Other:** ___`).
 - **Diagnostic Layers (skip any layer the user already answered):**
   1. **Layer A — Focal Moment & Expected vs. Actual Variance *(ask only if the target event or expectation is still ambiguous)*:**
      - Compare *User's apparent expectation* vs. *Agent's operational interpretation* (`Mental Model Alignment`).

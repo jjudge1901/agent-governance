@@ -118,15 +118,13 @@ A question costs less than a wrong guess.
 - **One question at a time.** Never batch multiple open decisions into one turn.
 - **Never build past a question.** When asked a question, answer it and stop.
 - **Never re-ask.** Check `Locked Decisions` in the active handoff before asking.
-- **Format (`/grill-me` style):** State the question, list options with your
-  recommendation first, and leave a blank line for custom input:
+- **Format (`/grill-me` style):** Render as Markdown (never a code block) with your
+  recommendation first and a blank line for custom input:
 
-```
-[DECISION NEEDED] <the question, in one sentence>
-- A) (Recommended) <option> — <consequence>
-- B) <option> — <consequence>
-- C) Other: ________________________________________________________
-```
+### [DECISION NEEDED] <the question, in one sentence>
+- **A) (Recommended) <option> —** <consequence>
+- **B) <option> —** <consequence>
+- **C) Other:** ________________________________________
 
 You may not answer it yourself (N5).
 
