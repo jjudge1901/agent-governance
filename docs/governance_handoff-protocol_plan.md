@@ -3,11 +3,11 @@ project: governance
 topic:   handoff-protocol
 type:    plan
 status:  draft
-version: "02"
+version: "03"
 created: 2026-10-30
 updated: 2026-10-30
 tool:    antigravity
-r_id:    R44
+r_id:    R12
 ---
 
 # Unified Single-File Handoff & After-Action Review (AAR) Protocol — Staged Plan for Contract v8.0
@@ -115,7 +115,7 @@ Current `AGENTS.md` size in v7.8 is **`32,747 / 32,768` bytes** (`21 bytes` head
   ```
 - **Renumber §7 (`Versioning`) to §6.**
 
-### 3.2 `rules/60_multi-agent.md` (`Revise` — §4 Shared Carve-Out and §6–§7 Lifecycle)
+### 3.2 `rules/60_multi-agent.md` (`Revise` — §4 Shared Carve-Out, §6–§7 Lifecycle, and §9 `/create_project` Prompt)
 
 - **In §4 (`Whoever started a file keeps editing it`, lines 40–46):** Add:
   `Shared continuity files (docs/<project>_handoff.md, docs/<project>_artifacts_index.md, backlog.md) are updated by whichever tool is active.`
@@ -123,10 +123,12 @@ Current `AGENTS.md` size in v7.8 is **`32,747 / 32,768` bytes** (`21 bytes` head
   - Update §6 line 69 to:
     `After any truncation or summarisation, re-read AGENTS.core.md and docs/<project>_handoff.md before the next edit.`
   - Update §7 to reference `30_artifacts.md` §5 (`Goal / State / Files / Next step / Blocked by / Do not` + immediate `Locked Decisions` and `Corrections` appends) and include mid-task 3-strike blocker handoffs between tools.
+- **In §9 (`For the operator — what to say`, lines 106–136, stripped from `AGENTS.md`):**
+  - Loop `/create_project <name>` into both the **existing-project startup prompt** (`If the project folder or required scaffold is missing, launch /create_project <name> first; otherwise read docs/<name>_handoff.md...`) and the **new-project prompt** (`Run /create_project <name> to scaffold projects/<name>/ with all 5 subfolders and required .md files`).
 
-### 3.3 `rules/40_workspace.md` (`Revise` — §1 Scaffold)
+### 3.3 `rules/40_workspace.md` (`Revise` — §1 Full 5-Subfolder Scaffold via `/create_project`)
 
-- Add `docs/<project>_handoff.md` to the new-project scaffold in §1 alongside `docs/<project>_artifacts_index.md` and `backlog.md`.
+- Replace §1 (`Project scaffold`, lines 8–21) so `/create_project <name>` creates `.git/`, `.gitignore`, `backlog.md`, and all 5 standard subfolders up front with tracked starter files (`docs/<project>_artifacts_index.md`, `docs/<project>_handoff.md`, `scripts/<project>_scripts_index.md`, and `.gitkeep` in `scratch/`, `data/`, and `src/`) instead of leaving folders uncreated or empty (so Git tracks the full folder tree across machines and agents never invent custom folder names).
 
 ### 3.4 `AGENTS.core.md` (`Revise` — N8 Bookkeeping Note and Version Bump)
 
@@ -136,7 +138,7 @@ Current `AGENTS.md` size in v7.8 is **`32,747 / 32,768` bytes** (`21 bytes` head
 ### 3.5 `scripts/deploy_LLM_contract.py` (`Revise` — Global Pointer Block)
 
 - In `WHEN["30_artifacts.md"]`, update `"naming or creating any artifact"` to `"naming, creating, or updating any artifact or handoff"`.
-- In `gemini_block()`, mention `docs\<project>_handoff.md` alongside `<project>_artifacts_index.md` so Antigravity reads both on cold start.
+- In `gemini_block()`, mention `docs\<project>_handoff.md` alongside `<project>_artifacts_index.md` and instruct the agent to run `/create_project <project>` if the project scaffold is missing on cold start.
 
 ### 3.6 `scripts/validate_pass.py` (`Revise` — Punctuation Exemption & Schema Lint)
 
@@ -179,6 +181,18 @@ Installed to `skills/aar/SKILL.md`, `~/.gemini/config/skills/aar/SKILL.md`, and 
    - **Pass 3 (Adaptive `1..N` `/grill-me` Diagnostic Interview):** Asks one `[DECISION NEEDED]` question per turn (`(Recommended)` first + `Other: ___` free text) across only the remaining unresolved layers (`Focal Moment`, `6-Part Causal Taxonomy / Counterfactual Win Contrast`, and `Durable Lock-In`), with state-progress anti-loop rules.
    - **Pass 4 (Traceable Routing `E1 -> T1 -> F1 -> A1 -> D1`):** Routes approved findings into `docs/{project}_handoff.md` (`Locked Decisions` / `Corrections`), `backlog.md`, `docs/{project}_{topic}_spec.md`, `docs/{project}_{topic}_review.md`, or staged `AGENTS.core.md` §4 rule diffs, then runs `python scripts/validate_pass.py`.
 
+### 4.3 `/create_project` Scaffold & Retrofit Skill (`skills/create_project/SKILL.md`)
+
+Installed to `skills/create_project/SKILL.md`, `~/.gemini/config/skills/create_project/SKILL.md`, and `~/.claude/skills/create_project/SKILL.md`, and looped into `/handoff` (Pass 1 & Pass 4 Resume Prompt) and `/kickoff_eng_review` (Pass 6 Deliver):
+
+1. **New Project Mode (`/create_project <project> [goal]`):**
+   - Runs `git init -b main` in `C:\Users\<user>\.gemini\projects\<project>\` before any file write (`N1`).
+   - Creates all 5 standard subfolders (`docs/`, `scripts/`, `scratch/`, `data/`, `src/`) with `.gitkeep` in `scratch/`, `data/`, and `src/` so Git tracks the full folder layout across machines (`60_multi-agent.md` §8).
+   - Writes `.gitignore` (ignoring `scratch/*` except `!scratch/.gitkeep`, plus `.env` and `*.backup`), `backlog.md`, `docs/<prefix>_artifacts_index.md`, `docs/<prefix>_handoff.md`, and `scripts/<prefix>_scripts_index.md`.
+   - Commits the initial scaffold (`N1`/`N4`), outputs the ready-to-paste project startup prompt (with the `/create_project` fallback loop), and asks via `[DECISION NEEDED]` (`N11`) before running `gh repo create <project> --private --source=. --remote=origin --push`.
+2. **Retrofit Mode (`/create_project <existing_project>`):**
+   - Non-destructively adds any missing folders or continuity files (`.git/`, `.gitignore`, the 5 subfolders, `backlog.md`, `_artifacts_index.md`, `_handoff.md`, `_scripts_index.md`) to an existing project directory without overwriting existing files (`N3`).
+
 ---
 
 ## 5. Verification Checklist for v8.0 Application
@@ -195,3 +209,4 @@ Installed to `skills/aar/SKILL.md`, `~/.gemini/config/skills/aar/SKILL.md`, and 
 |---|---|---|---|---|
 | 01 | 2026-10-30 | antigravity | R22 | Created — staged unified single-file handoff specification (`docs/{project}_handoff.md`), net-zero-byte contract diffs for v8.0, `validate_pass.py` punctuation exemption + schema check, and `/handoff` skill spec |
 | 02 | 2026-10-30 | antigravity | R44 | Added §3.7 (3-line Contract v8.0 `/aar` hook in `rules/30_artifacts.md` §5) and §4.2 (`skills/aar/SKILL.md` two-window Launch Mode + Silent Pre-Fetch + Open-Ended Opener + Adaptive `/grill-me` Funnel specification) |
+| 03 | 2026-10-30 | antigravity | R12 | Added §4.3 (`skills/create_project/SKILL.md` full 5-subfolder + required `.md` scaffold and retrofit specification) and updated §3.2, §3.3, and §3.5 to loop `/create_project` into `40_workspace.md` §1, `60_multi-agent.md` §9, and `deploy_LLM_contract.py` |
