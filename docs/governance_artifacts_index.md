@@ -3,7 +3,7 @@ project: governance
 topic:   artifacts
 type:    index
 status:  active
-version: "14"
+version: "15"
 created: 2026-09-04
 updated: 2026-10-30
 tool:    antigravity
@@ -40,7 +40,7 @@ put right. The handoffs are the diary of what happened. Different artifacts, all
 | `docs/governance_skill-toolkit_handoff.md` | handoff | active | 01 | R9 | The six skills in `skills/`: what each does, design decisions, Deepen vs Ambition head-to-head, install locations, and the session handoff |
 | `scripts/governance_scripts_index.md` | index | active | 01 | R28 | The script inventory `40_workspace.md` §4 requires — five scripts, what each does, which to reach for, and why `what_changed.py` is new rather than a flag |
 | `docs/governance_handoff.md` | handoff | active | 01 | R22 | Single project continuity file dogfooding the unified v8.0 handoff schema (`Current State` with `Goal` and `Files`, `Locked Decisions`, and `Corrections`) |
-| `docs/governance_handoff-protocol_plan.md` | plan | draft | 04 | R5 | Staged specification for Contract v8.0: unified single-file `docs/{project}_handoff.md` schema, 3-line `/aar` contract hook, `/create_project` 5-subfolder scaffold + retrofit skill, net-zero-byte contract diffs, `validate_pass.py` exemptions, and `/handoff` + `/aar` + `/create_project` skill specs |
+| `docs/governance_handoff-protocol_plan.md` | plan | draft | 05 | R5 | Staged specification for Contract v8.0: unified single-file `docs/{project}_handoff.md` schema, 3-line `/aar` contract hook, `/create_project` 5-subfolder scaffold + retrofit skill, net-zero-byte contract diffs, `validate_pass.py` exemptions, and `/handoff` + `/aar` + `/create_project` skill specs |
 
 `*` R## assigned in a prior session. **These collide across sessions** — R7 and R8
 each name two different runs. See `backlog.md`.
@@ -95,3 +95,4 @@ but registered here because nothing else lists them:
 | 12 | 2026-10-30 | antigravity | R44 | Updated `docs/governance_handoff-protocol_plan.md` row to v02 (added staged Contract v8.0 `/aar` hook and `skills/aar/SKILL.md` two-window specification) |
 | 13 | 2026-10-30 | antigravity | R12 | Updated `docs/governance_handoff-protocol_plan.md` row to v03 (added `/create_project` 5-subfolder scaffold + retrofit skill spec and looped `/create_project` into new-chat startup prompts and `40_workspace.md` §1) |
 | 14 | 2026-10-30 | antigravity | R5 | Updated `docs/governance_handoff-protocol_plan.md` row to v04 (refined `/aar` Mode 1 auto-launch via `agentapi new-conversation`, Mode 2 immediate open-ended intake without session spine, and Pass 4 `Locked Decisions` / `Corrections`-only rule) |
+| 15 | 2026-10-30 | antigravity | R5 | Updated `docs/governance_handoff-protocol_plan.md` row to v05 (hardened `/aar` Mode 1 `agentapi new-conversation --model pro` single-quoted command with immediate `BypassSandbox: true` and zero-read Mode 2 Pass 1 opener) |

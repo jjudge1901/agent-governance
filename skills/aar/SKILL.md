@@ -26,15 +26,16 @@ When invoked without `review`, **do not run the review in this window, do not mo
    - `<mode>`: `checkpoint` (in-progress recovery), `standard` (default completed task or material issue), or `deep` (repeated failure or multi-actor task).
    - `<focus>`: any text the user typed after `/aar` (or `""` if none).
 2. **Auto-Launch the New Review Window (`Antigravity` — `agentapi new-conversation`):**
-   - In Antigravity (`agentapi` on `PATH`), start the new top-level review conversation automatically via `run_command` (try `BypassSandbox: false` first; if localhost socket access fails with `connectex`, retry with `BypassSandbox: true` and the identical `toolSummary`):
+   - In Antigravity (`agentapi` on `PATH`), start the new top-level review conversation automatically via `run_command` with **`BypassSandbox: true` on the first call** (`agentapi` dials Antigravity's localhost TCP socket, which the network-isolated sandbox always blocks). Keep the command free of backticks (`` ` ``), `$()`, and parentheses so Antigravity's **"Always allow `agentapi new-conversation`"** (or **Settings → Command Allowlist**) prefix-matches every launch without re-prompting:
      ```powershell
-     agentapi new-conversation --title="AAR: <project> (<cutoff>)" "/aar review --project <project> --transcript `"<transcript-path>`" --cutoff <R##> --head <head> --mode <checkpoint|standard|deep> --focus `"<focus>`""
+     agentapi new-conversation --model pro --title "AAR: <project> <cutoff>" "/aar review --project <project> --transcript '<transcript-path>' --cutoff <R##> --head <head> --mode <checkpoint|standard|deep> --focus '<focus>'"
      ```
+   - Always wrap `'<transcript-path>'` and `'<focus>'` in literal single quotes (`'...'`) inside the outer double quotes (`--focus ''` when empty) — never use backtick-escaped double quotes (`` `"..."` ``).
    - Output **at most 2 lines** before your `R##` table confirming the new AAR window was launched for `[Parent Chat](conversation://<conversation-id>)` (plus `[Open AAR Review](conversation://<new-id>)` if `agentapi` returns a conversation ID).
    - **Fallback (`Claude Code` / `Codex`, or if `agentapi` is unavailable):** Output the 2-line copy-paste command:
      ```markdown
      AAR staged for [Parent Chat](conversation://<conversation-id>) at `--cutoff <R##>`. Open a new chat window and paste:
-     `/aar review --project <project> --transcript "<transcript-path>" --cutoff <R##> --head <head> --mode <checkpoint|standard|deep> --focus "<focus>"`
+     `/aar review --project <project> --transcript '<transcript-path>' --cutoff <R##> --head <head> --mode <checkpoint|standard|deep> --focus '<focus>'`
      ```
 
 ---
@@ -43,9 +44,9 @@ When invoked without `review`, **do not run the review in this window, do not mo
 
 When invoked with `/aar review ...`, execute Passes 1–4 in sequence. **Never print an `Observed Session Spine` dump and never ask the user to hunt down logs, file paths, commit hashes, or turn numbers that exist on disk.**
 
-### Pass 1 — Immediate Open-Ended Intake (`< 5 Seconds · Zero Upfront Log Dump`) 📥
+### Pass 1 — Immediate Open-Ended Intake (`< 3 Seconds · Zero Pre-Reads & Zero Log Dump`) 📥
 
-When `/aar review ...` starts, **do not spend minutes pre-reading the full transcript or dumping a session summary before speaking.** Open immediately (`TC 7-0.1` and MIT `AAE` anti-anchoring rule) so the questions sit at the top of the viewport:
+When `/aar review ...` starts, **do not call `read_file` or `run_command` in Pass 1** (`AGENTS.md` is already preloaded in `<user_rules>`, Pass 1 makes zero file edits, and `AGENTS.core.md` + `transcript.jsonl` are read at the start of Pass 2). Open immediately (`TC 7-0.1` and MIT `AAE` anti-anchoring rule) so the questions sit at the top of the viewport in `< 3 seconds`:
 
 1. **Output a 1-Line Scope Header:**
    `**Scope:** Reviewing [Parent Chat](conversation://<conversation-id>) on <project> (--cutoff <R##>, --head <head>, --mode <mode>).`
