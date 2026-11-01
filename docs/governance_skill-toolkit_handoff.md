@@ -2,12 +2,12 @@
 project: governance
 topic:   skill-toolkit
 type:    handoff
-status:  active
-version: "01"
+status:  superseded
+version: "02"
 created: 2026-10-22
-updated: 2026-10-22
-tool:    claude-code
-r_id:    R9
+updated: 2026-11-01
+tool:    antigravity
+r_id:    R10
 ---
 
 # Skill Toolkit — Handoff
@@ -79,3 +79,4 @@ Do not:     Click Antigravity's "Migrate with Agent" — it would turn the stale
 | Version | Date | Tool | R## | Change |
 |---|---|---|---|---|
 | 01 | 2026-10-22 | claude-code | R9 | Created — skill toolkit state, decisions, head-to-head test 1, session handoff |
+| 02 | 2026-11-01 | antigravity | R10 | Marked `status: superseded` — replaced as live project handoff by `docs/governance_handoff.md` in Contract v8.0 |

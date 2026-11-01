@@ -4,16 +4,16 @@ type:    handoff
 status:  active
 version: "01"
 created: 2026-10-30
-updated: 2026-10-30
+updated: 2026-11-01
 tool:    antigravity
-r_id:    R22
+r_id:    R10
 ---
 
 # governance — Handoff
 
-## Current State — R9 · 2026-11-01 11:38 · antigravity
+## Current State — R10 · 2026-11-01 11:48 · antigravity
 Goal:       Maintain Agent Operating Contract v8.0 (`AGENTS.core.md`, `rules/*.md`, and all 9 skills in `skills/*/SKILL.md`) across Antigravity, Claude Code, and Codex across machines.
-State:      Contract v8.0 (including Turn-1 Session Intake Gate, multi-machine skill deployment, portable `~/.gemini/projects/` skill paths, 5-folder `.gitkeep` tracking, and updated v8.0 operator/reference/trap docs) is built (`python scripts/build_agents.py` → `Wrote AGENTS.md: 32682 bytes from 7 sources`), deployed and verified across all 27 targets (`python scripts/deploy_LLM_contract.py --check` → `All installed copies match the repo.`), and validated (`python scripts/validate_pass.py` → `0 FAIL`).
+State:      Contract v8.0 (including Turn-1 Session Intake Gate, multi-machine skill deployment, portable `~/.gemini/projects/` skill paths, 5-folder `.gitkeep` tracking, updated v8.0 operator/reference/trap docs, and synchronized `docs/` frontmatter) is built (`python scripts/build_agents.py` → `Wrote AGENTS.md: 32682 bytes from 7 sources`), deployed and verified across all 27 targets (`python scripts/deploy_LLM_contract.py --check` → `All installed copies match the repo.`), and validated (`python scripts/validate_pass.py` → `0 FAIL`).
 Files:      `AGENTS.core.md`, `AGENTS.md`, `rules/10_execution.md`, `rules/20_documents.md`, `rules/30_artifacts.md`, `rules/40_workspace.md`, `rules/50_external.md`, `rules/60_multi-agent.md`, `skills/aar/SKILL.md`, `skills/create_project/SKILL.md`, `skills/handoff/SKILL.md`, `skills/kickoff_eng_review/SKILL.md`, `SETUP.md`, `README.md`, `reference/platform_appendix.md`, `reference/runbook.md`, `traps/governance_adherence_tests.md`, `scripts/deploy_LLM_contract.py`, `scripts/validate_pass.py`, `scripts/governance_scripts_index.md`, `backlog.md`, `reference/revision_history.md`, `docs/governance_handoff.md`, `docs/governance_handoff-protocol_plan.md`, `docs/governance_artifacts_index.md`
 Next step:  On the second machine, run `git pull && python scripts/deploy_LLM_contract.py && python scripts/deploy_LLM_contract.py --check`.
 Blocked by: none

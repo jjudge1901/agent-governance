@@ -3,18 +3,18 @@ project: governance
 topic:   handoff-protocol
 type:    plan
 status:  active
-version: "08"
+version: "09"
 created: 2026-10-30
 updated: 2026-11-01
 tool:    antigravity
-r_id:    R3
+r_id:    R10
 ---
 
-# Unified Single-File Handoff & After-Action Review (AAR) Protocol — Staged Plan for Contract v8.0
+# Unified Single-File Handoff & After-Action Review (AAR) Protocol — Specification & Implementation Record for Contract v8.0
 
 ## 1. Objective and Origins
 
-This plan stages the exact specification, contract diffs, validator updates, and `/handoff` skill definition for the **Contract v8.0** rollup. It synthesizes two external workflows with empirical findings from `agent-governance` (`docs/governance_edit-latency_review.md` and `docs/governance_corrections.md`):
+This plan documents the specification, contract diffs, validator updates, and `/handoff` + `/aar` + `/create_project` skill definitions applied in the **Contract v8.0** release. It synthesizes two external workflows with empirical findings from `agent-governance` (`docs/governance_edit-latency_review.md` and `docs/governance_corrections.md`):
 
 1. **Video #1 — Intra-Session Compaction Continuity ([Dylan Davis, *ChatGPT & Claude Quietly Forget Mid-Task. One File Fixes It*](https://www.youtube.com/watch?v=Qta08CEKlnQ)):**
    - Long-running conversations silently compress older turns into a summary that keeps *what* you are working on but drops *why* decisions were made, *which* options were rejected, and *why* the user corrected the agent.
@@ -62,7 +62,9 @@ Do not:     <anything the next agent must not touch, and why>
 
 ---
 
-## 3. Staged Contract Edits for v8.0 (`<= 32,768` Bytes in `AGENTS.md`)
+## 3. Contract Edits for v8.0 (`<= 32,768` Bytes in `AGENTS.md` — Applied)
+
+> **Status (`R10`, 2026-11-01):** All contract, script, and skill edits in §3 and §4 below are applied, verified (`AGENTS.md` = `32,682 / 32,768` bytes), and deployed across all 27 targets.
 
 Current `AGENTS.md` size in v7.8 is **`32,747 / 32,768` bytes** (`21 bytes` headroom, checked via `python scripts/build_agents.py --check`). Merging `30_artifacts.md` §5 and §6 and tightening `60_multi-agent.md` §6–§7 achieves a **net byte reduction (~150 bytes saved)** while adding all new requirements.
 
@@ -170,7 +172,7 @@ When built in a dedicated skill pass (installed to `~/.claude/skills/<name>/SKIL
    - Append any unlogged user corrections to `## Corrections` (`- [YYYY-MM-DD] | R## | <what you did> | <correction + why> | <rule ID or "new">`).
 3. **Overwrite `## Current State`** in place with current system timestamp (`R## · YYYY-MM-DD HH:MM · <tool>`) and all 6 keys (`Goal`, `State` with N4 evidence, `Files`, `Next step`, `Blocked by`, `Do not`).
 4. **Run `python scripts/validate_pass.py` and `git status --short`**, then output a 2-line copy-paste prompt for the receiving tool:
-   `Work on C:\Users\<user>\.gemini\projects\<project>\. Read docs/<project>_handoff.md and execute its Next step.`
+   `Work on ~/.gemini/projects/<project>/. Read docs/<project>_handoff.md and docs/<project>_artifacts_index.md and execute its Next step.`
 
 ### 4.2 `/aar` Two-Window Skill (`skills/aar/SKILL.md`)
 
@@ -190,7 +192,7 @@ Installed to `skills/aar/SKILL.md`, `~/.gemini/config/skills/aar/SKILL.md`, and 
 Installed to `skills/create_project/SKILL.md`, `~/.gemini/config/skills/create_project/SKILL.md`, and `~/.claude/skills/create_project/SKILL.md`, and looped into `/handoff` (Pass 1 & Pass 4 Resume Prompt) and `/kickoff_eng_review` (Pass 6 Deliver):
 
 1. **New Project Mode (`/create_project <project> [goal]`):**
-   - Runs `git init -b main` in `C:\Users\<user>\.gemini\projects\<project>\` before any file write (`N1`).
+   - Runs `git init -b main` in `~/.gemini/projects/<project>/` before any file write (`N1`).
    - Creates all 5 standard subfolders (`docs/`, `scripts/`, `scratch/`, `data/`, `src/`) with `.gitkeep` in `scratch/`, `data/`, and `src/` so Git tracks the full folder layout across machines (`60_multi-agent.md` §8).
    - Writes `.gitignore` (ignoring `scratch/*` except `!scratch/.gitkeep`, plus `.env` and `*.backup`), `backlog.md`, `docs/<prefix>_artifacts_index.md`, `docs/<prefix>_handoff.md`, and `scripts/<prefix>_scripts_index.md`.
    - Commits the initial scaffold (`N1`/`N4`), outputs the ready-to-paste project startup prompt (with the `/create_project` fallback loop), and asks via `[DECISION NEEDED]` (`N11`) before running `gh repo create <project> --private --source=. --remote=origin --push`.
@@ -221,3 +223,4 @@ Installed to `skills/create_project/SKILL.md`, `~/.gemini/config/skills/create_p
 | 06 | 2026-11-01 | antigravity | R24 | Promoted status from `draft` to `active` — applied §3.1–§3.7 across `AGENTS.core.md` (`v8.0`), `rules/30_artifacts.md`, `rules/40_workspace.md`, `rules/60_multi-agent.md`, `scripts/deploy_LLM_contract.py`, `scripts/validate_pass.py`, and `reference/revision_history.md`, rebuilt `AGENTS.md` (`32,615 / 32,768` bytes), and deployed to Antigravity, Claude Code, and Codex |
 | 07 | 2026-11-01 | antigravity | R6 | Added the Fast Turn-1 (`R1`) Session Intake Gate and Cold-Start Speed Fix (`< 8s`, zero upfront file reads, `agent-governance` never assumed as default project, and `/create_project` 5-folder check) to §3.2 (`rules/60_multi-agent.md` §1), `rules/30_artifacts.md` §5, and §3.5 (`scripts/deploy_LLM_contract.py`), rebuilt `AGENTS.md` (`32,655 / 32,768` bytes), and redeployed across all tools |
 | 08 | 2026-11-01 | antigravity | R3 | Added `skills/<name>/SKILL.md` multi-machine deployment and `--check` verification to `scripts/deploy_LLM_contract.py` (27 total targets across Antigravity, Claude Code, and Codex), clarified `governance_*` artifact prefix in `60_multi-agent.md` §1/§9 and `deploy_LLM_contract.py`, cross-referenced `60_multi-agent.md` §1 in `AGENTS.core.md` §3b, and checked off §5 verification items (`AGENTS.md` = `32,682 / 32,768` bytes) |
+| 09 | 2026-11-01 | antigravity | R10 | Updated H1 title and §3 heading/note from `Staged Plan` to `Specification & Implementation Record` and updated §4 paths to portable `~/.gemini/projects/<project>/` |

@@ -3,11 +3,11 @@ project: governance
 topic:   tool-workflow
 type:    spec
 status:  active
-version: "02"
+version: "03"
 created: 2026-09-04
-updated: 2026-10-06
-tool:    claude-code
-r_id:    R30
+updated: 2026-11-01
+tool:    antigravity
+r_id:    R10
 ---
 
 # Tool Workflow — Antigravity, Claude Code, Cowork, Codex
@@ -17,7 +17,7 @@ r_id:    R30
 > `[codex] not installed on this machine`. It is covered in §3, which is about how
 > each tool loads the contract, because `AGENTS.md` is generated for it.
 
-How the tools divide work, how each one loads contract v7.7, and what moves
+How the tools divide work, how each one loads contract v8.0, and what moves
 between them. Written after a Cowork session wrote into `knowledge/` and `.agent/`,
 scattered duplicate outputs across two folders, and could not clean up after itself.
 
@@ -72,13 +72,13 @@ Two of the three already load the contract correctly. **The gap was only ever Co
 
 ---
 
-## 3. How each tool loads contract v7.7
+## 3. How each tool loads contract v8.0
 
 | Tool | Mechanism | Path | Automatic |
 |:---|:---|:---|:---|
-| **Antigravity** | managed block in one global file | `~/.gemini/GEMINI.md` | yes |
-| **Claude Code** | six copied rule files + an import line | `~/.claude/rules/` + `~/.claude/CLAUDE.md` | yes |
-| **Codex** | one merged file | `~/.codex/AGENTS.md` | not installed here |
+| **Antigravity** | managed block in one global file + 9 skills | `~/.gemini/GEMINI.md` + `~/.gemini/config/skills/` | yes |
+| **Claude Code** | 7 copied rule files + 9 skills + an import line | `~/.claude/rules/` + `~/.claude/skills/` + `~/.claude/CLAUDE.md` | yes |
+| **Codex** | one merged file | `~/.codex/AGENTS.md` | yes |
 | **Cowork** | **manual — a Project instruction pointing at a README** | `~/Documents/cowork_inbox/README.md` | **no** |
 
 `deploy_LLM_contract.py` maintains the first three. It cannot reach Cowork, because Cowork runs
@@ -276,3 +276,4 @@ Blocked by / Do not. `State` is bound by N4.
 |---|---|---|---|---|
 | 01 | 2026-09-04 | claude-code | R6 | Created — three-tool workflow, contract-load matrix including the Cowork row, promotion protocol |
 | 02 | 2026-10-06 | claude-code | R30 | **Corrected the false premise this spec was built on.** §1 claimed Claude Code was "the only tool with a shell" and therefore the only tool whose "verified" means anything. One Antigravity session issued 209 `run_command` calls including `git`, `python -c`, `npx`, PowerShell cmdlets and `gh repo create`. §1 now states N4 plainly — a claim needs its command and output beside it, whoever makes it — with the original wording quoted in a correction note rather than erased. §2's table corrected to "yes, full" for Antigravity's shell and git. §4's hand-off trigger, §5's framing and ownership line, and §10's "Do not accept verified" bullet all rewritten, since each derived from the same premise. Title no longer claims three tools; Codex added with a note that §2 does not characterise it, as it is not installed here. Points at `rules/60_multi-agent.md` as the operative workflow, leaving this spec as the reference for Cowork promotion, file locations and contract loading |
+| 03 | 2026-11-01 | antigravity | R10 | Updated contract version references from `v7.7` to `v8.0` and updated §3 table to reflect 7 rule files + 9 skills deployed via `deploy_LLM_contract.py` |

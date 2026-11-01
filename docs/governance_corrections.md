@@ -2,12 +2,12 @@
 project: governance
 topic:   session
 type:    corrections
-status:  active
-version: "02"
+status:  superseded
+version: "03"
 created: 2026-09-04
-updated: 2026-10-22
-tool:    claude-code
-r_id:    R9
+updated: 2026-11-01
+tool:    antigravity
+r_id:    R10
 ---
 
 # Corrections Log
@@ -56,3 +56,4 @@ The first entry has **no matching rule**. If it recurs, that is a candidate for 
 |---|---|---|---|---|
 | 01 | 2026-09-04 | claude-code | R8 | Created — four corrections from the 2026-09-04 session, backfilled |
 | 02 | 2026-10-22 | claude-code | R9 | Three corrections from the skill-toolkit session, and the scope-narrowing pattern they share |
+| 03 | 2026-11-01 | antigravity | R10 | Marked `status: superseded` — merged into `docs/governance_handoff.md` (`## Corrections`) in Contract v8.0 |
