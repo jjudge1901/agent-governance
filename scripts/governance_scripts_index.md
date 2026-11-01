@@ -3,11 +3,11 @@ project: governance
 topic:   scripts
 type:    index
 status:  active
-version: "01"
+version: "02"
 created: 2026-10-06
-updated: 2026-10-06
-tool:    claude-code
-r_id:    R28
+updated: 2026-11-01
+tool:    antigravity
+r_id:    R6
 ---
 
 # Scripts Index
@@ -23,8 +23,8 @@ respect to documents: they generate, copy, or report.
 | Script | Does | Writes | Created |
 |---|---|---|---|
 | `build_agents.py` | Merges `AGENTS.core.md` + `rules/*.md` into the single `AGENTS.md` Codex reads. Strips `<!-- operator-only -->` sections. Enforces Antigravity's 12,000-char per-file limit and Codex's 32,768-byte total | `AGENTS.md` | pre-R20 |
-| `deploy_LLM_contract.py` | Copies the contract out to each tool's own location — `~/.claude/rules/` for Claude Code, a managed block in `~/.gemini/GEMINI.md` for Antigravity, `AGENTS.md` for Codex. Copies outward only, never reads back. `--check` detects drift, `--doctor` reports machine state | installed copies | pre-R20, renamed from `install.py` at R22 |
-| `validate_pass.py` | Post-pass damage check on changed documents: encoding, NUL bytes, mojibake, lost punctuation, dropped `[TODO]` / `[DECISION NEEDED]`, deleted `@me:` comments, checklist items flipped to `[x]`, claims without evidence | nothing | pre-R20 |
+| `deploy_LLM_contract.py` | Copies the contract and all 9 canonical skills (`skills/*/SKILL.md`) out to each tool's own location — `~/.claude/rules/` + `~/.claude/skills/` for Claude Code, a managed block in `~/.gemini/GEMINI.md` + `~/.gemini/config/skills/` for Antigravity, `AGENTS.md` for Codex (27 targets total). Copies outward only, never reads back. `--check` detects drift, `--doctor` reports machine state | installed copies | pre-R20, renamed from `install.py` at R22; skills added at R3 (v8.0) |
+| `validate_pass.py` | Post-pass damage check on changed documents: encoding, NUL bytes, mojibake, lost punctuation (`*_handoff.md` exempt; checks 9-key handoff schema instead), dropped `[TODO]` / `[DECISION NEEDED]`, deleted `@me:` comments, checklist items flipped to `[x]`, claims without evidence | nothing | pre-R20; v8.0 handoff check added at R24 |
 | `what_changed.py` | One report of what moved across the whole workspace — uncommitted changes, unpushed commits, which tool committed last, and folders that are not git repositories at all. Answers "what did I leave behind" before switching machines | nothing | R28 |
 | `export_to_word.py` | Markdown to `.docx` export. **Parked and unreviewed** — see `governance_word-export_handoff.md`. Untracked by deliberate choice; not part of the contract tooling | `.docx` files | pre-R20, parked |
 
@@ -55,3 +55,4 @@ project can see them.
 | Version | Date | Tool | R## | Change |
 |---|---|---|---|---|
 | 01 | 2026-10-06 | claude-code | R28 | Created — the inventory §4 has required since the rule was written. Five scripts registered, with the reasoning for `what_changed.py` being new rather than a flag |
+| 02 | 2026-11-01 | antigravity | R6 | Updated `deploy_LLM_contract.py` row to reflect multi-machine deployment and `--check` of all 9 skills (`skills/*/SKILL.md`, 27 targets total) and `validate_pass.py` row to reflect v8.0 `*_handoff.md` punctuation exemption and 9-key schema check |

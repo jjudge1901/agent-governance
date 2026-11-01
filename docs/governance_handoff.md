@@ -11,10 +11,10 @@ r_id:    R22
 
 # governance — Handoff
 
-## Current State — R3 · 2026-11-01 10:34 · antigravity
+## Current State — R6 · 2026-11-01 11:13 · antigravity
 Goal:       Maintain Agent Operating Contract v8.0 (`AGENTS.core.md`, `rules/*.md`, and all 9 skills in `skills/*/SKILL.md`) across Antigravity, Claude Code, and Codex across machines.
 State:      Contract v8.0 (including Turn-1 Session Intake Gate and multi-machine skill deployment) is built (`python scripts/build_agents.py` → `Wrote AGENTS.md: 32682 bytes from 7 sources`), deployed and verified across all 27 targets (`python scripts/deploy_LLM_contract.py --check` → `All installed copies match the repo.`), and validated (`python scripts/validate_pass.py` → `0 FAIL`).
-Files:      `AGENTS.core.md`, `AGENTS.md`, `rules/10_execution.md`, `rules/20_documents.md`, `rules/30_artifacts.md`, `rules/40_workspace.md`, `rules/50_external.md`, `rules/60_multi-agent.md`, `scripts/deploy_LLM_contract.py`, `scripts/validate_pass.py`, `reference/revision_history.md`, `docs/governance_handoff.md`, `docs/governance_handoff-protocol_plan.md`, `docs/governance_artifacts_index.md`
+Files:      `AGENTS.core.md`, `AGENTS.md`, `rules/10_execution.md`, `rules/20_documents.md`, `rules/30_artifacts.md`, `rules/40_workspace.md`, `rules/50_external.md`, `rules/60_multi-agent.md`, `scripts/deploy_LLM_contract.py`, `scripts/validate_pass.py`, `scripts/governance_scripts_index.md`, `backlog.md`, `reference/revision_history.md`, `docs/governance_handoff.md`, `docs/governance_handoff-protocol_plan.md`, `docs/governance_artifacts_index.md`
 Next step:  On the second machine, run `git pull && python scripts/deploy_LLM_contract.py && python scripts/deploy_LLM_contract.py --check`.
 Blocked by: none
 Do not:     Do not touch `scripts/export_to_word.py` or `reference/export_to_word.md` (parked per `governance_word-export_handoff.md`).

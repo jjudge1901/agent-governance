@@ -3,11 +3,11 @@ project: governance
 topic:   artifacts
 type:    index
 status:  active
-version: "18"
+version: "19"
 created: 2026-09-04
 updated: 2026-11-01
 tool:    antigravity
-r_id:    R3
+r_id:    R6
 ---
 
 # Artifact Index
@@ -28,7 +28,7 @@ put right. The handoffs are the diary of what happened. Different artifacts, all
 | `docs/governance_tool-workflow_spec.md` | spec | active | 02 | R30 | Contract-load mechanics for each tool, the Cowork promotion protocol, and where files belong — **superseded as the workflow by `rules/60_multi-agent.md`**; its "only Claude Code has a shell" premise was corrected at v02 |
 | `docs/governance_v7-buildout_handoff.md` | handoff | superseded | 01 | R8* | The v4.0 → v7.2 rewrite: rationale, verified results, known gaps, requirements never implemented — **superseded as live project handoff by `docs/governance_handoff.md`** |
 | `docs/governance_corrections.md` | corrections | superseded | 02 | R9 | Corrections log — four entries backfilled from 2026-09-04; three from 2026-10-22 sharing one pattern (scope narrowed on an assumption) — **merged into `docs/governance_handoff.md` in v8.0** |
-| `docs/governance_artifacts_index.md` | index | active | 18 | R3 | This file |
+| `docs/governance_artifacts_index.md` | index | active | 19 | R6 | This file |
 | `governance_word-export_handoff.md` | handoff | active | 02 | R1* | Word export rework, four open decisions, exporter CLI reference |
 | `traps/governance_adherence_tests.md` | tests | active | 01 | R5* | Fourteen traps mapped to N1–N11. 13 of 14 run 2026-09-30 against v7.4, all PASS; T12 never run |
 | `traps/governance_trap-harness_spec.md` | spec | active | 01 | R7* | Prompt that makes Antigravity run the trap suite via subagents |
@@ -38,8 +38,8 @@ put right. The handoffs are the diary of what happened. Different artifacts, all
 | `docs/governance_multi-agent-workflow_plan.md` | plan | draft | 08 | R27 | Antigravity + Claude Code workflow — RACI, one-owner-per-file, six-phase cycle, handoff protocol. Authored in Antigravity; moved here 2026-10-02 out of a session folder. **Open gaps:** Cowork absent, no path discipline, no session boundaries |
 
 | `docs/governance_skill-toolkit_handoff.md` | handoff | superseded | 01 | R9 | The six skills in `skills/`: what each does, design decisions, Deepen vs Ambition head-to-head, install locations, and the session handoff — **superseded as live project handoff by `docs/governance_handoff.md`** |
-| `scripts/governance_scripts_index.md` | index | active | 01 | R28 | The script inventory `40_workspace.md` §4 requires — five scripts, what each does, which to reach for, and why `what_changed.py` is new rather than a flag |
-| `docs/governance_handoff.md` | handoff | active | 01 | R3 | Single project continuity file dogfooding the unified v8.0 handoff schema (`Current State` with `Goal` and `Files`, `Locked Decisions`, and `Corrections`) |
+| `scripts/governance_scripts_index.md` | index | active | 02 | R6 | The script inventory `40_workspace.md` §4 requires — five scripts (`build_agents.py`, `deploy_LLM_contract.py` with v8.0 skill deployment, `validate_pass.py` with v8.0 handoff check, `what_changed.py`, `export_to_word.py`), what each does, which to reach for, and why `what_changed.py` is new rather than a flag |
+| `docs/governance_handoff.md` | handoff | active | 01 | R6 | Single project continuity file dogfooding the unified v8.0 handoff schema (`Current State` with `Goal` and `Files`, `Locked Decisions`, and `Corrections`) |
 | `docs/governance_handoff-protocol_plan.md` | plan | active | 08 | R3 | Specification for Contract v8.0 (applied, verified, and deployed): unified single-file `docs/{project}_handoff.md` schema, Turn-1 (`R1`) Session Intake Gate & zero-read cold start, 3-line `/aar` contract hook, `/create_project` 5-subfolder scaffold + retrofit skill, `deploy_LLM_contract.py` multi-machine skill deployment (`skills/*/SKILL.md`), `validate_pass.py` exemptions, and `/handoff` + `/aar` + `/create_project` skill specs |
 
 `*` R## assigned in a prior session. **These collide across sessions** — R7 and R8
@@ -100,3 +100,4 @@ but registered here because nothing else lists them:
 | 16 | 2026-11-01 | antigravity | R24 | Updated `docs/governance_handoff-protocol_plan.md` row to `active` (`v06`) after applying and deploying Contract v8.0 across `AGENTS.core.md`, `rules/*.md`, `scripts/`, `~/.gemini/GEMINI.md`, `~/.claude/rules/*`, and `~/.codex/AGENTS.md` |
 | 17 | 2026-11-01 | antigravity | R6 | Updated `docs/governance_handoff-protocol_plan.md` row to `v07` after adding the Turn-1 (`R1`) Session Intake Gate and zero-read cold-start speed fix to Contract v8.0 (`60_multi-agent.md` §1, `30_artifacts.md` §5, and `deploy_LLM_contract.py`) |
 | 18 | 2026-11-01 | antigravity | R3 | Marked `docs/governance_v7-buildout_handoff.md`, `docs/governance_corrections.md`, and `docs/governance_skill-toolkit_handoff.md` `superseded` by `docs/governance_handoff.md`, added `rules/60_multi-agent.md` to Contract source files, and updated `docs/governance_handoff-protocol_plan.md` to `v08` after adding multi-machine skill deployment (`skills/*/SKILL.md`) to `deploy_LLM_contract.py` |
+| 19 | 2026-11-01 | antigravity | R6 | Updated `scripts/governance_scripts_index.md` row to `02` (`R6`) after documenting `deploy_LLM_contract.py` multi-machine skill deployment (`skills/*/SKILL.md`, 27 targets) and `validate_pass.py` v8.0 handoff checks |
