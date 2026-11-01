@@ -44,7 +44,7 @@ git checkout <hash> -- .       # restore the tree from it, without moving HEAD
 
 Two files, both cheap, both prevent the same failure recurring:
 
-- **`{project}_corrections.md`** — one line: what it did, what the correction
+- **`docs/{project}_handoff.md` (`## Corrections`)** — one line: what it did, what the correction
   was, which rule it maps to. If it maps to no rule, that is a candidate for a new one.
 - **`backlog.md`** — anything broken that you are not fixing right now.
 
@@ -61,7 +61,7 @@ python scripts/deploy_LLM_contract.py --check      # did the installed copy drif
 python scripts/build_agents.py --check # is the merged AGENTS.md stale?
 ```
 
-Then the quote test: ask the tool to quote rule **N9** verbatim. A loaded contract
+Then the quote test: ask the tool to quote rule **N11** verbatim. A loaded contract
 can be quoted; a summarized one cannot. In Claude Code, `/context` lists what
 actually loaded under *Memory files*.
 

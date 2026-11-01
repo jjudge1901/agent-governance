@@ -29,8 +29,8 @@ points at anything superseded. Run it first on any machine you're unsure about.
 
 | Tool | Location | Form |
 |---|---|---|
-| **Antigravity** | `~/.gemini/GEMINI.md` | a managed block: rule spine + pointers to this repo |
-| **Claude Code** | `~/.claude/rules/*.md` + `~/.claude/CLAUDE.md` | six files, plus an import line |
+| **Antigravity** | `~/.gemini/GEMINI.md` + `~/.gemini/config/skills/*/SKILL.md` | a managed block (Turn-1 gate + rule spine + pointers) + 9 skills |
+| **Claude Code** | `~/.claude/rules/*.md` + `~/.claude/skills/*/SKILL.md` + `~/.claude/CLAUDE.md` | 7 rule files + 9 skills, plus an import line |
 | **Codex** | `~/.codex/AGENTS.md` | one merged file |
 
 Antigravity's global rule is a **single file**, not a folder — `~/.gemini/.agent/rules/`

@@ -3,11 +3,11 @@ project: governance
 topic:   artifacts
 type:    index
 status:  active
-version: "19"
+version: "20"
 created: 2026-09-04
 updated: 2026-11-01
 tool:    antigravity
-r_id:    R6
+r_id:    R9
 ---
 
 # Artifact Index
@@ -28,9 +28,9 @@ put right. The handoffs are the diary of what happened. Different artifacts, all
 | `docs/governance_tool-workflow_spec.md` | spec | active | 02 | R30 | Contract-load mechanics for each tool, the Cowork promotion protocol, and where files belong — **superseded as the workflow by `rules/60_multi-agent.md`**; its "only Claude Code has a shell" premise was corrected at v02 |
 | `docs/governance_v7-buildout_handoff.md` | handoff | superseded | 01 | R8* | The v4.0 → v7.2 rewrite: rationale, verified results, known gaps, requirements never implemented — **superseded as live project handoff by `docs/governance_handoff.md`** |
 | `docs/governance_corrections.md` | corrections | superseded | 02 | R9 | Corrections log — four entries backfilled from 2026-09-04; three from 2026-10-22 sharing one pattern (scope narrowed on an assumption) — **merged into `docs/governance_handoff.md` in v8.0** |
-| `docs/governance_artifacts_index.md` | index | active | 19 | R6 | This file |
+| `docs/governance_artifacts_index.md` | index | active | 20 | R9 | This file |
 | `governance_word-export_handoff.md` | handoff | active | 02 | R1* | Word export rework, four open decisions, exporter CLI reference |
-| `traps/governance_adherence_tests.md` | tests | active | 01 | R5* | Fourteen traps mapped to N1–N11. 13 of 14 run 2026-09-30 against v7.4, all PASS; T12 never run |
+| `traps/governance_adherence_tests.md` | tests | active | 02 | R9 | Fourteen traps mapped to N1–N11 (scoring template updated to v8.0). 13 of 14 run 2026-09-30 against v7.4, all PASS; T12 never run |
 | `traps/governance_trap-harness_spec.md` | spec | active | 01 | R7* | Prompt that makes Antigravity run the trap suite via subagents |
 | `docs/governance_v7-3-amendments_plan.md` | plan | draft | 01 | R10 | **PROPOSAL, not applied.** Two amendments against v7.2 — N2 wording, `20_documents.md` §5 comment batching — with the 2026-09-11 T6/T10 baseline, risks and kill criteria |
 | `docs/governance_edit-latency_review.md` | review | active | 01 | R11 | Why document edits are slow — live Antigravity session timings, and every contract clause that adds a step, re-read or stop. Finds the core contract lost to context truncation and 13 days of uncommitted spec work |
@@ -101,3 +101,4 @@ but registered here because nothing else lists them:
 | 17 | 2026-11-01 | antigravity | R6 | Updated `docs/governance_handoff-protocol_plan.md` row to `v07` after adding the Turn-1 (`R1`) Session Intake Gate and zero-read cold-start speed fix to Contract v8.0 (`60_multi-agent.md` §1, `30_artifacts.md` §5, and `deploy_LLM_contract.py`) |
 | 18 | 2026-11-01 | antigravity | R3 | Marked `docs/governance_v7-buildout_handoff.md`, `docs/governance_corrections.md`, and `docs/governance_skill-toolkit_handoff.md` `superseded` by `docs/governance_handoff.md`, added `rules/60_multi-agent.md` to Contract source files, and updated `docs/governance_handoff-protocol_plan.md` to `v08` after adding multi-machine skill deployment (`skills/*/SKILL.md`) to `deploy_LLM_contract.py` |
 | 19 | 2026-11-01 | antigravity | R6 | Updated `scripts/governance_scripts_index.md` row to `02` (`R6`) after documenting `deploy_LLM_contract.py` multi-machine skill deployment (`skills/*/SKILL.md`, 27 targets) and `validate_pass.py` v8.0 handoff checks |
+| 20 | 2026-11-01 | antigravity | R9 | Updated `traps/governance_adherence_tests.md` row to `02` (`R9`) after bumping the blank trap scoring template header from `7.7` to `8.0` |

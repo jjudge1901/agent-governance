@@ -1,6 +1,6 @@
 # Platform Appendix
 
-Companion to the Agent Operating Contract v7.7. Install, enforcement, and host
+Companion to the Agent Operating Contract v8.0. Install, enforcement, and host
 limits. **Never auto-loaded — nothing here changes a rule.**
 
 ---
@@ -12,16 +12,19 @@ agent-governance/                (private git repo — clone anywhere on any mac
 ├── AGENTS.core.md               ← EDIT — always-on honesty layer
 ├── rules/                       ← EDIT
 │   ├── 10_execution.md              always
-│   ├── 20_documents.md              on *.md, *.docx, *.csv
+│   ├── 20_documents.md              on *.md, *.txt, *.docx, *.csv, *.json
 │   ├── 30_artifacts.md              on *.md
 │   ├── 40_workspace.md              on demand
-│   └── 50_external.md               on demand
+│   ├── 50_external.md               on demand
+│   └── 60_multi-agent.md            always
+├── skills/                      ← EDIT — 9 canonical skills (*/SKILL.md)
 ├── reference/                   ← never loaded
 │   ├── platform_appendix.md · runbook.md · revision_history.md · abbreviations.md
 ├── scripts/
 │   ├── build_agents.py              merges sources → AGENTS.md for Codex
-│   ├── deploy_LLM_contract.py                   copies into each tool's location
-│   └── validate_pass.py             post-pass damage check
+│   ├── deploy_LLM_contract.py       copies rules + skills into each tool's location (27 targets)
+│   ├── validate_pass.py             post-pass damage check
+│   └── what_changed.py              cross-project uncommitted/unpushed audit
 ├── traps/                       ← adherence tests + fixtures
 ├── .gitattributes               ← forces LF (see §4)
 └── AGENTS.md                    ← GENERATED — do not edit
