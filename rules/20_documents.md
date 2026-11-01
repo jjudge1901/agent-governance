@@ -9,7 +9,7 @@ paths:
 
 # Document Rules
 
-Agent Operating Contract v7.8. Loads when working with documents and text data.
+Agent Operating Contract v8.0. Loads when working with documents and text data.
 Assumes `AGENTS.core.md` — N2, N3 and N10 apply in full here.
 
 ---

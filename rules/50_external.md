@@ -1,6 +1,6 @@
 # External System Writes
 
-Agent Operating Contract v7.8. Loads when a connector, MCP tool, or API that
+Agent Operating Contract v8.0. Loads when a connector, MCP tool, or API that
 writes outside the repository is in play. Assumes `AGENTS.core.md`.
 
 ---

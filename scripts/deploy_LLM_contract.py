@@ -29,6 +29,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CORE = ROOT / "AGENTS.core.md"
 RULES = sorted((ROOT / "rules").glob("*.md"))
+SKILLS = sorted((ROOT / "skills").glob("*/SKILL.md"))
 MERGED = ROOT / "AGENTS.md"
 HOME = pathlib.Path.home()
 
@@ -40,12 +41,12 @@ STALE = re.compile(r"AGENTS_v[0-9.]+\.md|WORKSPACE_GUIDELINES\.md")
 CLAUDE_IMPORT = "@~/.claude/rules/AGENTS.core.md\n"
 
 WHEN = {
-    "10_execution.md": "planning, scoping, or verifying any task - every session",
+    "10_execution.md": "planning, scoping, or verifying any project task",
     "20_documents.md": "reading or editing any .md, .docx, .csv, .json",
-    "30_artifacts.md": "naming or creating any artifact",
+    "30_artifacts.md": "naming, creating, or updating any artifact or handoff",
     "40_workspace.md": "creating a project, script, or folder",
     "50_external.md": "any write to Asana, an API, or a system outside git",
-    "60_multi-agent.md": "every session - more than one tool or machine is the norm",
+    "60_multi-agent.md": "project sessions, tool switches, handoffs, or multi-machine work",
 }
 
 
@@ -55,9 +56,21 @@ def gemini_block():
 <!-- Managed by deploy_LLM_contract.py. Edit the repo, not this block. -->
 ## Agent Operating Contract
 
-**CRITICAL.** Before acting on the first prompt of any session, read
-`{ROOT / 'AGENTS.core.md'}` and follow it for the whole session. If your context
-has been truncated or summarized since then, read it again before your next edit.
+**Turn-1 (`R1`) Session Intake Gate (CRITICAL — zero upfront file reads).**
+`agent-governance` is the global rule library, **never** the default project. On `R1`
+of a new chat, unless the user's prompt explicitly names a project or slash command,
+make **zero `read_file` calls** upfront and immediately ask via native Markdown
+`### [DECISION NEEDED]` (`AGENTS.core.md` §2):
+- **A) Quick/General Chat —** answer directly (no repo writes, no handoff/index reads, no `R##` table).
+- **B) Existing Project (`<name>`) —** work in `{ROOT.parent}\\<name>\\` (if missing any of the 5 folders `docs/`, `scripts/`, `scratch/`, `data/`, `src/`, run `/create_project <name>` first; then read `docs\\<name>_handoff.md` and `docs\\<name>_artifacts_index.md` — `governance_*` in `agent-governance`).
+- **C) New Project (`<name>`) —** run `/create_project <name>` to initialize `.git/` (N1) and all 5 folders (`docs/`, `scripts/`, `scratch/`, `data/`, `src/`).
+- **D) Other:** ________________________________________
+
+**When to read `AGENTS.core.md` and `rules/*.md`.** In a `Quick/General Chat` or
+during Turn-1 intake, use the rule spine below with **zero `read_file` calls**. In
+**Project Mode**, if `AGENTS.md` is not already preloaded in `<user_rules>`, read
+`{ROOT / 'AGENTS.core.md'}` before acting, and re-read it (plus `docs\\<project>_handoff.md`)
+after any context truncation or summarization before your next edit.
 
 **A run** begins when you start acting on a request and ends when you report back.
 A new user message starts a new run. A subagent's work is part of its parent's run.
@@ -71,15 +84,13 @@ problem) - **N4** evidence, not assertion - **N5** never resolve your own flag -
 **N8** one concern per run - **N9** subagents inherit all of it - **N10** read
 completely or say you did not - **N11** announce irreversible actions before running.
 
-Knowing these names is not knowing the rules. Read `AGENTS.core.md` for the text.
-
 **Where work lives.** Project work belongs in `{ROOT.parent}\\<project>\\`, never in a
 tool's own session folder — a session folder is visible to one conversation and
-invisible to every other tool and every later session. Each project's register is
-`<project>_artifacts_index.md` under its `docs\\`: read it to find out what exists
-before asking where something is. Finished exports go in `{ROOT.parent.parent}\\documents`.
+invisible to every other tool and every later session. Finished exports go in
+`{ROOT.parent.parent}\\documents`.
 
-Read these from `{ROOT / 'rules'}` when their subject comes up:
+In Project Mode (when not already preloaded in `AGENTS.md`), read these from
+`{ROOT / 'rules'}` when their subject comes up:
 
 | File | Read before |
 |---|---|
@@ -114,11 +125,18 @@ def splice(existing, block):
 
 def plan(tool, workspace):
     """[(src, dst)] for file-copy tools, or None if the tool isn't on this machine."""
+    if tool == "antigravity":
+        if workspace or not (HOME / ".gemini").is_dir():
+            return None
+        return [(s, HOME / ".gemini" / "config" / "skills" / s.parent.name / "SKILL.md")
+                for s in SKILLS]
     if tool == "claude":
         base = pathlib.Path(workspace) / ".claude" if workspace else HOME / ".claude"
         if not workspace and not base.is_dir():
             return None
-        return [(f, base / "rules" / f.name) for f in [CORE, *RULES]]
+        rules = [(f, base / "rules" / f.name) for f in [CORE, *RULES]]
+        skills = [(s, base / "skills" / s.parent.name / "SKILL.md") for s in SKILLS]
+        return rules + skills
     if tool == "codex":
         if workspace:
             return [(MERGED, pathlib.Path(workspace) / "AGENTS.md")]
@@ -162,6 +180,11 @@ def doctor():
         d = HOME / ".gemini" / legacy / "rules"
         if d.is_dir() and any(d.iterdir()):
             print(f"              {d} has files - Antigravity does not read this; safe to delete")
+    ag_skills = plan("antigravity", None) or []
+    if ag_skills:
+        bad_ag = [d for s, d in ag_skills if read(s) != read(d)]
+        print(f"              {len(ag_skills)} skill(s) · "
+              f"{'all match the repo' if not bad_ag else str(len(bad_ag)) + ' MISSING or DRIFTED'}")
 
     for tool in ("claude", "codex"):
         pairs = plan(tool, None)
@@ -222,6 +245,19 @@ def main():
             for m in sorted(set(STALE.findall(outside))):
                 print(f"  NOTE     GEMINI.md still references {m} - superseded, "
                       f"remove that line by hand")
+            for src, dst in (plan("antigravity", None) or []):
+                want_s, have_s = read(src), read(dst)
+                if args.check:
+                    state = "ok" if want_s == have_s else ("MISSING" if have_s is None else "DRIFTED")
+                    if state != "ok":
+                        drift.append(f"antigravity: {dst} {state}")
+                    print(f"  {state:8} {dst}")
+                elif args.dry_run:
+                    print(f"  would copy -> {dst}")
+                else:
+                    write(src, dst)
+                    installed += 1
+                    print(f"  wrote    {dst}")
             print()
             continue
 

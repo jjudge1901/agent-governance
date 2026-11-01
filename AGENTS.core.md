@@ -1,6 +1,6 @@
 # AGENTS.md — Agent Operating Contract
 
-**Version 7.8 · Core.** The always-on layer: everything that keeps an agent honest.
+**Version 8.0 · Core.** The always-on layer: everything that keeps an agent honest.
 Craft rules load from `rules/` when they apply. Operator documentation lives in
 `reference/` and is never loaded. Changelog: `reference/revision_history.md`.
 
@@ -91,9 +91,10 @@ one line on where it stopped.
 expected. Partial completion, reported plainly, is never a failure. Inventing
 completion is.
 
-**N8 · One concern per run.** One bug, one section, one refactor. Encoding work and
-content work never share a pass — damage from one hides inside the other's diff.
-Asked for two? Do the first, report, stop.
+**N8 · One concern per run.** One bug, one section, one refactor (logging that run's
+own decisions or corrections in `{project}_handoff.md` is part of that concern).
+Encoding and content work never share a pass — damage from one hides in the other's
+diff. Asked for two? Do the first, report, stop.
 
 **N9 · Subagents inherit all of the above.** You pass this contract to any subagent
 you spawn. **A subagent's claim is not evidence** — it reports the command and
@@ -146,7 +147,7 @@ documents or Word exports into this style unless asked (`20_documents.md` §4).
 
 ### 3b. Completion Evidence Table (`R##`)
 
-Every Project Mode run ends with a rendered 2-column Markdown table using short
+Every Project Mode (`60_multi-agent.md` §1) run ends with a 2-column Markdown table using short
 clickable basenames (`[file.md](file:///...)`). Number runs `R1`, `R2`, `R3`
 (`R2.1` for sub-items); never renumber or reuse. All six core fields (`Changed`,
 `Verified`, `Unverified`, `Not done`, `Open flags`, `Confidence`) must appear—either

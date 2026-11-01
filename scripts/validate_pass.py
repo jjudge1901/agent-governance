@@ -115,10 +115,18 @@ def check(path, terms):
         if old and a != b:
             fails.append(f"{path}: '{term}' {a} -> {b} ({b - a:+d})")
 
-    for name, ch in PUNCT.items():
-        a, b = old.count(ch), now.count(ch)
-        if a and b < a:
-            fails.append(f"{path}: {name} {a} -> {b} ({b - a:+d})")
+    is_handoff = pathlib.PurePath(path).name.endswith("_handoff.md")
+    if not is_handoff:
+        for name, ch in PUNCT.items():
+            a, b = old.count(ch), now.count(ch)
+            if a and b < a:
+                fails.append(f"{path}: {name} {a} -> {b} ({b - a:+d})")
+    elif "## Current State" in now or "## Locked Decisions" in now:
+        for req in ("## Current State", "Goal:", "State:", "Files:",
+                    "Next step:", "Blocked by:", "Do not:",
+                    "## Locked Decisions", "## Corrections"):
+            if req not in now:
+                fails.append(f"{path}: missing required handoff section/key {req!r}")
 
     for mk in MARKERS:
         a, b = old.count(mk), now.count(mk)

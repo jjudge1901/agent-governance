@@ -1,26 +1,26 @@
 # Multi-Agent and Multi-Machine Rules
 
-Agent Operating Contract v7.8. Loads always — more than one tool, or more than one
+Agent Operating Contract v8.0. Loads always — more than one tool, or more than one
 machine, is the normal case here. Assumes `AGENTS.core.md`.
 
-**Antigravity**, **Claude Code** and **Cowork** cannot see each other's screens or
-history. The only shared thing is the file system. The first two run locally and
-share folders, so nothing needs transferring; Cowork runs in the cloud and shares
-nothing.
-
-The reasoning, the evidence and the rejected alternatives are in
-`docs/governance_multi-agent-workflow_plan.md`. This file is the operative part.
+**Antigravity**, **Claude Code** and **Cowork** share only the file system (the first
+two run locally; Cowork runs in the cloud and shares nothing). Reasoning and rejected
+alternatives: `docs/governance_multi-agent-workflow_plan.md`.
 
 ---
 
-## 1. Where work lives (REQUIRED)
+## 1. Where work lives and Turn-1 intake (REQUIRED)
 
-Project work goes in `projects/<name>/`. Never in a tool's session folder, never
-loose in the workspace root.
+Project work goes in `projects/<name>/`, never in a session folder or workspace root
+(`agent-governance` is the rule library, never the default project).
 
-A session folder is scoped to one conversation: invisible to every other tool and
-every later session. Each project's `docs/<project>_artifacts_index.md` is the
-register of what exists — read it rather than asking where something is.
+- **Turn-1 (`R1`) Intake Gate:** Unless `R1` names a project or slash command, make
+  **zero file reads** and ask via `[DECISION NEEDED]` (core §2): **A) Quick/General
+  Chat** (answer directly; no repo writes, handoff reads, or `R##` table),
+  **B) Existing Project (`<name>`)** (run `/create_project <name>` if scaffold is
+  missing, then read `docs/<name>_handoff.md` and `docs/<name>_artifacts_index.md` —
+  `governance_*` here), or **C) New Project (`<name>`)** (run `/create_project <name>`
+  to create `.git/` and the 5 folders).
 
 ## 2. Commit before switching tools (REQUIRED)
 
@@ -40,10 +40,10 @@ governs those, and `@agent` replies are additions, never edits to the user's tex
 
 ## 4. Whoever started a file keeps editing it (REQUIRED)
 
-A default, not a fence, so routing is not re-decided every time. The user overrides
-it by saying so. It divides work by a fact — who created the file — not by tool
-strength, which is not a real distinction: Antigravity and Claude Code both have a
-full shell, git and subagents.
+A default, not a fence — the user overrides it by saying so. It divides work by who
+created the file — not by tool capability (Antigravity and Claude Code both have shell,
+git, and subagents). Shared continuity files (`docs/<project>_handoff.md`,
+`docs/<project>_artifacts_index.md`, `backlog.md`) are updated by whichever tool is active.
 
 ## 5. Cowork writes only to its inbox (REQUIRED)
 
@@ -62,20 +62,17 @@ copies match before the change counts as applied.
 
 ## 6. One task per session (REQUIRED)
 
-A long conversation fills up and the tool summarises its own history to make room.
-**The contract does not survive that summary.** An agent that has been truncated is
-running on a remembered paraphrase of these rules, not the rules.
+Long conversations summarise their own history; **the contract and design rationale do
+not survive that summary.** After truncation or summarisation, re-read `AGENTS.core.md`
+and `docs/<project>_handoff.md` before the next edit.
 
-After any truncation or summarisation, re-read `AGENTS.core.md` before the next edit.
+## 7. Maintain `docs/<project>_handoff.md` across runs and tools (REQUIRED)
 
-## 7. Write a handoff whenever you stop (REQUIRED)
-
-The format is `30_artifacts.md` §6 — State / Next step / Blocked by / Do not. Write
-one before: ending a session with work unfinished; switching tools mid-task; leaving
-one machine for another; any pause longer than a short break.
-
-A handoff says where the work stands. A `[DECISION NEEDED]` flag says what is waiting
-on the user (`AGENTS.core.md` §2, N5). Both are needed; neither replaces the other.
+Format: `30_artifacts.md` §5 (`Current State` — `Goal / State / Files / Next step /
+Blocked by / Do not` + 1-line `Locked Decisions` and `Corrections` appends). Run `/handoff`
+before ending a session, hitting a 3-strike blocker (`10_execution.md` §3), switching
+tools, or leaving a machine. A handoff records where work stands; `[DECISION NEEDED]`
+flags what awaits the user (`AGENTS.core.md` §2, N5).
 
 ## 8. Two machines: commit, push, pull (REQUIRED)
 
@@ -84,15 +81,11 @@ committed *and* pushed crosses machines.**
 
 - Leaving a machine: commit, write the handoff, push.
 - Arriving at a machine: pull, read the handoff, then work.
-- A new machine needs the contract once: clone `agent-governance`, run
+- A new machine needs the contract and skills once: clone `agent-governance`, run
   `python scripts/deploy_LLM_contract.py`.
 
-A project travels only if it is a git repository **with a remote**. A repo with no
-remote is as unreachable as no repo at all.
-
-No branches and no pull requests for this work. Branching exists so several people
-can change the same thing at once and merge later; one person working one place at a
-time has nothing to merge.
+A project travels only as a git repo **with a remote**. No branches or pull requests
+(one operator working one place at a time has nothing to merge).
 
 ---
 
@@ -103,19 +96,19 @@ These are for the user, not the agent. They are here so one page covers both sid
 in the installed copies. `build_agents.py` strips this section from the generated
 `AGENTS.md`, which only a tool ever reads.
 
-**Start on an existing project.** The link between a conversation and a project is
-the first sentence, not a setting:
+**Start on an existing project.** Unprompted chats open with the Turn-1 Intake Gate
+(§1); to jump straight into a project on Turn 1, name it in your first sentence:
 
 ```
 Work on the project at C:\Users\<user>\.gemini\projects\<name>\.
-Read its docs/<name>_artifacts_index.md and the last entry of its handoff
-before anything else.
+If the project folder or required scaffold is missing, launch /create_project <name> first;
+otherwise read docs/<name>_handoff.md and docs/<name>_artifacts_index.md (governance_* in agent-governance) before anything else.
 ```
 
 **Start a new project:**
 
 ```
-Create a new project called <name> under ~/.gemini/projects/,
+Run /create_project <name> to scaffold C:\Users\<user>\.gemini\projects\<name>\
 following 40_workspace.md §1.
 ```
 
@@ -124,8 +117,11 @@ Correct result — this and nothing more:
 ```
 projects/<name>/
 ├── .git/          created and committed BEFORE any other write (N1)
+├── .gitignore
 ├── backlog.md
-└── docs/
+├── docs/          (<name>_artifacts_index.md, <name>_handoff.md)
+├── scripts/       (<name>_scripts_index.md)
+└── scratch/, data/, src/ (.gitkeep)
 ```
 
 Then give it a remote, or it exists on one machine only:

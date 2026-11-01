@@ -5,7 +5,7 @@ paths:
 
 # Artifact and Continuity Rules
 
-Agent Operating Contract v7.8. Loads on markdown work. Assumes `AGENTS.core.md`.
+Agent Operating Contract v8.0. Loads on markdown work. Assumes `AGENTS.core.md`.
 
 ---
 
@@ -35,8 +35,8 @@ governance_adherence_tests.md
 Checkable:
 `^[a-z0-9]+(_[a-z0-9-]+)?_(plan|tasks|log|notes|handoff|index|corrections|review|spec|decisions|tests)\.md$`
 
-**The topic field is optional for per-project singletons** — `{project}_corrections.md`
-(§5) and `{project}_handoff.md` (§6). Everything else carries all three fields.
+**The topic field is optional for per-project singletons** — `{project}_handoff.md`
+(§5). Everything else carries all three fields.
 
 **No version or status in the filename.** Git holds history, the frontmatter holds
 current status, the artifact index holds the register. A fact maintained in four
@@ -102,50 +102,34 @@ happened. Different artifacts, both kept.
 
 ---
 
-## 5. Corrections log (REQUIRED)
+## 5. Project handoff: state, decisions, and corrections (REQUIRED)
 
-**When the user corrects you, the correction is written down before you continue.**
-Append to `{project}_corrections.md`:
+Each project keeps one continuity file: `docs/{project}_handoff.md` (registered once in
+`{project}_artifacts_index.md`; routine updates skip §2–§4 bumps, backups, and index
+edits — `git log` is its history).
 
 ```
-- [YYYY-MM-DD] | R## | <what you did> | <the correction> | <rule it maps to, or "new">
+## Current State — R## · YYYY-MM-DD HH:MM · <tool>
+Goal / State (N4) / Files / Next step / Blocked by / Do not: <1 line per key>
+## Locked Decisions
+- [YYYY-MM-DD] | R## | <decision + why> | <ruled out + why>
+## Corrections
+- [YYYY-MM-DD] | R## | <what you did> | <correction + why> | <rule or "new">
 ```
 
-A correction that lives only in the chat is lost at the end of the session, and the
-same mistake returns next week. If a correction has no matching rule, say so in the
-report — repeated entries with no rule are the signal that the contract needs one.
+- **Start (`R1`, Project Mode) & post-compaction:** Read `{project}_handoff.md` first —
+  if `Next step` conflicts with the prompt, ask (core §2).
+- **During a run:** Append 1 line to `Locked Decisions` when settled and 1 line to
+  `Corrections` before continuing when corrected — repeated `"new"` rows signal a missing rule.
+- **On stop, 3-strike blocker, or tool switch:** Run `/handoff` to overwrite `Current State`
+  in place via system clock (`date +"%F %H:%M"`) — never memory.
+- **After-Action Review (`/aar`):** On a recurring bug, 3-strike stop, or milestone, run
+  `/aar` (2-line Launch — second-window Review) to route findings into `{project}_handoff.md`,
+  `backlog.md`, specs, or core §4 proposals.
 
 ---
 
-## 6. Handoff between tools and sessions (REQUIRED)
-
-Work moves between Antigravity, Claude Code and Codex. Nothing carries across but
-what is written down.
-
-**At the start of any run** in a project with `{project}_handoff.md`, read
-the last entry before anything else. If its `Next step` conflicts with what the user
-just asked, say so and ask (core §2) — do not silently pick one.
-
-**Before a run ends with work unfinished**, append:
-
-```
-## R## — YYYY-MM-DD HH:MM — <tool>
-State:      <where the work actually stands, not where it should stand>
-Next step:  <the single next action, concretely>
-Blocked by: <open flags, or none>
-Do not:     <anything the next agent must not touch, and why>
-```
-
-The `State` line is bound by N4: if it says something was verified, the evidence
-goes with it. A handoff that overstates progress is worse than none, because the
-next agent builds on it with the user out of the loop.
-
-Dates and times come from the system (`date +"%F %H:%M"`), never from memory —
-an agent's sense of the current date is routinely wrong.
-
----
-
-## 7. Versioning (REQUIRED)
+## 6. Versioning (REQUIRED)
 
 Never overwrite an artifact without a commit behind it — git is the version
 history (N1). Bump `version` in the frontmatter and add the revision-history row.

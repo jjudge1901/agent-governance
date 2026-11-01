@@ -1,6 +1,6 @@
 # Workspace Rules
 
-Agent Operating Contract v7.8. Loads when creating projects, scripts, or files in
+Agent Operating Contract v8.0. Loads when creating projects, scripts, or files in
 new locations. Assumes `AGENTS.core.md`.
 
 ---
@@ -9,16 +9,16 @@ new locations. Assumes `AGENTS.core.md`.
 
 ```
 projects/{project_name}/
-├── .git/               ← REQUIRED — N1, before any other write
-├── backlog.md          ← REQUIRED — tech debt, bugs, out-of-scope findings
-├── docs/               ← REQUIRED — plans, logs, index, handoff, corrections
-├── scripts/            ← as needed — see §4
-├── scratch/            ← as needed — throwaway, backups, prototypes
-├── data/               ← as needed
-└── src/                ← as needed
+├── .git/        ← REQUIRED — N1, before any other write
+├── .gitignore   ← REQUIRED — ignores scratch/* (except .gitkeep), .env, *.backup
+├── backlog.md   ← REQUIRED — tech debt, bugs, out-of-scope findings
+├── docs/        ← REQUIRED — {project}_artifacts_index.md and {project}_handoff.md
+├── scripts/     ← REQUIRED — {project}_scripts_index.md (§4)
+└── scratch/, data/, src/ ← REQUIRED — tracked via .gitkeep
 ```
 
-Only `.git/`, `backlog.md` and `docs/` are created up front. Never create empty folders.
+Run `/create_project <name>` (`skills/create_project/SKILL.md`) to create or retrofit
+all five folders and starter files up front so Git tracks the full layout across machines.
 
 ---
 

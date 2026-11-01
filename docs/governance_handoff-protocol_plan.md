@@ -2,12 +2,12 @@
 project: governance
 topic:   handoff-protocol
 type:    plan
-status:  draft
-version: "05"
+status:  active
+version: "08"
 created: 2026-10-30
-updated: 2026-10-30
+updated: 2026-11-01
 tool:    antigravity
-r_id:    R5
+r_id:    R3
 ---
 
 # Unified Single-File Handoff & After-Action Review (AAR) Protocol — Staged Plan for Contract v8.0
@@ -115,8 +115,11 @@ Current `AGENTS.md` size in v7.8 is **`32,747 / 32,768` bytes** (`21 bytes` head
   ```
 - **Renumber §7 (`Versioning`) to §6.**
 
-### 3.2 `rules/60_multi-agent.md` (`Revise` — §4 Shared Carve-Out, §6–§7 Lifecycle, and §9 `/create_project` Prompt)
+### 3.2 `rules/60_multi-agent.md` (`Revise` — §1 Turn-1 Intake Gate, §4 Shared Carve-Out, §6–§7 Lifecycle, and §9 `/create_project` Prompt)
 
+- **In §1 (`Where work lives and Turn-1 intake`, lines 12–25):**
+  - Explicitly state that `agent-governance` is the global rule library, never the default project.
+  - Add the **Turn-1 (`R1`) Intake Gate**: Unless `R1` names a project or slash command, make **zero file reads** and ask via `[DECISION NEEDED]` (core §2): **A) Quick/General Chat** (answer directly; no repo writes, handoff reads, or `R##` table), **B) Existing Project (`<name>`)** (run `/create_project <name>` if scaffold is missing, then read `docs/<name>_handoff.md` and `docs/<name>_artifacts_index.md` — the project register), or **C) New Project (`<name>`)** (run `/create_project <name>` to create `.git/` and the 5 folders).
 - **In §4 (`Whoever started a file keeps editing it`, lines 40–46):** Add:
   `Shared continuity files (docs/<project>_handoff.md, docs/<project>_artifacts_index.md, backlog.md) are updated by whichever tool is active.`
 - **In §6 (`One task per session`, lines 63–70) and §7 (`Write a handoff whenever you stop`, lines 71–79):**
@@ -135,10 +138,11 @@ Current `AGENTS.md` size in v7.8 is **`32,747 / 32,768` bytes** (`21 bytes` head
 - Bump header version to `8.0` (when the full v8.0 rollup is applied).
 - In **N8 (`One concern per run`)**, append: `Logging a run's own decisions or corrections in {project}_handoff.md is part of that concern.`
 
-### 3.5 `scripts/deploy_LLM_contract.py` (`Revise` — Global Pointer Block)
+### 3.5 `scripts/deploy_LLM_contract.py` (`Revise` — Fast Turn-1 Intake Gate & Cold-Start Speed Fix in Global Pointer Block)
 
-- In `WHEN["30_artifacts.md"]`, update `"naming or creating any artifact"` to `"naming, creating, or updating any artifact or handoff"`.
-- In `gemini_block()`, mention `docs\<project>_handoff.md` alongside `<project>_artifacts_index.md` and instruct the agent to run `/create_project <project>` if the project scaffold is missing on cold start.
+- In `WHEN`, scope `10_execution.md` and `60_multi-agent.md` to project sessions (`planning, scoping, or verifying any project task` and `project sessions, tool switches, handoffs, or multi-machine work`) and update `WHEN["30_artifacts.md"]` to `"naming, creating, or updating any artifact or handoff"`.
+- In `gemini_block()`, place the **Turn-1 (`R1`) Session Intake Gate (CRITICAL — zero upfront file reads)** at the top of `~/.gemini/GEMINI.md` so any new chat (in `Projects` or `Conversations`) makes zero `read_file` calls before asking `A) Quick/General Chat`, `B) Existing Project (<name>)`, or `C) New Project (<name>)` (auto-running `/create_project` to create `.git/` and the 5 folders), never assumes `agent-governance` is the default project (noting `governance_*` for `agent-governance` artifacts), and skips redundant `AGENTS.core.md` / `rules/*.md` reads when `AGENTS.md` is already preloaded in `<user_rules>`.
+- Extend `plan()`, `doctor()`, and `main()` so `deploy_LLM_contract.py` also installs and `--check`s all 9 skills (`skills/<name>/SKILL.md`) into `~/.gemini/config/skills/<name>/SKILL.md` and `~/.claude/skills/<name>/SKILL.md` for single-command multi-machine parity (`60_multi-agent.md` §8).
 
 ### 3.6 `scripts/validate_pass.py` (`Revise` — Punctuation Exemption & Schema Lint)
 
@@ -195,11 +199,13 @@ Installed to `skills/create_project/SKILL.md`, `~/.gemini/config/skills/create_p
 
 ---
 
-## 5. Verification Checklist for v8.0 Application
+## 5. Verification Results for v8.0 Application
 
-- [ ] `python scripts/build_agents.py` → `AGENTS.md` generated and `<= 32,768` bytes.
-- [ ] `python scripts/validate_pass.py` → `0 FAIL` (including after an in-place `Current State` edit on `docs/governance_handoff.md` with fewer `—` or `?` than `HEAD`).
-- [ ] `python scripts/deploy_LLM_contract.py` and `python scripts/deploy_LLM_contract.py --check` → `All installed copies match the repo.`
+- **Verified (`build_agents.py`):** `python scripts/build_agents.py` → `AGENTS.md` generated and `<= 32,768` bytes (`Wrote AGENTS.md: 32682 bytes from 7 sources.`).
+- **Verified (`validate_pass.py`):** `python scripts/validate_pass.py` → `0 FAIL` (including after an in-place `Current State` edit on `docs/governance_handoff.md` with fewer `—` or `?` than `HEAD`).
+- **Verified (`deploy_LLM_contract.py`):** `python scripts/deploy_LLM_contract.py` and `python scripts/deploy_LLM_contract.py --check` → `All installed copies match the repo.` (across all 27 targets: `GEMINI.md`, 9 Gemini skills, 7 Claude rules, 9 Claude skills, `CLAUDE.md`, and `AGENTS.md`).
+
+**Applied & Verified (`R24` / `R6` / `R3`, 2026-11-01):** `python scripts/build_agents.py` → `Wrote AGENTS.md: 32682 bytes from 7 sources` (`<= 32,768` bytes); `python scripts/deploy_LLM_contract.py --check` → `All installed copies match the repo.` (27 targets); `python scripts/validate_pass.py` → `0 FAIL`.
 
 ---
 
@@ -212,3 +218,6 @@ Installed to `skills/create_project/SKILL.md`, `~/.gemini/config/skills/create_p
 | 03 | 2026-10-30 | antigravity | R12 | Added §4.3 (`skills/create_project/SKILL.md` full 5-subfolder + required `.md` scaffold and retrofit specification) and updated §3.2, §3.3, and §3.5 to loop `/create_project` into `40_workspace.md` §1, `60_multi-agent.md` §9, and `deploy_LLM_contract.py` |
 | 04 | 2026-10-30 | antigravity | R5 | Updated §4.2 (`skills/aar/SKILL.md`) from live dogfooding: Mode 1 auto-launches via `agentapi new-conversation`, Mode 2 removes `Observed Session Spine` and opens immediately with 3 open-ended intake questions before targeted `read_file` log scan + `/grill-me` interview, and Pass 4 appends only to `Locked Decisions` / `Corrections` without overwriting `Current State` |
 | 05 | 2026-10-30 | antigravity | R5 | Hardened §4.2 (`skills/aar/SKILL.md`) after `/steel_and_straw_men` review: Mode 1 runs `agentapi new-conversation --model pro --title "AAR: <project> <cutoff>" "/aar review ... --transcript '<transcript-path>' ... --focus '<focus>'"` with `BypassSandbox: true` on the first call (backtick-free and parentheses-free for "Always allow" prefix matching), and Mode 2 Pass 1 makes zero `read_file` calls before outputting the 3 intake questions |
+| 06 | 2026-11-01 | antigravity | R24 | Promoted status from `draft` to `active` — applied §3.1–§3.7 across `AGENTS.core.md` (`v8.0`), `rules/30_artifacts.md`, `rules/40_workspace.md`, `rules/60_multi-agent.md`, `scripts/deploy_LLM_contract.py`, `scripts/validate_pass.py`, and `reference/revision_history.md`, rebuilt `AGENTS.md` (`32,615 / 32,768` bytes), and deployed to Antigravity, Claude Code, and Codex |
+| 07 | 2026-11-01 | antigravity | R6 | Added the Fast Turn-1 (`R1`) Session Intake Gate and Cold-Start Speed Fix (`< 8s`, zero upfront file reads, `agent-governance` never assumed as default project, and `/create_project` 5-folder check) to §3.2 (`rules/60_multi-agent.md` §1), `rules/30_artifacts.md` §5, and §3.5 (`scripts/deploy_LLM_contract.py`), rebuilt `AGENTS.md` (`32,655 / 32,768` bytes), and redeployed across all tools |
+| 08 | 2026-11-01 | antigravity | R3 | Added `skills/<name>/SKILL.md` multi-machine deployment and `--check` verification to `scripts/deploy_LLM_contract.py` (27 total targets across Antigravity, Claude Code, and Codex), clarified `governance_*` artifact prefix in `60_multi-agent.md` §1/§9 and `deploy_LLM_contract.py`, cross-referenced `60_multi-agent.md` §1 in `AGENTS.core.md` §3b, and checked off §5 verification items (`AGENTS.md` = `32,682 / 32,768` bytes) |
