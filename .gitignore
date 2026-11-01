@@ -1,6 +1,7 @@
 # Throwaway working area - 40_workspace.md section 1.
 # Holds trap sandboxes and the .backup copies 20_documents.md section 2 requires.
-scratch/
+scratch/*
+!scratch/.gitkeep
 
 # Python bytecode
 __pycache__/

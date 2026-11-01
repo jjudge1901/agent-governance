@@ -1,13 +1,13 @@
 ---
 name: create_project
-description: Scaffolds a new project (or retrofits an existing folder) under C:\Users\<user>\.gemini\projects\<project>\ with git init (N1), all 5 standard subfolders (docs/, scripts/, scratch/, data/, src/), and all required Markdown and config files (.gitignore, backlog.md, docs/<project>_artifacts_index.md, docs/<project>_handoff.md, scripts/<project>_scripts_index.md). Use when starting a new project, after approving a /kickoff_eng_review design, or when opening an existing project folder that is missing its git repo or required continuity files.
+description: Scaffolds a new project (or retrofits an existing folder) under ~/.gemini/projects/<project>/ with git init (N1), all 5 standard subfolders (docs/, scripts/, scratch/, data/, src/), and all required Markdown and config files (.gitignore, backlog.md, docs/<project>_artifacts_index.md, docs/<project>_handoff.md, scripts/<project>_scripts_index.md). Use when starting a new project, after approving a /kickoff_eng_review design, or when opening an existing project folder that is missing its git repo or required continuity files.
 ---
 
 You are executing **Project Scaffold Creation (`/create_project`)** under `AGENTS.core.md` (`N1`, `N3`, `N4`, `N11`), `rules/30_artifacts.md`, `rules/40_workspace.md`, and `rules/60_multi-agent.md`.
 
 | Input | Mode | Behavior |
 |---|---|---|
-| `/create_project <project> [goal]` *(folder does not exist)* | **New Project Mode** | Creates `C:\Users\<user>\.gemini\projects\<project>\`, runs `git init -b main` first (`N1`), builds all 5 subfolders (`docs/`, `scripts/`, `scratch/`, `data/`, `src/`) and all required `.md` / `.gitignore` / `.gitkeep` files, makes the initial commit, and outputs the project startup prompt. |
+| `/create_project <project> [goal]` *(folder does not exist)* | **New Project Mode** | Creates `~/.gemini/projects/<project>/`, runs `git init -b main` first (`N1`), builds all 5 subfolders (`docs/`, `scripts/`, `scratch/`, `data/`, `src/`) and all required `.md` / `.gitignore` / `.gitkeep` files, makes the initial commit, and outputs the project startup prompt. |
 | `/create_project <project>` *(folder already exists)* | **Retrofit Mode** | Non-destructively adds any missing scaffold pieces (`.git/`, `.gitignore`, the 5 subfolders, `backlog.md`, `docs/<project>_artifacts_index.md`, `docs/<project>_handoff.md`, `scripts/<project>_scripts_index.md`) without overwriting any existing file (`N3`). |
 
 ---
@@ -19,15 +19,15 @@ You are executing **Project Scaffold Creation (`/create_project`)** under `AGENT
 2. **Fetch real system clock (`30_artifacts.md` §6):**
    - Run `Get-Date -Format "yyyy-MM-dd HH:mm"` (or `date +"%F %H:%M"`). Never guess dates from memory.
 3. **Initialize Git before any file write (`N1`):**
-   - Create `C:\Users\<user>\.gemini\projects\<project>\` if it does not exist.
-   - If `.git/` does not exist inside `C:\Users\<user>\.gemini\projects\<project>\`, run `git init -b main` before creating any file.
+   - Create `~/.gemini/projects/<project>/` if it does not exist.
+   - If `.git/` does not exist inside `~/.gemini/projects/<project>/`, run `git init -b main` before creating any file.
    - If `.git/` already exists, run `git status --short` first (`N1`). If dirty, stop and report before writing.
 
 ---
 
 ## Pass 2 — Create All 5 Standard Subfolders & `.gitkeep` Files 📁
 
-Create all five standard subdirectories under `C:\Users\<user>\.gemini\projects\<project>\` so agents never invent custom folder names (`code/`, `temp/`, `bin/`):
+Create all five standard subdirectories under `~/.gemini/projects/<project>/` so agents never invent custom folder names (`code/`, `temp/`, `bin/`):
 
 ```text
 projects/<project>/
@@ -146,7 +146,7 @@ r_id:    R1
 
 ## Current State — R1 · YYYY-MM-DD HH:MM · <tool>
 Goal:       <user-supplied goal, or "Initialize <project> scaffold and define first milestone.">
-State:      Project scaffold initialized at `C:\Users\<user>\.gemini\projects\<project>\` with `.git/`, all 5 standard subfolders (`docs/`, `scripts/`, `scratch/`, `data/`, `src/`), and required continuity files (`git status --short` → clean).
+State:      Project scaffold initialized at `~/.gemini/projects/<project>/` with `.git/`, all 5 standard subfolders (`docs/`, `scripts/`, `scratch/`, `data/`, `src/`), and required continuity files (`git status --short` → clean).
 Files:      `docs/<prefix>_handoff.md`, `docs/<prefix>_artifacts_index.md`, `scripts/<prefix>_scripts_index.md`, `backlog.md`
 Next step:  <first concrete task, or "Define initial specification / plan.">
 Blocked by: none
@@ -197,7 +197,7 @@ The script inventory required by `rules/40_workspace.md` §4. **Read this before
    - Run `git status --short` and `git log -n 1 --stat` and paste the output verbatim (`N4`).
 2. **Output Ready-to-Paste Project Startup Prompt:**
    ```text
-   Work on the project at C:\Users\<user>\.gemini\projects\<project>\.
+   Work on the project at ~/.gemini/projects/<project>/.
    Read docs/<prefix>_handoff.md (Current State, Locked Decisions, and Corrections) and docs/<prefix>_artifacts_index.md before anything else; if the project scaffold is missing or incomplete, run /create_project <project> first, then execute Next step.
    ```
 3. **Ask About Remote Creation (`60_multi-agent.md` §8, `N11`):**
@@ -208,6 +208,6 @@ The script inventory required by `rules/40_workspace.md` §4. **Read this before
 
 ## Output Rules
 
-1. **Git Before Any Write (`N1`).** Never write a file before `.git/` exists in `C:\Users\<user>\.gemini\projects\<project>\`.
+1. **Git Before Any Write (`N1`).** Never write a file before `.git/` exists in `~/.gemini/projects/<project>/`.
 2. **Never Overwrite Existing Files in Retrofit Mode (`N3`).** Only create missing folders and files.
 3. **End with the `R##` Completion Evidence Table (`AGENTS.core.md` §3b).**

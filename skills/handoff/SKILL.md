@@ -63,8 +63,8 @@ Do not:     <anything the next agent must not touch, and why>
 2. Output a ready-to-paste **Resume Prompt** in a fenced code block so the user can start the next chat or switch tools in one copy-paste:
 
 ```text
-Work on the project at C:\Users\<user>\.gemini\projects\<project>\.
-If the project folder or required scaffold is missing, launch /create_project <project> first; otherwise read docs/<project>_handoff.md (Current State, Locked Decisions, and Corrections) before anything else, then execute Next step.
+Work on the project at ~/.gemini/projects/<project>/.
+If the project folder or required scaffold is missing, launch /create_project <project> first; otherwise read docs/<project>_handoff.md (Current State, Locked Decisions, and Corrections) and docs/<project>_artifacts_index.md (governance_* in agent-governance) before anything else, then execute Next step.
 ```
 
 ---

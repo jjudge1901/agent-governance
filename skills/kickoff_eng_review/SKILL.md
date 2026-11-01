@@ -70,7 +70,7 @@ List what is deliberately left out of the first version, and why. This list is w
 
 ## Pass 6 — Deliver 📄
 
-- If `C:\Users\<user>\.gemini\projects\<project>\` exists and is a git repository, write the design to `docs/<project>_design_plan.md` and register it in `docs/<project>_artifacts_index.md`. Otherwise deliver the design in chat and offer in your final `[DECISION NEEDED]` prompt to launch `/create_project <project>` to scaffold the project folder and save `docs/<project>_design_plan.md`.
+- If `~/.gemini/projects/<project>/` exists and is a git repository, write the design to `docs/<project>_design_plan.md` and register it in `docs/<project>_artifacts_index.md`. Otherwise deliver the design in chat and offer in your final `[DECISION NEEDED]` prompt to launch `/create_project <project>` to scaffold the project folder and save `docs/<project>_design_plan.md`.
 - **Stop for approval.** Building starts only when the user says so, one slice at a time, with tests.
 
 ---

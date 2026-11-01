@@ -100,7 +100,7 @@ in the installed copies. `build_agents.py` strips this section from the generate
 (§1); to jump straight into a project on Turn 1, name it in your first sentence:
 
 ```
-Work on the project at C:\Users\<user>\.gemini\projects\<name>\.
+Work on the project at ~/.gemini/projects/<name>/.
 If the project folder or required scaffold is missing, launch /create_project <name> first;
 otherwise read docs/<name>_handoff.md and docs/<name>_artifacts_index.md (governance_* in agent-governance) before anything else.
 ```
@@ -108,7 +108,7 @@ otherwise read docs/<name>_handoff.md and docs/<name>_artifacts_index.md (govern
 **Start a new project:**
 
 ```
-Run /create_project <name> to scaffold C:\Users\<user>\.gemini\projects\<name>\
+Run /create_project <name> to scaffold ~/.gemini/projects/<name>/
 following 40_workspace.md §1.
 ```
 
