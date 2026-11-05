@@ -18,15 +18,15 @@ Project work goes in `projects/<name>/`, never in a session folder or workspace 
   **zero file reads** and ask via `[DECISION NEEDED]` (core §2): **A) Quick/General
   Chat** (answer directly; no repo writes, handoff reads, or `R##` table),
   **B) Existing Project (`<name>`)** (run `/create_project <name>` if scaffold is
-  missing, then read `docs/<name>_handoff.md` and `docs/<name>_artifacts_index.md` —
-  `governance_*` here), or **C) New Project (`<name>`)** (run `/create_project <name>`
+  missing, read `docs/<name>_handoff.md` and `docs/<name>_artifacts_index.md` —
+  `governance_*` here — and check `git status --short`, stopping via `[DECISION NEEDED]`
+  if dirty per N1), or **C) New Project (`<name>`)** (run `/create_project <name>`
   to create `.git/` and the 5 folders).
 
 ## 2. Commit before switching tools (REQUIRED)
 
-Not to transfer anything; both local tools already see the same files. Committing
-creates a **before** picture. Without one, the next tool sees a file but cannot tell
-what just changed in it, and can only guess rather than review.
+Both local tools share the disk; committing records a **before** state so the next
+tool can diff what changed instead of guessing.
 
 ## 3. Review means report, not edit (REQUIRED)
 

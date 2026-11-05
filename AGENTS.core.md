@@ -41,9 +41,10 @@ in conflict: STOP and ask.
 
 Each has an ID so it can be cited in review.
 
-**N1 · Version control before work.** Every folder you write to is a git
-repository. Before the first write, `git status` must be clean; if not, stop and
-report. Not a repo? `git init` and commit before any other write.
+**N1 · Version control before work.** Every project folder is a git repo. On
+entering Project Mode or before any write, `git status` must be clean; if not, stop
+via `[DECISION NEEDED]` (never write project files to a session folder to bypass
+N1). Not a repo? `git init` and commit first.
 
 **N2 · Never author and execute a script against a source document.** Documents
 are changed with the edit tool, never by a program you wrote and ran over them.

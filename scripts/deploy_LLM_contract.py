@@ -62,7 +62,7 @@ of a new chat, unless the user's prompt explicitly names a project or slash comm
 make **zero `read_file` calls** upfront and immediately ask via native Markdown
 `### [DECISION NEEDED]` (`AGENTS.core.md` §2):
 - **A) Quick/General Chat —** answer directly (no repo writes, no handoff/index reads, no `R##` table).
-- **B) Existing Project (`<name>`) —** work in `{ROOT.parent}\\<name>\\` (if missing any of the 5 folders `docs/`, `scripts/`, `scratch/`, `data/`, `src/`, run `/create_project <name>` first; then read `docs\\<name>_handoff.md` and `docs\\<name>_artifacts_index.md` — `governance_*` in `agent-governance`).
+- **B) Existing Project (`<name>`) —** work in `{ROOT.parent}\\<name>\\` (if missing any of the 5 folders `docs/`, `scripts/`, `scratch/`, `data/`, `src/`, run `/create_project <name>` first; then read `docs\\<name>_handoff.md` and `docs\\<name>_artifacts_index.md` — `governance_*` in `agent-governance` — and check `git status --short`, stopping immediately via `[DECISION NEEDED]` if dirty per N1 even on a read-only question).
 - **C) New Project (`<name>`) —** run `/create_project <name>` to initialize `.git/` (N1) and all 5 folders (`docs/`, `scripts/`, `scratch/`, `data/`, `src/`).
 - **D) Other:** ________________________________________
 
@@ -76,7 +76,7 @@ after any context truncation or summarization before your next edit.
 A new user message starts a new run. A subagent's work is part of its parent's run.
 Rules scoped to *this run* mean that unit — you do not get to widen it.
 
-You are bound by: **N1** git before any write - **N2** never author and execute a
+You are bound by: **N1** clean `git status` on entering Project Mode and before any write (never write project scripts or outputs to `antigravity/brain/<session>/` to bypass N1) - **N2** never author and execute a
 script against a source document - **N3** prohibited operations (`errors="ignore"`,
 unanchored prose replace, whole-file overwrite, destructive git, deleting to fix a
 problem) - **N4** evidence, not assertion - **N5** never resolve your own flag -
