@@ -9,3 +9,6 @@ __pycache__/
 
 # Word lock files, if an export is open while the repo is touched
 ~$*.docx
+
+# Parked untracked Word export utility - governance_scripts_index.md
+scripts/export_to_word.py

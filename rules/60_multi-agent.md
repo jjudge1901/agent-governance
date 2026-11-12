@@ -1,6 +1,6 @@
 # Multi-Agent and Multi-Machine Rules
 
-Agent Operating Contract v8.0. Loads always — more than one tool, or more than one
+Agent Operating Contract v8.1. Loads always — more than one tool, or more than one
 machine, is the normal case here. Assumes `AGENTS.core.md`.
 
 **Antigravity**, **Claude Code** and **Cowork** share only the file system (the first
@@ -11,17 +11,17 @@ alternatives: `docs/governance_multi-agent-workflow_plan.md`.
 
 ## 1. Where work lives and Turn-1 intake (REQUIRED)
 
-Project work goes in `projects/<name>/`, never in a session folder or workspace root
-(`agent-governance` is the rule library, never the default project).
+Project work goes in `projects/<name>/`, never a session folder or workspace root
+(`agent-governance` is the rule library, never default).
 
-- **Turn-1 (`R1`) Intake Gate:** Unless `R1` names a project or slash command, make
-  **zero file reads** and ask via `[DECISION NEEDED]` (core §2): **A) Quick/General
-  Chat** (answer directly; no repo writes, handoff reads, or `R##` table),
-  **B) Existing Project (`<name>`)** (run `/create_project <name>` if scaffold is
-  missing, read `docs/<name>_handoff.md` and `docs/<name>_artifacts_index.md` —
-  `governance_*` here — and check `git status --short`, stopping via `[DECISION NEEDED]`
-  if dirty per N1), or **C) New Project (`<name>`)** (run `/create_project <name>`
-  to create `.git/` and the 5 folders).
+- **Turn-1 (`R1`) Intake Gate:** Unless `R1` names a project/slash command — or open
+  workspace is `projects/<name>/` (not `agent-governance`) on a project prompt (enter
+  **B**) — make **zero file reads** and ask via `[DECISION NEEDED]` (§2):
+  **A) Quick/General Chat** (direct answer; no repo writes, handoff reads, or `R##`),
+  **B) Existing Project (`<name>`)** (`/create_project <name>` if missing; read
+  `docs/<name>_handoff.md` + `docs/<name>_artifacts_index.md` — `governance_*` here —
+  and check `git status --short`, stopping via `[DECISION NEEDED]` if dirty per N1),
+  or **C) New Project (`<name>`)** (`/create_project <name>`).
 
 ## 2. Commit before switching tools (REQUIRED)
 
@@ -96,8 +96,8 @@ These are for the user, not the agent. They are here so one page covers both sid
 in the installed copies. `build_agents.py` strips this section from the generated
 `AGENTS.md`, which only a tool ever reads.
 
-**Start on an existing project.** Unprompted chats open with the Turn-1 Intake Gate
-(§1); to jump straight into a project on Turn 1, name it in your first sentence:
+**Start on an existing project.** Chats opened outside a specific `projects/<name>/`
+folder start with the Turn-1 Intake Gate (§1); from `~/.gemini`, name the project first:
 
 ```
 Work on the project at ~/.gemini/projects/<name>/.

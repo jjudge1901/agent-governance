@@ -13,10 +13,12 @@ survive file-sync tools.
     python scripts/deploy_LLM_contract.py --doctor           # report what this machine looks like
     python scripts/deploy_LLM_contract.py --dry-run          # show what would happen
 
-Antigravity does not read a rules folder from ~/.gemini - its global rule is the
-single file ~/.gemini/GEMINI.md. So Antigravity gets a managed block written into
-that file: the rule spine plus pointers to the repo. Everything outside the
-markers is left exactly as it was.
+Antigravity gets two things: (1) a local plugin bundle at
+~/.gemini/config/plugins/agent-governance/ (plugin.json + stripped copies of
+AGENTS.core.md and rules/*.md, preloaded globally under Antigravity's 24 KB/file
+and 20k-token rules budget with zero outside-workspace prompts) plus all skills in
+~/.gemini/config/skills/, and (2) a managed Turn-1 intake + pointer block inside
+~/.gemini/GEMINI.md. Everything outside the markers is left as it was.
 """
 
 import argparse
@@ -34,6 +36,11 @@ MERGED = ROOT / "AGENTS.md"
 HOME = pathlib.Path.home()
 
 GEMINI = HOME / ".gemini" / "GEMINI.md"
+AG_PLUGIN = HOME / ".gemini" / "config" / "plugins" / "agent-governance"
+AG_RULES = AG_PLUGIN / "rules"
+AG_MANIFEST = '{\n  "name": "agent-governance"\n}\n'
+FRONTMATTER = re.compile(r"\A---\n.*?\n---\n", re.S)
+OPERATOR_ONLY = re.compile(r"\n?<!-- operator-only -->.*?<!-- /operator-only -->\n?", re.S)
 BEGIN = "<!-- BEGIN agent-governance -->"
 END = "<!-- END agent-governance -->"
 STALE = re.compile(r"AGENTS_v[0-9.]+\.md|WORKSPACE_GUIDELINES\.md")
@@ -58,9 +65,11 @@ def gemini_block():
 
 **Turn-1 (`R1`) Session Intake Gate (CRITICAL — zero upfront file reads).**
 `agent-governance` is the global rule library, **never** the default project. On `R1`
-of a new chat, unless the user's prompt explicitly names a project or slash command,
-make **zero `read_file` calls** upfront and immediately ask via native Markdown
-`### [DECISION NEEDED]` (`AGENTS.core.md` §2):
+of a new chat, unless the user's prompt explicitly names a project or slash command —
+**or** `Active Workspaces` is already a specific project folder `{ROOT.parent}\\<name>`
+(never `agent-governance` and never bare `{ROOT.parent.parent}`) and the prompt asks
+for project work (enter **B** for `<name>` directly) — make **zero `read_file` calls**
+upfront and immediately ask via native Markdown `### [DECISION NEEDED]` (`AGENTS.core.md` §2):
 - **A) Quick/General Chat —** answer directly (no repo writes, no handoff/index reads, no `R##` table).
 - **B) Existing Project (`<name>`) —** work in `{ROOT.parent}\\<name>\\` (if missing any of the 5 folders `docs/`, `scripts/`, `scratch/`, `data/`, `src/`, run `/create_project <name>` first; then read `docs\\<name>_handoff.md` and `docs\\<name>_artifacts_index.md` — `governance_*` in `agent-governance` — and check `git status --short`, stopping immediately via `[DECISION NEEDED]` if dirty per N1 even on a read-only question).
 - **C) New Project (`<name>`) —** run `/create_project <name>` to initialize `.git/` (N1) and all 5 folders (`docs/`, `scripts/`, `scratch/`, `data/`, `src/`).
@@ -68,9 +77,12 @@ make **zero `read_file` calls** upfront and immediately ask via native Markdown
 
 **When to read `AGENTS.core.md` and `rules/*.md`.** In a `Quick/General Chat` or
 during Turn-1 intake, use the rule spine below with **zero `read_file` calls**. In
-**Project Mode**, if `AGENTS.md` is not already preloaded in `<user_rules>`, read
-`{ROOT / 'AGENTS.core.md'}` before acting, and re-read it (plus `docs\\<project>_handoff.md`)
-after any context truncation or summarization before your next edit.
+**Project Mode**, `AGENTS.core.md` and `rules/*.md` are preloaded in `<user_rules>` via
+`{AG_RULES}` — make **zero rule `read_file` calls** at startup (`0s`). Only if not
+preloaded in `<user_rules>` or after context truncation/summarization before your next
+edit, read from `{AG_RULES}` (plus `docs\\<project>_handoff.md`) — **never** read from
+`{ROOT}` when working in another project workspace (triggers outside-workspace permission
+freezes) and **never** read `reference/*` (`AGENTS.core.md` §4).
 
 **A run** begins when you start acting on a request and ends when you report back.
 A new user message starts a new run. A subagent's work is part of its parent's run.
@@ -89,8 +101,8 @@ tool's own session folder — a session folder is visible to one conversation an
 invisible to every other tool and every later session. Finished exports go in
 `{ROOT.parent.parent}\\documents`.
 
-In Project Mode (when not already preloaded in `AGENTS.md`), read these from
-`{ROOT / 'rules'}` when their subject comes up:
+In Project Mode (only when not already preloaded in `<user_rules>`), read these from
+`{AG_RULES}` when their subject comes up:
 
 | File | Read before |
 |---|---|
@@ -107,9 +119,21 @@ def read(path):
         return None
 
 
+def ag_rule_text(path):
+    """Strip YAML frontmatter and operator-only blocks for Antigravity plugin rules."""
+    text = read(path)
+    if text is None:
+        return None
+    return OPERATOR_ONLY.sub("\n", FRONTMATTER.sub("", text)).strip() + "\n"
+
+
+def want_text(src):
+    return src if isinstance(src, str) else read(src)
+
+
 def write(src, dst):
     dst.parent.mkdir(parents=True, exist_ok=True)
-    dst.write_text(read(src), encoding="utf-8", newline="\n")
+    dst.write_text(want_text(src), encoding="utf-8", newline="\n")
 
 
 def splice(existing, block):
@@ -124,12 +148,15 @@ def splice(existing, block):
 
 
 def plan(tool, workspace):
-    """[(src, dst)] for file-copy tools, or None if the tool isn't on this machine."""
+    """[(src_or_str, dst)] for file-copy tools, or None if the tool isn't on this machine."""
     if tool == "antigravity":
         if workspace or not (HOME / ".gemini").is_dir():
             return None
-        return [(s, HOME / ".gemini" / "config" / "skills" / s.parent.name / "SKILL.md")
-                for s in SKILLS]
+        manifest = [(AG_MANIFEST, AG_PLUGIN / "plugin.json")]
+        rules = [(ag_rule_text(f), AG_RULES / f.name) for f in [CORE, *RULES]]
+        skills = [(s, HOME / ".gemini" / "config" / "skills" / s.parent.name / "SKILL.md")
+                  for s in SKILLS]
+        return manifest + rules + skills
     if tool == "claude":
         base = pathlib.Path(workspace) / ".claude" if workspace else HOME / ".claude"
         if not workspace and not base.is_dir():
@@ -180,10 +207,10 @@ def doctor():
         d = HOME / ".gemini" / legacy / "rules"
         if d.is_dir() and any(d.iterdir()):
             print(f"              {d} has files - Antigravity does not read this; safe to delete")
-    ag_skills = plan("antigravity", None) or []
-    if ag_skills:
-        bad_ag = [d for s, d in ag_skills if read(s) != read(d)]
-        print(f"              {len(ag_skills)} skill(s) · "
+    ag_files = plan("antigravity", None) or []
+    if ag_files:
+        bad_ag = [d for s, d in ag_files if want_text(s) != read(d)]
+        print(f"              {len(ag_files)} file(s) (plugin + rules + skills) · "
               f"{'all match the repo' if not bad_ag else str(len(bad_ag)) + ' MISSING or DRIFTED'}")
 
     for tool in ("claude", "codex"):
@@ -191,7 +218,7 @@ def doctor():
         if pairs is None:
             print(f"[{tool}] not installed on this machine")
             continue
-        bad = [d for s, d in pairs if read(s) != read(d)]
+        bad = [d for s, d in pairs if want_text(s) != read(d)]
         print(f"[{tool}] {len(pairs)} file(s) · "
               f"{'all match the repo' if not bad else str(len(bad)) + ' MISSING or DRIFTED'}")
     return 0
@@ -246,7 +273,7 @@ def main():
                 print(f"  NOTE     GEMINI.md still references {m} - superseded, "
                       f"remove that line by hand")
             for src, dst in (plan("antigravity", None) or []):
-                want_s, have_s = read(src), read(dst)
+                want_s, have_s = want_text(src), read(dst)
                 if args.check:
                     state = "ok" if want_s == have_s else ("MISSING" if have_s is None else "DRIFTED")
                     if state != "ok":
@@ -268,7 +295,7 @@ def main():
 
         print(f"[{tool}]")
         for src, dst in pairs:
-            want, have = read(src), read(dst)
+            want, have = want_text(src), read(dst)
             if args.check:
                 state = "ok" if want == have else ("MISSING" if have is None else "DRIFTED")
                 if state != "ok":

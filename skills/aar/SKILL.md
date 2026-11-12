@@ -63,7 +63,7 @@ When `/aar review ...` starts, **do not call `read_file` or `run_command` in Pas
 After the user replies to Pass 1 (or via the `--focus` fast-path), silently gather the primary record targeted to their points before asking your first `/grill-me` question:
 
 1. **Read Project Baseline & Prior History in Full:**
-   - Read `~/.gemini/projects/agent-governance/AGENTS.core.md`.
+   - If `AGENTS.core.md` is not already preloaded in `<user_rules>`, read `~/.gemini/config/plugins/agent-governance/rules/AGENTS.core.md` (or `~/.claude/rules/AGENTS.core.md` in Claude Code; never read `~/.gemini/projects/agent-governance/` from another project workspace).
    - In `~/.gemini/projects/<project>/`, read `docs/<project>_handoff.md` (`## Current State`, `## Locked Decisions`, and `## Corrections` in full), `docs/<project>_artifacts_index.md`, and `backlog.md`.
 2. **Inspect the Parent Session Transcript (`transcript.jsonl`) & Git History:**
    - Run `git -C ~/.gemini/projects/<project> log -n 5 --stat <head>` (and `git diff` if working tree changes exist).
