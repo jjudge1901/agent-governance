@@ -3,11 +3,11 @@ project: governance
 topic:   scripts
 type:    index
 status:  active
-version: "03"
+version: "04"
 created: 2026-10-06
-updated: 2026-11-11
+updated: 2026-11-13
 tool:    antigravity
-r_id:    R5
+r_id:    R15
 ---
 
 # Scripts Index
@@ -57,3 +57,4 @@ project can see them.
 | 01 | 2026-10-06 | claude-code | R28 | Created — the inventory §4 has required since the rule was written. Five scripts registered, with the reasoning for `what_changed.py` being new rather than a flag |
 | 02 | 2026-11-01 | antigravity | R6 | Updated `deploy_LLM_contract.py` row to reflect multi-machine deployment and `--check` of all 9 skills (`skills/*/SKILL.md`, 27 targets total) and `validate_pass.py` row to reflect v8.0 `*_handoff.md` punctuation exemption and 9-key schema check |
 | 03 | 2026-11-11 | antigravity | R5 | Updated `deploy_LLM_contract.py` row for Contract v8.1 (`~/.gemini/config/plugins/agent-governance/` stripped rule bundle + open-workspace Turn-1 fast path, 35 targets total) |
+| 04 | 2026-11-13 | antigravity | R15 | Updated `deploy_LLM_contract.py` (`ag_rule_text()` prepends `trigger: always_on` frontmatter so Antigravity sets `CORTEX_MEMORY_TRIGGER_ALWAYS_ON` on all 7 plugin rule files, added `plugin.json` metadata, and trimmed Project Mode startup to 1 parallel `handoff.md` + `git status` check) |

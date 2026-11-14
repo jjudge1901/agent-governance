@@ -19,8 +19,8 @@ Project work goes in `projects/<name>/`, never a session folder or workspace roo
   **B**) — make **zero file reads** and ask via `[DECISION NEEDED]` (§2):
   **A) Quick/General Chat** (direct answer; no repo writes, handoff reads, or `R##`),
   **B) Existing Project (`<name>`)** (`/create_project <name>` if missing; read
-  `docs/<name>_handoff.md` + `docs/<name>_artifacts_index.md` — `governance_*` here —
-  and check `git status --short`, stopping via `[DECISION NEEDED]` if dirty per N1),
+  `docs/<name>_handoff.md` — `governance_*` here — and check `git status --short` in
+  parallel, stopping via `[DECISION NEEDED]` if dirty per N1),
   or **C) New Project (`<name>`)** (`/create_project <name>`).
 
 ## 2. Commit before switching tools (REQUIRED)
@@ -102,7 +102,7 @@ folder start with the Turn-1 Intake Gate (§1); from `~/.gemini`, name the proje
 ```
 Work on the project at ~/.gemini/projects/<name>/.
 If the project folder or required scaffold is missing, launch /create_project <name> first;
-otherwise read docs/<name>_handoff.md and docs/<name>_artifacts_index.md (governance_* in agent-governance) before anything else.
+otherwise read docs/<name>_handoff.md (governance_handoff.md in agent-governance) and check git status --short before anything else.
 ```
 
 **Start a new project:**

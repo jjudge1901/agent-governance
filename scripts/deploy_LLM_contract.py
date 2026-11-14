@@ -14,8 +14,8 @@ survive file-sync tools.
     python scripts/deploy_LLM_contract.py --dry-run          # show what would happen
 
 Antigravity gets two things: (1) a local plugin bundle at
-~/.gemini/config/plugins/agent-governance/ (plugin.json + stripped copies of
-AGENTS.core.md and rules/*.md, preloaded globally under Antigravity's 24 KB/file
+~/.gemini/config/plugins/agent-governance/ (plugin.json + trigger: always_on copies
+of AGENTS.core.md and rules/*.md, preloaded globally under Antigravity's 24 KB/file
 and 20k-token rules budget with zero outside-workspace prompts) plus all skills in
 ~/.gemini/config/skills/, and (2) a managed Turn-1 intake + pointer block inside
 ~/.gemini/GEMINI.md. Everything outside the markers is left as it was.
@@ -38,7 +38,15 @@ HOME = pathlib.Path.home()
 GEMINI = HOME / ".gemini" / "GEMINI.md"
 AG_PLUGIN = HOME / ".gemini" / "config" / "plugins" / "agent-governance"
 AG_RULES = AG_PLUGIN / "rules"
-AG_MANIFEST = '{\n  "name": "agent-governance"\n}\n'
+AG_MANIFEST = (
+    '{\n'
+    '  "name": "agent-governance",\n'
+    '  "displayName": "Agent Governance",\n'
+    '  "version": "8.1.0",\n'
+    '  "description": "Agent Operating Contract v8.1 rules preloaded globally across workspaces."\n'
+    '}\n'
+)
+AG_RULE_HEADER = "---\ntrigger: always_on\n---\n\n"
 FRONTMATTER = re.compile(r"\A---\n.*?\n---\n", re.S)
 OPERATOR_ONLY = re.compile(r"\n?<!-- operator-only -->.*?<!-- /operator-only -->\n?", re.S)
 BEGIN = "<!-- BEGIN agent-governance -->"
@@ -71,7 +79,7 @@ of a new chat, unless the user's prompt explicitly names a project or slash comm
 for project work (enter **B** for `<name>` directly) — make **zero `read_file` calls**
 upfront and immediately ask via native Markdown `### [DECISION NEEDED]` (`AGENTS.core.md` §2):
 - **A) Quick/General Chat —** answer directly (no repo writes, no handoff/index reads, no `R##` table).
-- **B) Existing Project (`<name>`) —** work in `{ROOT.parent}\\<name>\\` (if missing any of the 5 folders `docs/`, `scripts/`, `scratch/`, `data/`, `src/`, run `/create_project <name>` first; then read `docs\\<name>_handoff.md` and `docs\\<name>_artifacts_index.md` — `governance_*` in `agent-governance` — and check `git status --short`, stopping immediately via `[DECISION NEEDED]` if dirty per N1 even on a read-only question).
+- **B) Existing Project (`<name>`) —** work in `{ROOT.parent}\\<name>\\` (if missing any of the 5 folders `docs/`, `scripts/`, `scratch/`, `data/`, `src/`, run `/create_project <name>` first; then read `docs\\<name>_handoff.md` — `governance_handoff.md` in `agent-governance` — and check `git status --short` in one parallel step, stopping immediately via `[DECISION NEEDED]` if dirty per N1 even on a read-only question; read `docs\\<name>_artifacts_index.md` only when creating or updating an artifact).
 - **C) New Project (`<name>`) —** run `/create_project <name>` to initialize `.git/` (N1) and all 5 folders (`docs/`, `scripts/`, `scratch/`, `data/`, `src/`).
 - **D) Other:** ________________________________________
 
@@ -120,11 +128,12 @@ def read(path):
 
 
 def ag_rule_text(path):
-    """Strip YAML frontmatter and operator-only blocks for Antigravity plugin rules."""
+    """Prepend trigger: always_on frontmatter and strip operator-only blocks for Antigravity plugin rules."""
     text = read(path)
     if text is None:
         return None
-    return OPERATOR_ONLY.sub("\n", FRONTMATTER.sub("", text)).strip() + "\n"
+    body = OPERATOR_ONLY.sub("\n", FRONTMATTER.sub("", text)).strip()
+    return AG_RULE_HEADER + body + "\n"
 
 
 def want_text(src):

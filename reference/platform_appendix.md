@@ -1,6 +1,6 @@
 # Platform Appendix
 
-Companion to the Agent Operating Contract v8.0. Install, enforcement, and host
+Companion to the Agent Operating Contract v8.1. Install, enforcement, and host
 limits. **Never auto-loaded — nothing here changes a rule.**
 
 ---
@@ -22,7 +22,7 @@ agent-governance/                (private git repo — clone anywhere on any mac
 │   ├── platform_appendix.md · runbook.md · revision_history.md · abbreviations.md
 ├── scripts/
 │   ├── build_agents.py              merges sources → AGENTS.md for Codex
-│   ├── deploy_LLM_contract.py       copies rules + skills into each tool's location (27 targets)
+│   ├── deploy_LLM_contract.py       copies rules + plugin + skills into each tool's location (35 targets)
 │   ├── validate_pass.py             post-pass damage check
 │   └── what_changed.py              cross-project uncommitted/unpushed audit
 ├── traps/                       ← adherence tests + fixtures
@@ -56,7 +56,7 @@ failure mode available. Cloud drives stay out of this entirely.
 
 | Host | Reads | Global scope | Limit |
 |---|---|---|---|
-| **Antigravity** | `~/.gemini/GEMINI.md` globally; `.agents/rules/*.md` only inside an **open workspace** | `~/.gemini/GEMINI.md` — a **single file** | **12,000 chars per rule file** |
+| **Antigravity** | `~/.gemini/GEMINI.md` + `~/.gemini/config/plugins/*/rules/*.md` globally; `.agents/rules/*.md` in an **open workspace** | `~/.gemini/GEMINI.md` — plus `~/.gemini/config/plugins/agent-governance/rules/` | **24,000 bytes (24 KB) per rule file; 20,000-token `defaultRulesBudget`** |
 | **Claude Code** | `CLAUDE.md`, `CLAUDE.local.md`, `.claude/rules/*.md` | `~/.claude/` | 4 MiB; adherence drops past ~200 lines/file |
 | **Codex** | `AGENTS.override.md` then `AGENTS.md`, merged root → cwd | `~/.codex/AGENTS.md` | 32 KiB combined |
 
@@ -64,24 +64,35 @@ Claude Code does **not** read `AGENTS.md`. `deploy_LLM_contract.py` adds
 `@~/.claude/rules/AGENTS.core.md` to your `CLAUDE.md` and reports if it is missing.
 Codex reads no `rules/` directory at all, which is why `build_agents.py` exists.
 
-**Antigravity globally reads one file and no folder.** `~/.gemini/.agent/rules/` and
-`~/.gemini/.agents/rules/` are not read unless `~/.gemini` is the open workspace —
-verified empirically: six files placed there produced `Rules (1)` in the panel. So
-Antigravity gets a managed block inside `GEMINI.md` instead: the eleven rule names
-inline, plus absolute pointers to `AGENTS.core.md` and `rules/`. Roughly 440 tokens,
-against a customization budget where 45 skills already consume ~28%. Everything
-outside the `<!-- BEGIN agent-governance -->` markers is preserved untouched.
+**Antigravity globally loads `GEMINI.md` plus enabled plugins in `~/.gemini/config/plugins/`.**
+`~/.gemini/.agent/rules/` and `~/.gemini/.agents/rules/` are not read unless
+`~/.gemini` is the open workspace — verified empirically: six files placed there
+produced `Rules (1)` in the panel. In Contract v8.1, `deploy_LLM_contract.py`
+installs two global surfaces for Antigravity: (1) a local plugin bundle at
+`~/.gemini/config/plugins/agent-governance/` (`plugin.json` plus `AGENTS.core.md`
+and `rules/10..60.md` in `rules/`), and (2) the managed Turn-1 intake block inside
+`~/.gemini/GEMINI.md` (everything outside `<!-- BEGIN agent-governance -->` is
+preserved untouched). Do not run Antigravity's `migrate-agent-settings` skill on
+`~/.claude` or `~/.codex` — `deploy_LLM_contract.py` already keeps all three tools
+synchronized, and migrating would create duplicate rules and skills in a second plugin.
 
-That budget matters: Antigravity states *"if the budget is exceeded, large
-customizations will be truncated automatically."* Truncation is silent, so the
-pointer form — which costs almost nothing and loads the bulk as a file read — is the
-safer shape here, not just the cheaper one.
+Antigravity 2.0 enforces a **24,000-byte (`24 KB`) per-file rule cap** and a
+dedicated **20,000-token `defaultRulesBudget`** for always-on and global rules
+(separate from the customization budget for skills and MCP servers). Splitting the
+contract into 7 plugin rule files (`3.7 KB`–`9.5 KB` each, `~7.5k` tokens total) —
+rather than relying on the merged `32.7 KB` `AGENTS.md`, which Antigravity truncates
+at `24 KB` — preloads the entire contract at `0s` with zero truncation and zero
+outside-workspace file-permission prompts.
 
-`20_documents.md` and `30_artifacts.md` carry `paths:` frontmatter, which Claude
-Code honors natively. Antigravity's activation modes are set in its UI — the docs
-describe Always On / Glob / Model Decision / Manual but do not publish the
-frontmatter keys, so set them there. `build_agents.py` strips the frontmatter for
-Codex, which would not understand it.
+`20_documents.md` and `30_artifacts.md` carry `paths:` frontmatter in the repo, which
+Claude Code honors natively. Antigravity rule files that are not literally named
+`AGENTS.md` or `GEMINI.md` require YAML `trigger:` frontmatter (`trigger: always_on`,
+`trigger: glob` with `globs`, `trigger: model_decision` with `description`, or
+`trigger: manual`) — without `trigger: always_on`, plugin rule files default to
+manual and are not injected into `<user_rules>`. `deploy_LLM_contract.py` prepends
+`trigger: always_on` (and strips `<!-- operator-only -->` blocks) when writing
+`~/.gemini/config/plugins/agent-governance/rules/*.md`, while `build_agents.py`
+strips frontmatter and operator blocks for Codex.
 
 ---
 
