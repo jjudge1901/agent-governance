@@ -3,11 +3,11 @@ project: governance
 topic:   skills-router
 type:    notes
 status:  active
-version: "01"
+version: "02"
 created: 2026-11-13
 updated: 2026-11-13
 tool:    antigravity
-r_id:    R5
+r_id:    R9
 ---
 
 # Antigravity Skills & Capabilities Cheat Sheet
@@ -46,7 +46,43 @@ flowchart LR
 
 ## 2. 10-Second Workflow Router (What to Use When)
 
-Find the stage you are in and pick the left-most match that fits your blast radius.
+Start at the top of the decision flowchart (or scan the lookup table below it) and pick the narrowest tool that matches your blast radius.
+
+```mermaid
+flowchart TD
+    Start["What are you working on right now?"] --> Mode{"Starting point?"}
+
+    Mode -->|"Brand-new project"| Fuzzy{"Idea still rough?"}
+    Fuzzy -->|"Yes"| AU1["/ambition_upgrade"] --> KER["/kickoff_eng_review (Token 1; runs steel_and_straw_men)"]
+    Fuzzy -->|"No, clear specs"| KER
+    KER --> CP["/create_project [name]"] --> SlicePlan["/plan per multi-file slice, then build"]
+
+    Mode -->|"Feature or doc in existing repo"| Vague{"Prompt or design unclear?"}
+    Vague -->|"Rough prompt"| AU2["/ambition_upgrade"] --> Forks
+    Vague -->|"Clear goal"| Forks{"Open design choices?"}
+    Forks -->|"Yes"| GM["/grill-me (resolve 1-by-1)"] --> Scope
+    Forks -->|"No"| Scope{"2+ files or 20+ lines?"}
+    Scope -->|"Yes"| PlanCmd["/plan (Proceed gate)"] --> Hard
+    Scope -->|"No, small edit"| Hard{"Gnarly bug or Strike 2?"}
+    Hard -->|"Yes"| BoostCmd["/boost (deep reasoning)"] --> Wrap
+    Hard -->|"No"| Exec["Execute directly"] --> Wrap
+
+    Mode -->|"Buggy or fragile existing code"| Audit["/audit_code [path] [lens or all]"] --> Fix["/fix_code [ID or bug or all] (test + 1 commit/fix)"] --> Wrap
+
+    Mode -->|"Standalone architecture or vendor choice"| SSM["/steel_and_straw_men (3-pass critique)"] --> LockDec["Log in _handoff.md Locked Decisions"] --> Wrap
+
+    Mode -->|"Web, UI, or interactive visual"| UIBranch{"Which UI task?"}
+    UIBranch -->|"Redesign screen"| Mobbin["mobbin: redesign-screen + search"]
+    UIBranch -->|"Live web app flow"| BrowserSub["browser subagent or /browser"]
+    UIBranch -->|"Perf, LCP, cookies, leaks, a11y"| DevTools["chrome-devtools-plugin (auto-loads)"]
+    UIBranch -->|"Interactive chart or widget"| GenUI["generative_ui (or Mol* for 3D bio)"]
+
+    SlicePlan --> Wrap{"Wrap-up, capture, or automate?"}
+    Wrap -->|"Save chat workflow as skill"| WSC["workflow-skill-creator ('make this a skill')"]
+    Wrap -->|"Recurring check or overnight loop"| AutoGoal["/automation (cron) or /goal (unattended N4 loop)"]
+    Wrap -->|"Repeat bug, friction, or milestone"| AAR["/aar (2nd-window forensic review)"]
+    Wrap -->|"End session or switch tools"| Handoff["/handoff (updates _handoff.md Current State)"]
+```
 
 | Workflow Moment | Reach For First | Type It or Auto? | Origin | When to Escalate / Pair |
 |:---|:---|:---|:---|:---|
@@ -58,19 +94,51 @@ Find the stage you are in and pick the left-most match that fits your blast radi
 | **Hard reasoning / architecture / gnarly bug** | `/boost` | Type `/boost` | Native Slash | Turns on deep multi-perspective thinking and stricter verification on complex engineering/research tasks. |
 | **Adversarial critique of a specific proposal** | `/steel_and_straw_men` | Type or Auto | Custom | Runs strict 3-pass Steel-Man → Straw-Man → Synthesis on any plan or decision. |
 | **Read-only codebase health/bug/security audit** | `/audit_code [path] [lens]` | Type `/audit_code` | Custom | Produces ranked `file:line` findings (`general`, `crash`, `perf`, `structure`, `security`, `all`). |
-| **Fix bugs 1-by-1 with tests & atomic commits** | `/fix_code <id\|bug\|all>` | Type `/fix_code` | Custom | Works off `/audit_code` output or a standalone bug description; commits each verified fix separately. |
+| **Fix bugs 1-by-1 with tests & atomic commits** | `/fix_code <id\|bug\|all>` | Type `/fix_code` | Custom | Works off `/audit_code` output or a standalone bug description; commits each `N4`-verified fix separately. |
 | **Web UI automation / authenticated sites** | `browser` subagent or `/browser` | Just ask (or `/browser`) | Native | Delegate directly ("go to X and…"); for DevTools perf/LCP/a11y/cookies/leaks, `chrome-devtools-plugin` (`6` skills) auto-loads. |
 | **Redesign a UI screen from real app patterns** | `redesign-screen` + `search` | Just share screen/code | `mobbin` Plugin | Finds shipped app patterns on Mobbin and outputs before/after + plain-English rationale. |
 | **Interactive chart, diagram, or visual explainer** | `generative_ui` | Ask for interactive widget | Built-in Skill | Renders interactive HTML/JS widgets inline or as artifacts (use Mol* sidecar first for 3D biomolecules). |
 | **Fan out scripted work across 10+ files/modules** | `run-workflow` | Ask for a workflow | Built-in Skill | Writes a Python orchestration script (`agent`, `parallel`, `pipeline`, `phase`). Deterministic & cheaper than `swarm`. |
 | **Parallel multi-agent collaboration + peer check** | `/teamwork` or `swarm` | Type `/teamwork` | Native / Built-in | **Preview & quota-heavy.** Spawns multiple agents sharing a message board. |
-| **Long unattended run (e.g., overnight)** | `/goal` | Type `/goal` | Native Slash | Keeps iterating thoroughly until the completion condition is met. |
-| **Recurring cron task or one-shot timer** | `/schedule` or `/automation` | Type `/automation` | Native / Built-in | Interactive builder (`automation` skill) designs scheduled background jobs. |
+| **Long unattended run (e.g., overnight)** | `/goal` | Type `/goal` | Native Slash | Pair with `N4` command-checked loops (`trap-suite` runs or `/fix_code all`) so completion is proven objectively. |
+| **Recurring cron task or one-shot timer** | `/schedule` or `/automation` | Type `/automation` | Native / Built-in | Pair with recurring drift checks (`python scripts/what_changed.py` or `python scripts/deploy_LLM_contract.py --check`). |
 | **Context window getting long / sluggish** | `/compact` | Type `/compact` | Native Slash | Summarizes and compacts conversation history (remember `60_multi-agent.md` §6: re-read `_handoff.md` before next edit). |
 | **End session, switch to Claude Code, or 3-strike stop** | `/handoff` | Type `/handoff` | Custom | Updates `docs/{project}_handoff.md` (`Current State`) via system clock and prints a copy-paste resume prompt. |
 | **Post-mortem a recurring bug, friction, or milestone** | `/aar` (vs. `/learn`) | Type `/aar` | Custom | Opens a 2nd window via `agentapi`, scans `transcript.jsonl`, and routes fixes to `_handoff.md`, `backlog.md`, or contract rules. |
 | **Turn a workflow we just did in chat into a skill** | `workflow-skill-creator` | Say "make this a skill" | `science` Plugin | Already installed! Distills a completed multi-step chat interaction into a reusable `SKILL.md`. |
 | **Ask how Antigravity, CLI, rules, or plugins work** | `antigravity-guide` + `agy-customizations` | Just ask | Built-in Skills | Reads offline AGY 2.0/CLI/SDK subdocs and customization precedence rules (`skills/`, `rules/`, `plugins/`, `hooks.json`). |
+
+### 2a. 5 End-to-End Chaining Tracks (Step 1 → Step 5)
+
+| Track / Scenario | Step 1: Frame | Step 2: Design or Audit | Step 3: Scaffold or Plan | Step 4: Execute | Step 5: Close Out |
+|:---|:---|:---|:---|:---|:---|
+| **A. New Project *(fuzzy idea)*** | `/ambition_upgrade` | `/kickoff_eng_review` *(auto-runs `steel_and_straw_men` in Pass 5)* | `/create_project <name>` | `/plan` *(if Slice 1 is 2+ files)* → build Slice 1 | `/handoff` *(+ `/aar` on milestone or friction)* |
+| **B. New Project *(clear specs)*** | *(Skip upgrade)* | `/kickoff_eng_review` | `/create_project <name>` | `/plan` *(if Slice 1 is 2+ files)* → build Slice 1 | `/handoff` |
+| **C. Feature / Doc in Existing Repo** | `/ambition_upgrade` *(optional)* | `/grill-me` *(if open design forks)* | `/plan` *(2+ files or ~20+ lines)* | Execute slice (`+ /boost` if hard) | `/handoff` |
+| **D. Polishing / Buggy Existing Code** | *(Skip — start from code)* | `/audit_code [path] [lens \| all]` | *(Ranked report is the plan)* | `/fix_code <ID \| bug \| all>` *(test + 1 commit/fix)* | `/aar` *(if repeat bug)* → `/handoff` |
+| **E. Standalone Architecture / Vendor Choice** | `/ambition_upgrade` *(optional)* | `/steel_and_straw_men` | Log choice in `_handoff.md` (`Locked Decisions`) | `/plan` → execute *(if code changes)* | `/handoff` |
+
+> [!NOTE]
+> **Ordering Rules (Never Double-Run):**
+> - **`/kickoff_eng_review` = Macro (once per project)** — decides architecture, scope cuts, and `First Slice` before code exists.
+> - **`/plan` = Micro (once per multi-file slice)** — runs *after* `/kickoff_eng_review` and `/create_project` on each slice (`2+` files or `~20+` lines). Never run `/plan` before `/kickoff_eng_review`, never re-run `/kickoff_eng_review` on Slice 2+, and never run both `/ambition_upgrade` and `/deepen_project` on the same prompt.
+
+### 2b. Copy-Paste Chaining Syntax & Folder Watchouts
+
+When feeding an `/ambition_upgrade` output into `/kickoff_eng_review` in a fresh chat, put `/kickoff_eng_review` as **Token 1 on Line 1** and answer Pass 0's 4 intake items inline so the skill skips Turn-1 `A/B/C` intake (`60_multi-agent.md` §1), skips Pass 0 questions, and enforces *"No code"* even if the pasted prompt says *"Design and build…"*:
+
+```text
+/kickoff_eng_review
+<paste Upgraded Request from /ambition_upgrade Pass 5>
+
+Context (Pass 0):
+- Problem & user: <1 line>
+- Smallest useful version: <1 line>
+- Stack / budget / deadline constraints: <1 line>
+- 1-year scale (1 user vs. team): <1 line>
+```
+
+- **Parent-Repo Watchout (`Pass 6`):** `/kickoff_eng_review` checks `~/.gemini/projects/<project>/`. If a sub-app (such as `Switchboard`) lives inside a differently named parent repo (such as `avtools`), open that parent workspace or state the repo folder name up front so Pass 6 finds `.git/` instead of scaffolding a duplicate folder.
 
 ---
 
@@ -84,8 +152,24 @@ Your custom toolkit is remarkably clean — **8 of 9 custom skills complement na
 | `kickoff_eng_review` | `/grill-me` + `/plan` | **Complementary Pipeline** | Use `kickoff_eng_review` **before a repo exists** (architecture + adversarial subagent review + `/create_project`). Use `/grill-me` + `/plan` **inside an existing project** before editing files. *(Minor Pass 1 overlap with `ambition_upgrade` noted in `backlog.md`.)* |
 | `aar` | `/learn` | **Different Scope & Portability** | `/learn` is a quick Antigravity-only memory shortcut for a single tip. `/aar` is forensic, evidence-traced, and routes rules into `agent-governance` so **Claude Code and Codex inherit the lesson too**. Default to `/aar` for contract/workflow fixes. |
 | `steel_and_straw_men` | `/boost` | **Complementary** | `/boost` upgrades the model's live reasoning budget during execution; `steel_and_straw_men` forces a structured 3-pass adversarial critique document on a proposal. |
-| `audit_code` + `fix_code` | *(No native equivalent)* | **Unique High-Value Pair** | Native Antigravity has no lens-ranked read-only auditor or 1-commit-per-test-proven-fix loop. **Watch item:** `fix_code` commits to git and skills can auto-trigger; keep invoking it explicitly (`/fix_code`) until `disable-model-invocation` behavior is tested. |
+| `audit_code` + `fix_code` | *(No native equivalent)* | **Unique High-Value Pair** | Native Antigravity has no lens-ranked read-only auditor or 1-commit-per-test-proven-fix loop. **Watch item:** `fix_code` commits to git and skills can auto-trigger; keep invoking it explicitly (`/fix_code`) until `disable-model-invocation` behavior is `N4`-tested. |
 | `create_project` + `handoff` | *(No native equivalent)* | **Essential Contract Spine** | Enforces your N1 git/5-folder scaffold and unified `docs/{project}_handoff.md` protocol across Antigravity + Claude Code + Machine #2. |
+
+### 3a. Custom Toolkit CLI Signatures & Repo-Write Impact (`N1`)
+
+Check the right-hand column before invoking a custom skill so you know whether `git status` must be clean (`N1`) and whether the skill commits or writes files:
+
+| Command & Arguments | Writes to Repo? (`N1`) | What It Writes or Modifies |
+|:---|:---|:---|
+| `/ambition_upgrade <task>` | **No** (chat only) | Outputs upgraded prompt + skipped passes in chat; touches zero files. |
+| `/deepen_project <task>` | **No** (chat only) | Outputs deepened prompt in chat *(candidate to retire after head-to-head #2)*. |
+| `/steel_and_straw_men <proposal>` | **No** (chat only) | Outputs 3-pass Steel-Man → Straw-Man → Synthesis in chat; touches zero files. |
+| `/kickoff_eng_review <idea>` | **Design doc only** | Writes `docs/<project>_design_plan.md` + updates `_artifacts_index.md` after Pass 6 approval; writes zero app code. |
+| `/create_project <name> [goal]` | **Yes (+ initial commit)** | Runs `git init`, creates 5 folders (`docs/`, `scripts/`, `scratch/`, `data/`, `src/`), starter `.md` files, and initial commit. |
+| `/audit_code [path] [lens \| all]` | **Report only** | Read-only scan (`general`, `crash`, `perf`, `structure`, `security`, `all`); writes `docs/<project>_<lens>-audit_review.md`. |
+| `/fix_code <ID \| bug \| all>` | **Yes (+ 1 `git commit`/fix)** | Edits code + tests and creates 1 atomic local commit per `N4`-verified fix *(never pushes)*. |
+| `/handoff [blocker \| resolved]` | **Yes (in-place)** | Overwrites `## Current State` (and appends decisions/corrections) in `docs/{project}_handoff.md`. |
+| `/aar [focus]` | **Mode 1: No · Mode 2: Yes** | Mode 1 launches 2nd window only (`0` writes); Mode 2 appends `Locked Decisions`/`Corrections`, `backlog.md`, specs, or staged rule diffs after approval. |
 
 ---
 
@@ -232,3 +316,4 @@ Whenever you wonder *"Should I make a skill for X?"*, run it through these **4 g
 | Version | Date | Tool | R## | Change |
 |---|---|---|---|---|
 | 01 | 2026-11-13 | antigravity | R5 | Created — workflow-routed Antigravity capabilities guide, custom-vs.-native overlap audit, 4-gate build scorecard, and 74-file disk-verified `AUTO-INVENTORY` block |
+| 02 | 2026-11-13 | antigravity | R9 | Added "Which Skill & When" Mermaid decision flowchart, 5 end-to-end chaining tracks, prompt-chaining syntax & folder watchouts, custom CLI repo-write (`N1`) table, and `/goal` + `/schedule` governance pairings from prior chat `2bd3c699` |
