@@ -1,6 +1,7 @@
 ---
 name: create_project
-description: Scaffolds a new project (or retrofits an existing folder) under ~/.gemini/projects/<project>/ with git init (N1), all 5 standard subfolders (docs/, scripts/, scratch/, data/, src/), and all required Markdown and config files (.gitignore, backlog.md, docs/<project>_artifacts_index.md, docs/<project>_handoff.md, scripts/<project>_scripts_index.md). Use when starting a new project, after approving a /kickoff_eng_review design, or when opening an existing project folder that is missing its git repo or required continuity files.
+description: Scaffolds a new project (or retrofits an existing folder) under ~/.gemini/projects/<project>/ with git init (N1), all 5 standard subfolders (docs/, scripts/, scratch/, data/, src/), and all required Markdown and config files (.gitignore, backlog.md, docs/<project>_artifacts_index.md, docs/<project>_handoff.md, scripts/<project>_scripts_index.md). Use when starting a new project, after approving a /kickoff_eng_review design, or when opening an existing project folder that is missing its git repo or required continuity files. Not for pre-code architecture design (use /kickoff_eng_review first).
+argument-hint: "<project> [goal]"
 ---
 
 You are executing **Project Scaffold Creation (`/create_project`)** under `AGENTS.core.md` (`N1`, `N3`, `N4`, `N11`), `rules/30_artifacts.md`, `rules/40_workspace.md`, and `rules/60_multi-agent.md`.

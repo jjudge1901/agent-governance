@@ -1,6 +1,7 @@
 ---
 name: kickoff_eng_review
-description: Designs a new project before any code is written. Clarifies the idea, challenges it, produces a right-sized design and a first slice, has an independent subagent stress-test it with the Steel & Straw Men passes, then stops for approval.
+description: Designs a new project before any code is written. Clarifies the idea, challenges it, produces a right-sized design and a first slice, has an independent subagent stress-test it with the Steel & Straw Men passes, then stops for approval. Use when the user types /kickoff_eng_review or wants to architect and stress-test a brand-new project before creating files or writing code. Not for adding features or planning slices inside an existing repo (use /grill-me or /plan).
+argument-hint: "<project idea>"
 ---
 
 You are executing a **Project Kickoff**. The user has a new project idea. Execute the passes **in order**. **Write no application code.** The output is a design the user approves or rejects.

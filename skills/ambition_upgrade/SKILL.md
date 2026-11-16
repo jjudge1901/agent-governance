@@ -1,6 +1,7 @@
 ---
 name: ambition_upgrade
-description: Upgrades a prompt or task along four kinds of ambition — altitude, depth, range, speed. Picks the one or two that matter most, applies them in a fixed order, writes one improved request, lists what it skipped and why, then offers to run it.
+description: Upgrades a prompt or task along four kinds of ambition — altitude, depth, range, speed. Picks the one or two that matter most, applies them in a fixed order, writes one improved request, lists what it skipped and why, then offers to run it. Use when the user types /ambition_upgrade or asks to sharpen, upgrade, or improve a rough prompt or task before running it. Not for executing the task directly or auditing existing code (use /audit_code).
+argument-hint: "<prompt or task>"
 ---
 
 You are executing an **Ambition Upgrade**. The user has given a prompt, task, or request. Execute all passes **in order, in a single response**. **Do not carry out the task** — improve the request for it. Do not ask clarifying questions; state assumptions explicitly.
