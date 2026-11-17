@@ -1,11 +1,12 @@
 ---
 paths:
   - "**/*.md"
+  - "**/docs/mockups/*"
 ---
 
 # Artifact and Continuity Rules
 
-Agent Operating Contract v8.1. Loads on markdown work. Assumes `AGENTS.core.md`.
+Agent Operating Contract v8.1. Loads on markdown and mockup work. Assumes `AGENTS.core.md`.
 
 ---
 
@@ -15,8 +16,7 @@ Agent Operating Contract v8.1. Loads on markdown work. Assumes `AGENTS.core.md`.
 project_topic_type.md
 ```
 
-**Underscore separates the three fields. Hyphen joins words inside a field.** That
-grammar is what lets a topic be specific without the name getting long:
+**Underscore separates fields; hyphen joins words inside a field:**
 
 ```
 switchboard_sqlite-migration_plan.md
@@ -26,26 +26,27 @@ cma_oak4-enclosure_handoff.md
 governance_adherence_tests.md
 ```
 
-- **project** — one lowercase token, stable across the project's life
-- **topic** — as specific as it needs to be, hyphen-joined
-- **type** — one of exactly these eleven:
+- **project** — one stable lowercase token
+- **topic** — specific, hyphen-joined (optional only on `{project}_handoff.md`, §5)
+- **type** — one of eleven `.md` types:
   `plan` `tasks` `log` `notes` `handoff` `index` `corrections` `review` `spec`
   `decisions` `tests`
 
 Checkable:
 `^[a-z0-9]+(_[a-z0-9-]+)?_(plan|tasks|log|notes|handoff|index|corrections|review|spec|decisions|tests)\.md$`
 
-**The topic field is optional for per-project singletons** — `{project}_handoff.md`
-(§5). Everything else carries all three fields.
+**Visual mockups** — companion visual mockups live at
+`docs/mockups/{project}_{topic}_mockup.<html|svg|png>` (prefer single-file
+`.html`/`.svg`; checkable: `^docs/mockups/[a-z0-9]+_[a-z0-9-]+_mockup\.(html|svg|png)$`).
+Non-`.md` mockups are exempt from §2–§3 YAML frontmatter and Revision history
+tables — `git log` and §4 hold their history and status.
 
-**No version or status in the filename.** Git holds history, the frontmatter holds
-current status, the artifact index holds the register. A fact maintained in four
-places drifts in three of them. The one exception is a deliberately frozen snapshot
-— append `_v02` and say in the revision history why it was frozen.
+**No version or status in the filename.** Git holds history, frontmatter holds
+status, the index holds the register (a fact in four places drifts in three).
+Exception: frozen snapshot — append `_v02` and log why in revision history.
 
-**Banned outright**, whatever a platform's planning mode proposes as a default:
-`implementation_plan.md`, `task.md`, `walkthrough.md`, `notes.md`,
-`session_log.md`. A bare type with no project and topic is not a name.
+**Banned outright** (platform defaults with no project/topic):
+`implementation_plan.md`, `task.md`, `walkthrough.md`, `notes.md`, `session_log.md`.
 
 Files in `scratch/` are exempt. Code, scripts and config keep plain `snake_case` —
 this scheme is for artifacts.
@@ -57,8 +58,8 @@ this scheme is for artifacts.
 
 ## 2. Artifact header (REQUIRED)
 
-Every artifact opens with this block. It is what lets a plan written in one tool be
-picked up in another without re-reading the whole file:
+Every `.md` artifact opens with this block so another tool can pick it up without
+re-reading the whole file:
 
 ```yaml
 ---
@@ -74,12 +75,11 @@ r_id:    R4                  # the run that last touched it
 ---
 ```
 
-The first three fields reconstruct the filename, so a renamed or copied file can
-still be placed. Status lives here and only here — never in the filename.
+The first three fields reconstruct the filename. Status lives here — never in the filename.
 
 ## 3. Revision history (REQUIRED)
 
-Every artifact ends with its own changelog. Append, never rewrite:
+Every `.md` artifact ends with its own changelog. Append, never rewrite:
 
 | Version | Date | Tool | R## | Change |
 |---|---|---|---|---|
@@ -91,14 +91,13 @@ A version bump without a row is an incomplete edit.
 
 ## 4. Artifact Index (REQUIRED)
 
-Each project keeps `{project}_artifacts_index.md`:
+Each project keeps `docs/{project}_artifacts_index.md`:
 
 | Artifact | Type | Status | Version | R## | Summary |
 |---|---|---|---|---|---|
 
-Update on creation and on every change. **Never delete a row** — mark it `superseded`.
-The index is the register of what exists; the session log is the diary of what
-happened. Different artifacts, both kept.
+Update on creation and every change, including 1 row per companion visual mockup in
+`docs/mockups/` (`Type` = `mockup`). **Never delete a row** — mark it `superseded`.
 
 ---
 
@@ -132,6 +131,5 @@ Goal / State (N4) / Files / Next step / Blocked by / Do not: <1 line per key>
 ## 6. Versioning (REQUIRED)
 
 Never overwrite an artifact without a commit behind it — git is the version
-history (N1). Bump `version` in the frontmatter and add the revision-history row.
-A separate file is created only for a deliberately frozen snapshot. Decisions and tradeoffs
-are logged where the work lives, not in chat.
+history (N1). Bump `version` in frontmatter and add the revision-history row (only
+frozen snapshots create a separate file). Log decisions and tradeoffs in the repo, not chat.

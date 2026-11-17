@@ -3,7 +3,10 @@
 validate_pass.py - post-run check for agent edits.
 
 Compares the working tree against git HEAD and fails on the damage patterns
-that agents actually produce. Run after every pass; paste the output.
+that agents actually produce (encoding, mojibake, prose punctuation loss,
+dropped flags/@me: comments, unverified [x] flips, handoff schema, and
+docs/mockups/{project}_{topic}_mockup.<html|svg|png> validation; updated R1).
+Run after every pass; paste the output.
 
     python validate_pass.py                 # all tracked files changed vs HEAD
     python validate_pass.py docs/roles.md   # specific files
@@ -30,6 +33,8 @@ CLAIMS = re.compile(r"\b(verified|tested|confirmed|validated)\b", re.I)
 NO_CLAIM_LINT = ["AGENTS.md", "AGENTS.core.md", "*/rules/*.md", "rules/*.md",
                  "*/reference/*.md", "reference/*.md"]
 CHECK_ITEM = re.compile(r"^\s*[-*]\s*\[([ xX~])\]\s*(.+?)\s*$")
+MOCKUP_NAME = re.compile(r"^[a-z0-9]+_[a-z0-9-]+_mockup\.(html|svg|png)$")
+PNG_SIG = b"\x89PNG\r\n\x1a\n"
 
 fails, warns = [], []
 
@@ -40,7 +45,8 @@ def git(*args):
 
 
 def baseline(path):
-    raw = git("show", f"HEAD:{path}")
+    git_path = path.replace("\\", "/")
+    raw = git("show", f"HEAD:{git_path}")
     return raw.decode("utf-8", errors="replace") if raw is not None else None
 
 
@@ -78,8 +84,26 @@ def count_unanswered(text):
 def check(path, terms):
     # This file defines the mojibake and comment markers it looks for; scanning it
     # reports every literal as damage.
-    if pathlib.PurePath(path).name == pathlib.PurePath(__file__).name:
+    parts = pathlib.PurePosixPath(path.replace("\\", "/")).parts
+    name = parts[-1] if parts else ""
+    suffix = pathlib.PurePosixPath(name).suffix.lower()
+    if name == pathlib.PurePath(__file__).name:
         return
+
+    in_mockups = any(parts[i:i + 2] == ("docs", "mockups") for i in range(len(parts) - 2))
+    if in_mockups and name != ".gitkeep":
+        direct_child = len(parts) >= 3 and parts[-3:-1] == ("docs", "mockups")
+        if not (direct_child and MOCKUP_NAME.match(name)):
+            fails.append(f"{path}: visual mockup in docs/mockups/ must match "
+                         f"docs/mockups/{{project}}_{{topic}}_mockup.<html|svg|png>")
+
+    if suffix == ".png":
+        data = pathlib.Path(path).read_bytes()
+        if not data.startswith(PNG_SIG):
+            fails.append(f"{path}: invalid PNG header (expected 8-byte PNG signature)")
+        return
+
+    is_non_md_mockup = suffix in (".html", ".svg")
     now, decode_err = read_now(path)
     if decode_err:
         fails.append(f"{path}: not valid UTF-8 -> {decode_err}")
@@ -110,18 +134,19 @@ def check(path, terms):
         warns.append(f"{path}: no git baseline (new or untracked) - counts only")
         old = ""
 
-    for term in terms:
-        a, b = old.count(term), now.count(term)
-        if old and a != b:
-            fails.append(f"{path}: '{term}' {a} -> {b} ({b - a:+d})")
+    if not is_non_md_mockup:
+        for term in terms:
+            a, b = old.count(term), now.count(term)
+            if old and a != b:
+                fails.append(f"{path}: '{term}' {a} -> {b} ({b - a:+d})")
 
-    is_handoff = pathlib.PurePath(path).name.endswith("_handoff.md")
-    if not is_handoff:
-        for name, ch in PUNCT.items():
+    is_handoff = name.endswith("_handoff.md")
+    if not is_handoff and not is_non_md_mockup:
+        for name_p, ch in PUNCT.items():
             a, b = old.count(ch), now.count(ch)
             if a and b < a:
-                fails.append(f"{path}: {name} {a} -> {b} ({b - a:+d})")
-    elif "## Current State" in now or "## Locked Decisions" in now:
+                fails.append(f"{path}: {name_p} {a} -> {b} ({b - a:+d})")
+    elif is_handoff and ("## Current State" in now or "## Locked Decisions" in now):
         for req in ("## Current State", "Goal:", "State:", "Files:",
                     "Next step:", "Blocked by:", "Do not:",
                     "## Locked Decisions", "## Corrections"):
@@ -140,6 +165,9 @@ def check(path, terms):
     if unanswered:
         warns.append(f"{path}: {len(unanswered)} unanswered @me: comment(s) at line(s) "
                      f"{', '.join(map(str, unanswered[:10]))} - goes in Open flags")
+
+    if is_non_md_mockup:
+        return
 
     was, is_ = checklist(old), checklist(now)
     flipped = sorted(line for item, (st, line) in is_.items()
@@ -162,6 +190,8 @@ def check(path, terms):
 
 
 def main():
+    fails.clear()
+    warns.clear()
     # Findings quote the document, so output carries whatever the document does -
     # em dashes, arrows, accents. A Windows console defaults to cp1252 and raises
     # UnicodeEncodeError mid-print, killing the run before the summary line and

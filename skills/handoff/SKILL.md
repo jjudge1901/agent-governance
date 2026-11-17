@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: Packages current project state, settled decisions, and user corrections into docs/{project}_handoff.md and outputs a copy-paste resume prompt. Use when ending a session, switching between Antigravity, Claude Code, or Codex, or handing a 3-strike blocker to another tool and back.
+description: Packages current project state, settled decisions, user corrections, and promoted session artifacts/mockups into docs/{project}_handoff.md and docs/, then outputs a copy-paste resume prompt. Use when ending or archiving a session, switching between Antigravity, Claude Code, or Codex, or handing a 3-strike blocker to another tool and back.
 ---
 
 You are executing a **Project Handoff**. Update or create the project's single continuity file (`docs/{project}_handoff.md`) by running all passes **in order**. Do not summarize only in chat — what is not written to `docs/{project}_handoff.md` is lost at compaction or tool switch.
@@ -17,18 +17,38 @@ You are executing a **Project Handoff**. Update or create the project's single c
 
 1. Identify the active project root (`~/.gemini/projects/<project>/`) and target `docs/{project}_handoff.md`.
 2. Run a system clock command (`date +"%F %H:%M"` or `Get-Date -Format "yyyy-MM-dd HH:mm"`) to get the real timestamp — never guess the date or time from memory.
-3. If `docs/{project}_handoff.md` already exists, read the entire file first (`20_documents.md` §1) so existing `## Locked Decisions` and `## Corrections` are preserved verbatim.
+3. If `docs/{project}_handoff.md` already exists, read the entire file first (`20_documents.md` §1) so existing `## Locked Decisions` and `## Corrections` are preserved verbatim, and read `docs/{project}_artifacts_index.md` if not already read in this session.
 4. If `docs/{project}_handoff.md` (or the project's `.git/`, `backlog.md`, `docs/{project}_artifacts_index.md`, or `scripts/{project}_scripts_index.md` scaffold) does not exist yet, run `/create_project <project>` (`skills/create_project/SKILL.md`) in Retrofit Mode to initialize the missing scaffold and register `docs/{project}_handoff.md` in `docs/{project}_artifacts_index.md` (`30_artifacts.md` §4).
 
 ---
 
-## Pass 2 — Append Unlogged Decisions & Corrections 📌
+## Pass 2 — Unpromoted Session Artifact Sweep 🧹
+
+Before modifying `docs/{project}_handoff.md` or overwriting `## Current State`, check whether this chat produced keeper outputs that have not yet been promoted into git-tracked `docs/` (making chat archiving lossless without tracking fragile local Chat IDs):
+
+1. Inspect all three session-output sources against `docs/` and `docs/{project}_artifacts_index.md`:
+   - **Session folder (`~/.gemini/antigravity/brain/<conversation-id>/`, when in Antigravity):** user-created files, **excluding** `.system_generated/` and `browser_sandbox/`.
+   - **Inline `generative_ui` HTML mockups:** interactive HTML/SVG widgets rendered inline in the chat that have not yet been saved under `docs/mockups/`.
+   - **Project `scratch/` deliverables (`~/.gemini/projects/<project>/scratch/`):** deliverables created in `scratch/`, **excluding** `.gitkeep` and `*.backup` safety copies (`20_documents.md` §2).
+2. Never record local `<conversation-id>` or `antigravity/brain/...` paths in `docs/{project}_handoff.md` as the permanent home of keeper work (`60_multi-agent.md` §1, §8).
+3. **If any unpromoted session outputs exist:** stop immediately (`AGENTS.core.md` §2 — never build past a question) and ask via native Markdown listing each candidate and its proposed repo destination (`docs/{project}_{topic}_{type}.md` for Markdown artifacts, or `docs/mockups/{project}_{topic}_mockup.<html|svg|png>` preferring single-file `.html`/`.svg` per `30_artifacts.md` §1):
+
+### [DECISION NEEDED] Which session outputs should be promoted to `docs/` before archiving this chat?
+- **A) (Recommended) Promote keepers & discard throwaways —** save approved keepers to `docs/` or `docs/mockups/`, add 1 row per keeper in `docs/{project}_artifacts_index.md` (`Type` = `mockup` for visual mockups; non-`.md` mockups skip §2–§3 frontmatter and revision tables), link settled UI mockups in `## Locked Decisions`, and leave throwaways unpromoted.
+- **B) Discard all as throwaways —** leave session-only outputs unpromoted (never deleting files inside `antigravity/brain/<conversation-id>/` per `N3` / `40_workspace.md` §2) and finish updating `docs/{project}_handoff.md`.
+- **C) Other:** ________________________________________
+
+4. **Once resolved (or immediately when zero unpromoted session outputs exist):** promote any approved keepers into `docs/` + `docs/{project}_artifacts_index.md`, then proceed to Pass 3.
+
+---
+
+## Pass 3 — Append Unlogged Decisions & Corrections 📌
 
 Audit the current conversation since the last handoff update and append any missing entries (1 single line per item, never multi-line prose):
 
-1. **`## Locked Decisions`** — Append every design choice, scope boundary, or rejected option settled in this session:
+1. **`## Locked Decisions`** — Append every design choice, scope boundary, or rejected option settled in this session (linking any settled UI mockups at `docs/mockups/{project}_{topic}_mockup.<html|svg|png>`):
    ```markdown
-   - [YYYY-MM-DD] | R## | <what was decided and why> | <what was ruled out and why>
+   - [YYYY-MM-DD] | R## | <what was decided and why, including docs/mockups/... link if applicable> | <what was ruled out and why>
    ```
 2. **`## Corrections`** — Append every user correction or redirection from this session:
    ```markdown
@@ -38,7 +58,7 @@ Audit the current conversation since the last handoff update and append any miss
 
 ---
 
-## Pass 3 — Overwrite `## Current State` In Place 🔄
+## Pass 4 — Overwrite `## Current State` In Place 🔄
 
 Replace the `## Current State` block at the top of `docs/{project}_handoff.md` with the current run ID, system timestamp, tool name (`antigravity`, `claude-code`, or `codex`), and all six required keys:
 
@@ -57,7 +77,7 @@ Do not:     <anything the next agent must not touch, and why>
 
 ---
 
-## Pass 4 — Check & Output Resume Prompt ✅
+## Pass 5 — Check & Output Resume Prompt ✅
 
 1. Run `python scripts/validate_pass.py` (if present in the repo) and `git status --short`, and paste both outputs verbatim.
 2. Output a ready-to-paste **Resume Prompt** in a fenced code block so the user can start the next chat or switch tools in one copy-paste:
