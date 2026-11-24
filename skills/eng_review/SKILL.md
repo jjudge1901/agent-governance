@@ -1,6 +1,7 @@
 ---
 name: eng_review
-description: Designs a new project or a mid-project feature/architectural upgrade before any code is written. Clarifies context, challenges the approach, produces a right-sized design and first slice, has an independent subagent stress-test it with the Steel & Straw Men passes, then stops for approval. Use before building a new project or adding a multi-file improvement to an existing repository.
+description: Designs a new project or a mid-project feature/architectural upgrade before any code is written. Clarifies context, challenges the approach, produces a right-sized design and first slice, has an independent subagent stress-test it with the Steel & Straw Men passes, then stops for approval. Use when the user types /eng_review or wants to architect and stress-test a brand-new project or a multi-component upgrade in an existing repository before writing code. Not for sharpening a rough prompt first (use /ambition_upgrade) or auditing existing bugs (use /audit_code).
+argument-hint: "<project or feature idea>"
 ---
 
 You are executing an **Engineering Review (`/eng_review`)**. Execute the passes **in order**. **Write no application code.** The output is a design the user approves or rejects.

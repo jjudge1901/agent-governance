@@ -1,6 +1,7 @@
 ---
 name: handoff
-description: Packages current project state, settled decisions, user corrections, and promoted session artifacts/mockups into docs/{project}_handoff.md and docs/, then outputs a copy-paste resume prompt. Use when ending or archiving a session, switching between Antigravity, Claude Code, or Codex, or handing a 3-strike blocker to another tool and back.
+description: Packages current project state, settled decisions, user corrections, and promoted session artifacts/mockups into docs/{project}_handoff.md and docs/, then outputs a copy-paste resume prompt. Use when ending or archiving a session, switching between Antigravity, Claude Code, or Codex, or handing a 3-strike blocker to another tool and back. Not for interactive post-mortem interviews or root-cause analysis (use /aar).
+argument-hint: "[blocker | resolved]"
 ---
 
 You are executing a **Project Handoff**. Update or create the project's single continuity file (`docs/{project}_handoff.md`) by running all passes **in order**. Do not summarize only in chat — what is not written to `docs/{project}_handoff.md` is lost at compaction or tool switch.

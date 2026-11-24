@@ -1,6 +1,7 @@
 ---
 name: deepen_project
-description: Makes a prompt or task deeper, not bigger. Names what a top professional would do that wasn't asked for, the rawest material they would start from, the methods and tools they would use, and what outside evidence would show the result is right — then rewrites the request to ask for exactly that.
+description: Makes a prompt or task deeper, not bigger. Names what a top professional would do that wasn't asked for, the rawest material they would start from, the methods and tools they would use, and what outside evidence would show the result is right — then rewrites the request to ask for exactly that. Use when the user types /deepen_project or asks for a depth-only rewrite of a prompt without changing its altitude, range, or speed. Not for multi-axis prompt upgrades (use /ambition_upgrade) or executing the task directly.
+argument-hint: "<prompt or task>"
 ---
 
 You are executing a **Prompt Deepening**. The user has given a prompt, task, or request. Execute all passes **in order, in a single response**. **Do not carry out the task** — improve the request for it. Do not ask clarifying questions; state assumptions explicitly.

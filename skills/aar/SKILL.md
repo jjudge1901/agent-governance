@@ -1,6 +1,7 @@
 ---
 name: aar
-description: Conducts an evidence-grounded After-Action Review (AAR) of an LLM/coding-agent session using MIT Lincoln Lab's AAE framework and Army TC 7-0.1. In an active task chat, auto-launches a new review window via agentapi new-conversation in <= 2 lines; in the review window, opens immediately with 3 open-ended intake questions (< 5s, no session-spine dump) before running a targeted forensic/recurrence scan and adaptive /grill-me interview that routes findings into docs/{project}_handoff.md (Locked Decisions / Corrections only), backlog.md, specs, or staged contract rules.
+description: Conducts an evidence-grounded After-Action Review (AAR) of an LLM/coding-agent session using MIT Lincoln Lab's AAE framework and Army TC 7-0.1. In an active task chat, auto-launches a new review window via agentapi new-conversation in <= 2 lines; in the review window, opens immediately with 3 open-ended intake questions (< 5s, no session-spine dump) before running a targeted forensic/recurrence scan and adaptive /grill-me interview that routes findings into docs/{project}_handoff.md (Locked Decisions / Corrections only), backlog.md, specs, or staged contract rules. Use when the user types /aar or asks to review a session, post-mortem a recurring bug, or capture lessons after a milestone or 3-strike stop. Not for routine end-of-session state checkpoints (use /handoff).
+argument-hint: "[focus]"
 ---
 
 You are executing an **After-Action Review (AAR)** grounded in MIT Lincoln Laboratory's After-Action Explanation (`AAE`, 2025) framework, Army `TC 7-0.1`, and `AGENTS.core.md`.

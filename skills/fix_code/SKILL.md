@@ -1,6 +1,8 @@
 ---
 name: fix_code
-description: Fixes problems one at a time, each proven by a test and committed on its own. Takes an audit finding ID, a bug description, or "all" to work through an /audit_code report fix by fix without stopping between them.
+description: Fixes problems one at a time, each proven by a test and committed on its own. Takes an audit finding ID, a bug description, or "all" to work through an /audit_code report fix by fix without stopping between them. Use when the user explicitly types /fix_code to fix an /audit_code finding or a reproducible bug with a test and atomic git commit. Not for read-only codebase audits or vague cleanup requests (use /audit_code first).
+argument-hint: "<finding ID | bug | all>"
+disable-model-invocation: true
 ---
 
 You are executing a **Test-Proven Fix**. The user has given one of the inputs below. Execute the passes **in order**. Change only what the fix needs.

@@ -1,6 +1,7 @@
 ---
 name: audit_code
-description: Read-only audit of an existing codebase through one lens — general, crash, perf, structure, security, or all. Maps the code, finds problems with file:line and tool evidence, ranks them, and writes a report that /fix_code works from.
+description: Read-only audit of an existing codebase through one lens — general, crash, perf, structure, security, or all. Maps the code, finds problems with file:line and tool evidence, ranks them, and writes a report that /fix_code works from. Use when the user types /audit_code or asks to audit, review, or find bugs, crashes, performance bottlenecks, dead code, or security flaws in an existing repo. Not for fixing bugs or editing source code (use /fix_code).
+argument-hint: "[path] [lens]"
 ---
 
 You are executing a **Read-Only Code Audit**. The user has named a project (default: the current working directory) and optionally a lens. Execute all passes below **in order**. **Do not modify any file except the report.** Do not install anything without asking.
