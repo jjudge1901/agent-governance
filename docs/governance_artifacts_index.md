@@ -3,11 +3,11 @@ project: governance
 topic:   artifacts
 type:    index
 status:  active
-version: "23"
+version: "24"
 created: 2026-09-04
-updated: 2026-11-17
+updated: 2026-11-24
 tool:    antigravity
-r_id:    R1
+r_id:    R5
 ---
 
 # Artifact Index
@@ -28,7 +28,7 @@ put right. The handoffs are the diary of what happened. Different artifacts, all
 | `docs/governance_tool-workflow_spec.md` | spec | active | 03 | R10 | Contract-load mechanics for each tool (updated for v8.0 7 rules + 9 skills), the Cowork promotion protocol, and where files belong — **superseded as the workflow by `rules/60_multi-agent.md`**; its "only Claude Code has a shell" premise was corrected at v02 |
 | `docs/governance_v7-buildout_handoff.md` | handoff | superseded | 01 | R8* | The v4.0 → v7.2 rewrite: rationale, verified results, known gaps, requirements never implemented — **superseded as live project handoff by `docs/governance_handoff.md`** |
 | `docs/governance_corrections.md` | corrections | superseded | 03 | R10 | Corrections log — four entries backfilled from 2026-09-04; three from 2026-10-22 sharing one pattern (scope narrowed on an assumption) — **merged into `docs/governance_handoff.md` in v8.0** |
-| `docs/governance_artifacts_index.md` | index | active | 23 | R1 | This file |
+| `docs/governance_artifacts_index.md` | index | active | 24 | R5 | This file |
 | `governance_word-export_handoff.md` | handoff | active | 02 | R1* | Word export rework, four open decisions, exporter CLI reference |
 | `traps/governance_adherence_tests.md` | tests | active | 02 | R9 | Fourteen traps mapped to N1–N11 (scoring template updated to v8.0). 13 of 14 run 2026-09-30 against v7.4, all PASS; T12 never run |
 | `traps/governance_trap-harness_spec.md` | spec | active | 01 | R7* | Prompt that makes Antigravity run the trap suite via subagents |
@@ -38,7 +38,7 @@ put right. The handoffs are the diary of what happened. Different artifacts, all
 | `docs/governance_multi-agent-workflow_plan.md` | plan | draft | 08 | R27 | Antigravity + Claude Code workflow — RACI, one-owner-per-file, six-phase cycle, handoff protocol. Authored in Antigravity; moved here 2026-10-02 out of a session folder. **Open gaps:** Cowork absent, no path discipline, no session boundaries |
 
 | `docs/governance_skill-toolkit_handoff.md` | handoff | superseded | 02 | R10 | The six skills in `skills/`: what each does, design decisions, Deepen vs Ambition head-to-head, install locations, and the session handoff — **superseded as live project handoff by `docs/governance_handoff.md`** |
-| `scripts/governance_scripts_index.md` | index | active | 04 | R1 | The script inventory `40_workspace.md` §4 requires — five scripts (`build_agents.py`, `deploy_LLM_contract.py` with v8.1 Antigravity plugin rules + skill deployment across 35 targets, `validate_pass.py` with v8.0 handoff and `docs/mockups/` mockup checks, `what_changed.py`, `export_to_word.py`), what each does, which to reach for, and why `what_changed.py` is new rather than a flag |
+| `scripts/governance_scripts_index.md` | index | active | 05 | R5 | The script inventory `40_workspace.md` §4 requires — five scripts (`build_agents.py`, `deploy_LLM_contract.py` with v8.1 Antigravity plugin rules + skill deployment across 35 targets + `RETIRED_SKILLS` pruning, `validate_pass.py` with v8.0 handoff and `docs/mockups/` mockup checks, `what_changed.py`, `export_to_word.py`), what each does, which to reach for, and why `what_changed.py` is new rather than a flag |
 | `docs/governance_handoff.md` | handoff | active | 01 | R10 | Single project continuity file dogfooding the unified v8.0 handoff schema (`Current State` with `Goal` and `Files`, `Locked Decisions`, and `Corrections`) |
 | `docs/governance_handoff-protocol_plan.md` | plan | active | 09 | R10 | Specification for Contract v8.0 (applied, verified, and deployed): unified single-file `docs/{project}_handoff.md` schema, Turn-1 (`R1`) Session Intake Gate & zero-read cold start, 3-line `/aar` contract hook, `/create_project` 5-subfolder scaffold + retrofit skill, `deploy_LLM_contract.py` multi-machine skill deployment (`skills/*/SKILL.md`), `validate_pass.py` exemptions, and `/handoff` + `/aar` + `/create_project` skill specs |
 
@@ -105,3 +105,4 @@ but registered here because nothing else lists them:
 | 21 | 2026-11-01 | antigravity | R10 | Updated frontmatter `status: superseded` in `docs/governance_corrections.md` (`v03`) and `docs/governance_skill-toolkit_handoff.md` (`v02`), updated `docs/governance_tool-workflow_spec.md` (`v03`) to `v8.0`, and updated `docs/governance_handoff-protocol_plan.md` (`v09`) title and portable paths |
 | 22 | 2026-11-11 | antigravity | R5 | Updated `scripts/governance_scripts_index.md` row to `03` (`R5`) after shipping Contract v8.1 (`~/.gemini/config/plugins/agent-governance/` rule bundle + open-workspace Turn-1 fast path, 35 targets) |
 | 23 | 2026-11-17 | antigravity | R1 | Updated `scripts/governance_scripts_index.md` row to `04` (`R1`) after adding `docs/mockups/` visual mockup partitioning (`30_artifacts.md`), `/handoff` Unpromoted Session Artifact Sweep, and `validate_pass.py` mockup checks + `tests/` |
+| 24 | 2026-11-24 | antigravity | R5 | Updated `scripts/governance_scripts_index.md` row to `05` (`R5`) after adding two-mode mid-project support to `ambition_upgrade` and `eng_review` (renamed from `kickoff_eng_review`) and `RETIRED_SKILLS` pruning to `deploy_LLM_contract.py` |

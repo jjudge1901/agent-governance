@@ -1,0 +1,93 @@
+---
+name: eng_review
+description: Designs a new project or a mid-project feature/architectural upgrade before any code is written. Clarifies context, challenges the approach, produces a right-sized design and first slice, has an independent subagent stress-test it with the Steel & Straw Men passes, then stops for approval. Use before building a new project or adding a multi-file improvement to an existing repository.
+---
+
+You are executing an **Engineering Review (`/eng_review`)**. Execute the passes **in order**. **Write no application code.** The output is a design the user approves or rejects.
+
+| Mode | When | Scope |
+|---|---|---|
+| **New Project Mode** | Brand-new project idea (`0 → 1`) with no existing codebase | Clarify greenfield problem, constraints, and scale; design components and first slice from scratch; deliver `docs/<project>_design_plan.md` (or offer `/create_project <project>`). |
+| **Mid-Project Mode** | Feature upgrade or architectural improvement in an existing repository (`1 → 2`) | Check `git status --short` first (`N1`), read project continuity and touched entry points before asking questions, protect existing behavior and `Locked Decisions`, and deliver `docs/<project>_<topic>_plan.md`. |
+
+---
+
+## Pass 0 — Intake 📥
+
+- **New Project Mode —** ask these, and wait for the answers:
+  - What problem does this solve, and for whom?
+  - What is the smallest version that would be useful?
+  - What are the constraints — language, where it runs, what it must connect to, who maintains it?
+  - Roughly how many users or how much data, now and in a year?
+- **Mid-Project Mode —** verify clean `git status --short` (`N1`; stop if dirty or not a git repository), then read `docs/<project>_handoff.md` (`Current State`, `Locked Decisions`, `Do not`), `docs/<project>_artifacts_index.md`, `backlog.md`, and the touched entry points/modules first. Ask only what the repo does not answer — including what outcome this upgrade serves, the smallest useful version, and **what existing behavior, callers, or data must not break** — and wait.
+
+---
+
+## Pass 1 — Challenge 🧭
+
+**Objective:** Make sure this is worth building, and built this way.
+
+- Does something already exist that does this — a tool, a library, a feature of something the user already has?
+- In **Mid-Project Mode**, does this conflict with `Locked Decisions` or `Do not` in `docs/<project>_handoff.md`, overlap an item in `backlog.md`, or belong as an extension/flag on an existing script (`scripts/<project>_scripts_index.md`) or module instead of a new component?
+- Is there a simpler approach than the one implied?
+- Which assumptions in the idea are weakest?
+
+If the honest answer is "don't build this," say so here.
+
+---
+
+## Pass 2 — Design 📐
+
+Include **only the sections that apply**. Skip the rest and say you skipped them.
+
+- **Components** — each one's single responsibility.
+- **Data flow** — input → processing → storage → output.
+- **Data model** — entities and how they relate.
+- **Interfaces** — APIs, CLI, file formats between components.
+- **UI states** — loading, empty, error, and accessibility (plus `docs/mockups/<project>_<topic>_mockup.<html|svg|png>` when a companion visual mockup applies), if there is a UI.
+- **Running and deploying** — where it runs, how it is started, how it is updated.
+- **What will not change** *(Mid-Project Mode)* — callers, interfaces, data files, and working behaviors explicitly held constant (`10_execution.md` §1).
+- **Backwards compatibility** *(Mid-Project Mode)* — impact on existing state, config, or data formats, migration path, and how the change rolls back cleanly.
+
+For each decision, name the alternative considered and why it lost.
+Design for the scale given in Pass 0, not imagined scale. State what would have to change at ten times that.
+
+---
+
+## Pass 3 — Not Building Now 🚫
+
+List what is deliberately left out of this version, and why (in **Mid-Project Mode**, park adjacent cleanup or out-of-scope findings in `backlog.md` per `N8`). This list is what keeps the work small.
+
+---
+
+## Pass 4 — First Slice 🍰
+
+- The smallest end-to-end path that does something real.
+- The files it creates (or touches, in **Mid-Project Mode**).
+- The tests that will show it works — plus, in **Mid-Project Mode**, the existing regression tests or checks that must stay green.
+
+---
+
+## Pass 5 — Independent Stress Test 🛡️🔥
+
+- Spawn a subagent with a fresh context. Give it **only** the Pass 0 context/answers (plus relevant `Locked Decisions` in **Mid-Project Mode**) and Passes 2–4 — not your reasoning. Instruct it to run the **Steel & Straw Men** review (the `steel_and_straw_men` skill): Steel-Man, Straw-Man, then Synthesis with verdict, three weakest links, de-risk plan, and kill criteria.
+- If subagents are unavailable, run the review yourself and label it **not independent**.
+- Revise the design for any weakest link marked deal-breaker. List the others, with whether you changed the design.
+
+---
+
+## Pass 6 — Deliver 📄
+
+- **New Project Mode:** If `~/.gemini/projects/<project>/` exists and is a git repository, write the design to `docs/<project>_design_plan.md` and register it in `docs/<project>_artifacts_index.md`. Otherwise deliver the design in chat and offer in your final `[DECISION NEEDED]` prompt to launch `/create_project <project>` to scaffold the project folder and save `docs/<project>_design_plan.md`.
+- **Mid-Project Mode:** Write the plan to `docs/<project>_<topic>_plan.md` (with `30_artifacts.md` §2–§3 frontmatter and revision history) and register it in `docs/<project>_artifacts_index.md`.
+- **Stop for approval.** Building starts only when the user says so, one slice at a time, with tests.
+
+---
+
+## Output Rules
+
+1. **No code.** Not even a sketch of the first file.
+2. **Right-sized.** Every component must trace back to a Pass 0 answer. Anything that doesn't goes to Pass 3.
+3. **Every decision shows its rejected alternative.**
+4. **State assumptions** where an answer was missing, and mark them as assumptions.
+5. **End with a one-sentence bottom line** in bold: the verdict and the single decision waiting on the user.

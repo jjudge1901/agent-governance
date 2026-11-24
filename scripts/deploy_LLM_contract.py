@@ -32,6 +32,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 CORE = ROOT / "AGENTS.core.md"
 RULES = sorted((ROOT / "rules").glob("*.md"))
 SKILLS = sorted((ROOT / "skills").glob("*/SKILL.md"))
+RETIRED_SKILLS = ("kickoff_eng_review",)
 MERGED = ROOT / "AGENTS.md"
 HOME = pathlib.Path.home()
 
@@ -173,6 +174,30 @@ def plan(tool, workspace):
     raise SystemExit(f"unknown tool: {tool}")
 
 
+def retired_skills(tool, workspace):
+    """Installed SKILL.md paths for retired skills that should no longer exist."""
+    if tool == "antigravity":
+        if workspace or not (HOME / ".gemini").is_dir():
+            return []
+        return [HOME / ".gemini" / "config" / "skills" / name / "SKILL.md"
+                for name in RETIRED_SKILLS]
+    if tool == "claude":
+        base = pathlib.Path(workspace) / ".claude" if workspace else HOME / ".claude"
+        if not workspace and not base.is_dir():
+            return []
+        return [base / "skills" / name / "SKILL.md" for name in RETIRED_SKILLS]
+    return []
+
+
+def remove_retired(dst):
+    """Remove a retired SKILL.md and its parent folder if now empty."""
+    dst.unlink()
+    try:
+        dst.parent.rmdir()
+    except OSError:
+        pass
+
+
 def git(*args):
     try:
         r = subprocess.run(["git", "-C", str(ROOT), *args],
@@ -210,8 +235,10 @@ def doctor():
     ag_files = plan("antigravity", None) or []
     if ag_files:
         bad_ag = [d for s, d in ag_files if want_text(s) != read(d)]
+        ret_ag = [d for d in retired_skills("antigravity", None) if d.exists()]
+        total_bad_ag = len(bad_ag) + len(ret_ag)
         print(f"              {len(ag_files)} file(s) (plugin + rules + skills) · "
-              f"{'all match the repo' if not bad_ag else str(len(bad_ag)) + ' MISSING or DRIFTED'}")
+              f"{'all match the repo' if not total_bad_ag else str(total_bad_ag) + ' MISSING, DRIFTED, or RETIRED'}")
 
     for tool in ("claude", "codex"):
         pairs = plan(tool, None)
@@ -219,8 +246,10 @@ def doctor():
             print(f"[{tool}] not installed on this machine")
             continue
         bad = [d for s, d in pairs if want_text(s) != read(d)]
+        ret = [d for d in retired_skills(tool, None) if d.exists()]
+        total_bad = len(bad) + len(ret)
         print(f"[{tool}] {len(pairs)} file(s) · "
-              f"{'all match the repo' if not bad else str(len(bad)) + ' MISSING or DRIFTED'}")
+              f"{'all match the repo' if not total_bad else str(total_bad) + ' MISSING, DRIFTED, or RETIRED'}")
     return 0
 
 
@@ -285,6 +314,17 @@ def main():
                     write(src, dst)
                     installed += 1
                     print(f"  wrote    {dst}")
+            for dst in retired_skills("antigravity", None):
+                if not dst.exists():
+                    continue
+                if args.check:
+                    drift.append(f"antigravity: {dst} RETIRED")
+                    print(f"  RETIRED  {dst}")
+                elif args.dry_run:
+                    print(f"  would remove retired {dst}")
+                else:
+                    remove_retired(dst)
+                    print(f"  removed  {dst} (retired)")
             print()
             continue
 
@@ -307,6 +347,17 @@ def main():
                 write(src, dst)
                 installed += 1
                 print(f"  wrote    {dst}")
+        for dst in retired_skills(tool, args.workspace):
+            if not dst.exists():
+                continue
+            if args.check:
+                drift.append(f"{tool}: {dst} RETIRED")
+                print(f"  RETIRED  {dst}")
+            elif args.dry_run:
+                print(f"  would remove retired {dst}")
+            else:
+                remove_retired(dst)
+                print(f"  removed  {dst} (retired)")
 
         if tool == "claude":
             md = (pathlib.Path(args.workspace) if args.workspace else HOME / ".claude") / "CLAUDE.md"
