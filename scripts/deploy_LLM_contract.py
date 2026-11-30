@@ -32,7 +32,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 CORE = ROOT / "AGENTS.core.md"
 RULES = sorted((ROOT / "rules").glob("*.md"))
 SKILLS = sorted((ROOT / "skills").glob("*/SKILL.md"))
-RETIRED_SKILLS = ("kickoff_eng_review",)
+RETIRED_SKILLS = ("kickoff_eng_review", "deepen_project")
 MERGED = ROOT / "AGENTS.md"
 HOME = pathlib.Path.home()
 

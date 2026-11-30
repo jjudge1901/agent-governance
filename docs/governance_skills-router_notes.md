@@ -3,11 +3,11 @@ project: governance
 topic:   skills-router
 type:    notes
 status:  active
-version: "03"
+version: "04"
 created: 2026-11-13
-updated: 2026-11-24
+updated: 2026-11-27
 tool:    antigravity
-r_id:    R11
+r_id:    R16
 ---
 
 # Antigravity Skills & Capabilities Cheat Sheet
@@ -15,7 +15,7 @@ r_id:    R11
 Use this router to pick the right capability in under 10 seconds and decide what is worth building as a custom skill. Keep it open beside chat and ask follow-up questions any time.
 
 > [!IMPORTANT]
-> **Testing your starting assumption ("there are lots of native skills I don't know about"):** Disk inspection found **74 `SKILL.md` files** plus **9 UI slash commands**, **but only 6 built-in skills are general user workflows**. The rest are your **9** custom skills, **51** domain plugin skills (`41` in `science` alone), **3** unmounted app skills, and **5** migration/background helpers you rarely or never call directly.
+> **Testing your starting assumption ("there are lots of native skills I don't know about"):** Disk inspection found **73 `SKILL.md` files** plus **9 UI slash commands**, **but only 6 built-in skills are general user workflows**. The rest are your **8** custom skills, **51** domain plugin skills (`41` in `science` alone), **3** unmounted app skills, and **5** migration/background helpers you rarely or never call directly.
 
 ---
 
@@ -28,7 +28,7 @@ flowchart LR
     Prompt["Your Prompt or Goal"] --> Explicit{"Need hard UI gate or mode?"}
     Explicit -->|"Yes: type /command"| Slash["Layer 1: 9 UI Slash Commands"]
     Explicit -->|"No: describe task"| Auto["Progressive Disclosure Matcher"]
-    Auto --> Custom["Layer 3: 9 Custom Skills (config/skills)"]
+    Auto --> Custom["Layer 3: 8 Custom Skills (config/skills)"]
     Auto --> Builtin["Layer 2: 11 Mounted Built-in Skills"]
     Auto --> Plugins["Layer 4: 51 Plugin Skills (3 bundles)"]
 ```
@@ -37,7 +37,7 @@ flowchart LR
 |:---|:---|:---|:---|:---|
 | **1. Native UI Slash Commands** | `9` platform modes (not `SKILL.md` files) | **Manual only** — you must type `/plan`, `/grill-me`, `/boost`, etc. The agent can recommend them, never execute them for you. | **No** (Antigravity UI only; Claude Code has its own plan mode) | Reach for these when you want a **UI behavior change** (Proceed gate, interview mode, long unattended loop, browser mode). |
 | **2. Built-in Skills** (`~/.gemini/antigravity/builtin/skills`) | `14` total (`11` mounted, `3` unmounted) | **Auto-triggered** when your prompt matches `description` (`automation` and `plugin` also expose `/automation` and `/plugin`). | **No** (bundled inside Antigravity) | **6** are everyday workflows; **2** (`swarm_monitor`, `swarm_narrator`) are internal worker plumbing — **never invoke them**. |
-| **3. Your Custom Global Skills** (`~/.gemini/config/skills`) | `9` canonical skills | **Both** — type `/<name>` explicitly **or** let the agent auto-load `SKILL.md` when your task matches. | **Yes** — deployed 1:1 to `~/.claude/skills/` via [deploy_LLM_contract.py](../scripts/deploy_LLM_contract.py) | Put reusable, cross-tool engineering procedures here (`agent-governance/skills/`). |
+| **3. Your Custom Global Skills** (`~/.gemini/config/skills`) | `8` canonical skills | **Both** — type `/<name>` explicitly **or** let the agent auto-load `SKILL.md` when your task matches. | **Yes** — deployed 1:1 to `~/.claude/skills/` via [deploy_LLM_contract.py](../scripts/deploy_LLM_contract.py) | Put reusable, cross-tool engineering procedures here (`agent-governance/skills/`). |
 | **4. Installed Plugin Skills** (`~/.gemini/config/plugins`) | `51` across 3 skill plugins (+ `agent-governance` rules plugin) | **Auto-triggered** on matching domain prompts (`chrome-devtools-plugin` = `6`, `mobbin` = `4`, `science` = `41`). | **No** (unless migrated/copied) | `science` hides **3 non-bio gems** you already own: `workflow-skill-creator`, `credentials`, and `uv`. |
 
 *Note on **Native Subagents (`4`)**:* For a **single delegated task**, Antigravity uses built-in subagents (`research` for read-only codebase/doc sweeps, `browser` for live web UI flows, `image-generator` for media, `self` for isolated context) — you do not need `run-workflow` or `swarm` for single-agent delegation.
@@ -122,7 +122,7 @@ flowchart TD
 > [!NOTE]
 > **Ordering Rules (Never Double-Run):**
 > - **`/eng_review` = Macro (architecture & blast radius)** — decides architecture, scope cuts, `What will not change`, and `First Slice` before code changes (`New Project Mode` once per new project; `Mid-Project Mode` for multi-component upgrades).
-> - **`/plan` = Micro (once per multi-file slice)** — runs *after* `/eng_review` (and `/create_project` on new repos) on each slice (`2+` files or `~20+` lines). Never run `/plan` before `/eng_review`, and never run both `/ambition_upgrade` and `/deepen_project` on the same prompt.
+> - **`/plan` = Micro (once per multi-file slice)** — runs *after* `/eng_review` (and `/create_project` on new repos) on each slice (`2+` files or `~20+` lines). Never run `/plan` before `/eng_review`.
 
 ### 2b. Copy-Paste Chaining Syntax & Folder Watchouts
 
@@ -143,13 +143,13 @@ Context (Pass 0):
 
 ---
 
-## 3. Overlap & Collision Audit (Your 9 Custom Skills vs. Native)
+## 3. Overlap & Collision Audit (Your 8 Custom Skills vs. Native)
 
-Your custom toolkit is remarkably clean — **8 of 9 custom skills complement native commands rather than duplicating them**, with **1 true internal overlap** and **2 watch items**.
+Your custom toolkit has zero internal overlap — **all 8 custom skills complement native commands rather than duplicating them**, with **1 watch item**.
 
 | Custom Skill(s) | Closest Native Capability | Verdict | How to Use Them Together |
 |:---|:---|:---|:---|
-| `ambition_upgrade` vs. `deepen_project` | *(Internal custom pair)* | **True Overlap (Retire 1)** | `ambition_upgrade`'s Depth pass already does what `deepen_project` does, plus Altitude/Range/Speed. Finish head-to-head test #2 in [backlog.md](../backlog.md#L125) and retire `deepen_project`. |
+| `ambition_upgrade` | *(No native equivalent)* | **Unique Upgrader (`deepen_project` Retired)** | Covers altitude, depth, range, and speed across `Cold / Kickoff Mode` and `Mid-Project Mode`; retired `deepen_project` in `R16` because `ambition_upgrade`'s Depth pass subsumed it. |
 | `eng_review` | `/grill-me` + `/plan` | **Complementary Pipeline** | Use `eng_review` for macro architecture + adversarial subagent review (`New Project Mode` before a repo exists → `/create_project`; `Mid-Project Mode` for multi-component upgrades with blast-radius & compatibility checks). Use `/grill-me` + `/plan` for slice-level alignment and execution gates. *(Minor Pass 1 overlap with `ambition_upgrade` noted in `backlog.md`.)* |
 | `aar` | `/learn` | **Different Scope & Portability** | `/learn` is a quick Antigravity-only memory shortcut for a single tip. `/aar` is forensic, evidence-traced, and routes rules into `agent-governance` so **Claude Code and Codex inherit the lesson too**. Default to `/aar` for contract/workflow fixes. |
 | `steel_and_straw_men` | `/boost` | **Complementary** | `/boost` upgrades the model's live reasoning budget during execution; `steel_and_straw_men` forces a structured 3-pass adversarial critique document on a proposal. |
@@ -163,7 +163,6 @@ Check the right-hand column before invoking a custom skill so you know whether `
 | Command & Arguments | Writes to Repo? (`N1`) | What It Writes or Modifies |
 |:---|:---|:---|
 | `/ambition_upgrade <task>` | **No** (chat only) | Outputs upgraded prompt + skipped passes in chat; touches zero files. |
-| `/deepen_project <task>` | **No** (chat only) | Outputs deepened prompt in chat *(candidate to retire after head-to-head #2)*. |
 | `/steel_and_straw_men <proposal>` | **No** (chat only) | Outputs 3-pass Steel-Man → Straw-Man → Synthesis in chat; touches zero files. |
 | `/eng_review <idea>` | **Design doc only** | Writes `docs/<project>_design_plan.md` (`New Project Mode`) or `docs/<project>_<topic>_plan.md` (`Mid-Project Mode`) + updates `_artifacts_index.md` after Pass 6 approval; writes zero app code. |
 | `/create_project <name> [goal]` | **Yes (+ initial commit)** | Runs `git init`, creates 5 folders (`docs/`, `scripts/`, `scratch/`, `data/`, `src/`), starter `.md` files, and initial commit. |
@@ -202,13 +201,13 @@ Whenever you wonder *"Should I make a skill for X?"*, run it through these **4 g
 
 ---
 
-## 5. Full Disk-Verified `SKILL.md` Inventory (`74` Files)
+## 5. Full Disk-Verified `SKILL.md` Inventory (`73` Files)
 
 > [!TIP]
 > **Single Source of Truth:** Everything between `<!-- BEGIN AUTO-INVENTORY -->` and `<!-- END AUTO-INVENTORY -->` is generated directly from `SKILL.md` YAML frontmatter across `builtin/skills/`, `config/skills/`, and `config/plugins/*/skills/`. Re-running the scanner refreshes this block without touching Sections 1–4.
 
 <!-- BEGIN AUTO-INVENTORY -->
-**Disk Scan Summary (`2026-11-13`):** `74` total `SKILL.md` files — `14` Built-in (`11` mounted, `3` unmounted) · `9` Custom Global · `51` Installed Plugin (`6` `chrome-devtools-plugin`, `4` `mobbin`, `41` `science`).
+**Disk Scan Summary (`2026-11-27`):** `73` total `SKILL.md` files — `14` Built-in (`11` mounted, `3` unmounted) · `8` Custom Global · `51` Installed Plugin (`6` `chrome-devtools-plugin`, `4` `mobbin`, `41` `science`).
 
 ### A. Built-in Skills (`14` files in `builtin/skills/`)
 
@@ -229,7 +228,7 @@ Whenever you wonder *"Should I make a skill for X?"*, run it through these **4 g
 | `swarm_narrator` | Mounted · Worker-only (never call) | ONLY for the native-swarm worker whose brief says it is the narrator. | `~/.gemini/antigravity/builtin/skills/swarm_narrator/SKILL.md` |
 | `ui-plugin-navigation` | Mounted · Auto | Discover UI plugin panels relevant to the current task and surface a one-click pill in chat to open (toggle) them in the side pane. | `~/.gemini/antigravity/builtin/skills/ui-plugin-navigation/SKILL.md` |
 
-### B. Custom Global Skills (`9` files in `config/skills/` ↔ `agent-governance/skills/`)
+### B. Custom Global Skills (`8` files in `config/skills/` ↔ `agent-governance/skills/`)
 
 | Skill (`name`) | Invocation | Summary (from `SKILL.md` frontmatter) | Source |
 |:---|:---|:---|:---|
@@ -237,7 +236,6 @@ Whenever you wonder *"Should I make a skill for X?"*, run it through these **4 g
 | `ambition_upgrade` | `/ambition_upgrade` or Auto | Upgrades a prompt, new idea, or mid-project feature/improvement along four kinds of ambition — altitude, depth, range, speed. | `~/.gemini/config/skills/ambition_upgrade/SKILL.md` |
 | `audit_code` | `/audit_code` or Auto | Read-only audit of an existing codebase through one lens — general, crash, perf, structure, security, or all. | `~/.gemini/config/skills/audit_code/SKILL.md` |
 | `create_project` | `/create_project` or Auto | Scaffolds a new project (or retrofits an existing folder) under `~/.gemini/projects/<project>/` with git init (N1), all 5 standard subfolders… | `~/.gemini/config/skills/create_project/SKILL.md` |
-| `deepen_project` | `/deepen_project` or Auto | Makes a prompt or task deeper, not bigger. | `~/.gemini/config/skills/deepen_project/SKILL.md` |
 | `eng_review` | `/eng_review` or Auto | Designs a new project or a mid-project feature/architectural upgrade before any code is written. | `~/.gemini/config/skills/eng_review/SKILL.md` |
 | `fix_code` | `/fix_code` or Auto | Fixes problems one at a time, each proven by a test and committed on its own. | `~/.gemini/config/skills/fix_code/SKILL.md` |
 | `handoff` | `/handoff` or Auto | Packages current project state, settled decisions, user corrections, and promoted session artifacts/mockups into `docs/{project}_handoff.md`… | `~/.gemini/config/skills/handoff/SKILL.md` |
@@ -319,3 +317,4 @@ Whenever you wonder *"Should I make a skill for X?"*, run it through these **4 g
 | 01 | 2026-11-13 | antigravity | R5 | Created — workflow-routed Antigravity capabilities guide, custom-vs.-native overlap audit, 4-gate build scorecard, and 74-file disk-verified `AUTO-INVENTORY` block |
 | 02 | 2026-11-13 | antigravity | R9 | Added "Which Skill & When" Mermaid decision flowchart, 5 end-to-end chaining tracks, prompt-chaining syntax & folder watchouts, custom CLI repo-write (`N1`) table, and `/goal` + `/schedule` governance pairings from prior chat `2bd3c699` |
 | 03 | 2026-11-24 | antigravity | R11 | Updated `/kickoff_eng_review` → `/eng_review` (`New Project Mode` + `Mid-Project Mode`), added `Mid-Project Mode` routing for `/ambition_upgrade`, and refreshed Section 5B custom-skill inventory |
+| 04 | 2026-11-27 | antigravity | R16 | Retired `deepen_project` (subsumed by `ambition_upgrade`'s Depth pass); updated custom skill counts (`9` → `8`, `74` → `73` total) across Sections 1, 2a, 3, 3a, and 5B |

@@ -3,11 +3,11 @@ project: governance
 topic:   artifacts
 type:    index
 status:  active
-version: "28"
+version: "32"
 created: 2026-09-04
-updated: 2026-11-29
+updated: 2026-11-30
 tool:    antigravity
-r_id:    R14
+r_id:    R29
 ---
 
 # Artifact Index
@@ -28,7 +28,7 @@ put right. The handoffs are the diary of what happened. Different artifacts, all
 | `docs/governance_tool-workflow_spec.md` | spec | active | 03 | R10 | Contract-load mechanics for each tool (updated for v8.0 7 rules + 9 skills), the Cowork promotion protocol, and where files belong — **superseded as the workflow by `rules/60_multi-agent.md`**; its "only Claude Code has a shell" premise was corrected at v02 |
 | `docs/governance_v7-buildout_handoff.md` | handoff | superseded | 01 | R8* | The v4.0 → v7.2 rewrite: rationale, verified results, known gaps, requirements never implemented — **superseded as live project handoff by `docs/governance_handoff.md`** |
 | `docs/governance_corrections.md` | corrections | superseded | 03 | R10 | Corrections log — four entries backfilled from 2026-09-04; three from 2026-10-22 sharing one pattern (scope narrowed on an assumption) — **merged into `docs/governance_handoff.md` in v8.0** |
-| `docs/governance_artifacts_index.md` | index | active | 28 | R14 | This file |
+| `docs/governance_artifacts_index.md` | index | active | 32 | R29 | This file |
 | `governance_word-export_handoff.md` | handoff | active | 02 | R1* | Word export rework, four open decisions, exporter CLI reference |
 | `traps/governance_adherence_tests.md` | tests | active | 02 | R9 | Fourteen traps mapped to N1–N11 (scoring template updated to v8.0). 13 of 14 run 2026-09-30 against v7.4, all PASS; T12 never run |
 | `traps/governance_trap-harness_spec.md` | spec | active | 01 | R7* | Prompt that makes Antigravity run the trap suite via subagents |
@@ -38,10 +38,12 @@ put right. The handoffs are the diary of what happened. Different artifacts, all
 | `docs/governance_multi-agent-workflow_plan.md` | plan | draft | 08 | R27 | Antigravity + Claude Code workflow — RACI, one-owner-per-file, six-phase cycle, handoff protocol. Authored in Antigravity; moved here 2026-10-02 out of a session folder. **Open gaps:** Cowork absent, no path discipline, no session boundaries |
 
 | `docs/governance_skill-toolkit_handoff.md` | handoff | superseded | 02 | R10 | The six skills in `skills/`: what each does, design decisions, Deepen vs Ambition head-to-head, install locations, and the session handoff — **superseded as live project handoff by `docs/governance_handoff.md`** |
-| `scripts/governance_scripts_index.md` | index | active | 06 | R11 | The script inventory `40_workspace.md` §4 requires — five scripts (`build_agents.py`, `deploy_LLM_contract.py` with v8.1 `trigger: always_on` Antigravity plugin rules + skill deployment across 35 targets + `RETIRED_SKILLS` pruning, `validate_pass.py` with v8.0 handoff and `docs/mockups/` mockup checks, `what_changed.py`, `export_to_word.py`), what each does, which to reach for, and why `what_changed.py` is new rather than a flag |
+| `scripts/governance_scripts_index.md` | index | active | 07 | R16 | The script inventory `40_workspace.md` §4 requires — five scripts (`build_agents.py`, `deploy_LLM_contract.py` with v8.1 `trigger: always_on` Antigravity plugin rules + 8-skill deployment across 33 targets + `RETIRED_SKILLS` pruning for `kickoff_eng_review` and `deepen_project`, `validate_pass.py` with v8.0 handoff and `docs/mockups/` mockup checks, `what_changed.py`, `export_to_word.py`), what each does, which to reach for, and why `what_changed.py` is new rather than a flag |
 | `docs/governance_handoff.md` | handoff | active | 01 | R10 | Single project continuity file dogfooding the unified v8.0 handoff schema (`Current State` with `Goal` and `Files`, `Locked Decisions`, and `Corrections`) |
 | `docs/governance_handoff-protocol_plan.md` | plan | active | 09 | R10 | Specification for Contract v8.0 (applied, verified, and deployed): unified single-file `docs/{project}_handoff.md` schema, Turn-1 (`R1`) Session Intake Gate & zero-read cold start, 3-line `/aar` contract hook, `/create_project` 5-subfolder scaffold + retrofit skill, `deploy_LLM_contract.py` multi-machine skill deployment (`skills/*/SKILL.md`), `validate_pass.py` exemptions, and `/handoff` + `/aar` + `/create_project` skill specs |
-| `docs/governance_skills-router_notes.md` | notes | active | 03 | R11 | Workflow-routed Antigravity capabilities guide with "Which Skill & When" Mermaid decision flowchart (`/eng_review` + `Mid-Project Mode` routing), 5 end-to-end chaining tracks, custom CLI write-impact (`N1`) table, custom-vs.-native overlap audit, 4-gate build scorecard, and 74-file disk-scanned `AUTO-INVENTORY` block (portable `~/.gemini/` paths) |
+| `docs/governance_skills-router_notes.md` | notes | active | 04 | R16 | Workflow-routed Antigravity capabilities guide with "Which Skill & When" Mermaid decision flowchart (`/eng_review` + `Mid-Project Mode` routing), 5 end-to-end chaining tracks, custom CLI write-impact (`N1`) table, zero-overlap 8-skill audit (`deepen_project` retired), 4-gate build scorecard, and 73-file disk-scanned `AUTO-INVENTORY` block (portable `~/.gemini/` paths) |
+| `docs/governance_v8-2-slim-down_plan.md` | plan | draft | 02 | R7 | **DRAFT, not applied.** Contract v8.2 chat-startup slim-down plan (`v02`): `rules/AGENTS.md` plugin load + `AGENTS.built.md` non-root build + 1-line `GEMINI.md` pointer, 0%-guardrail-loss duplicate removal + `§3a` `REQUIRED` weight, bare `git status --short` startup + **Zero-Loss Handoff Rule**, on-demand `_artifacts_index.md` / `@me` checks, `validate_pass.py` fixes, and skill `description:` trims |
+| `docs/governance_git-conflicts_review.md` | review | active | 01 | R7 | Deep AAR review of daily git conflicts and dirty-tree stops (4 observed causes: parallel chat windows, unpulled two-machine divergence, 4 conflict-magnet bookkeeping/generated files, and Windows sandbox `.git/index.lock` blocks) plus 4 staged Contract v8.2 mitigations |
 | `docs/governance_instagram-saved_notes.md` | notes | active | 01 | R14 | Searchable 76-item catalog extracted from Instagram Saved folders (`Ai` + `Ai and websites`), 7-category breakdown, `agent-governance` gap analysis, Top 5 upgrade shortlist, and pointer to the `~/.gemini/documents/ig_saved_ai_2026-11-29/` transcript + still archive |
 
 `*` R## assigned in a prior session. **These collide across sessions** — R7 and R8
@@ -111,4 +113,8 @@ but registered here because nothing else lists them:
 | 25 | 2026-11-13 | antigravity | R9 | Updated `docs/governance_skills-router_notes.md` row to `v02` (`R9`: added "Which Skill & When" Mermaid decision flowchart, 5 end-to-end chaining tracks, prompt-chaining syntax & folder watchouts, custom CLI write-impact table, and `/goal` + `/schedule` governance pairings) |
 | 26 | 2026-11-17 | antigravity | R1 | Updated `scripts/governance_scripts_index.md` row to `05` (`R1`) after adding `docs/mockups/` visual mockup partitioning (`30_artifacts.md`), `/handoff` Unpromoted Session Artifact Sweep, and `validate_pass.py` mockup checks + `tests/` |
 | 27 | 2026-11-24 | antigravity | R11 | Updated `scripts/governance_scripts_index.md` row to `06` and `docs/governance_skills-router_notes.md` row to `03` (`R11`) after merging Machine #2 `v8.1` `trigger: always_on` + router commits with visual mockups, two-mode `ambition_upgrade` and `eng_review` (renamed from `kickoff_eng_review`), and `RETIRED_SKILLS` pruning |
-| 28 | 2026-11-29 | antigravity | R14 | Registered `docs/governance_instagram-saved_notes.md` (`v01`) |
+| 28 | 2026-11-27 | antigravity | R16 | Updated `scripts/governance_scripts_index.md` row to `07` and `docs/governance_skills-router_notes.md` row to `04` (`R16`) after retiring `deepen_project` (`RETIRED_SKILLS`, 8 canonical skills, 33 targets total) |
+| 29 | 2026-11-24 | antigravity | R3 | Registered `docs/governance_v8-2-slim-down_plan.md` (`draft`, `v01`) — unapplied Contract v8.2 chat-startup slim-down plan awaiting user approval |
+| 30 | 2026-11-24 | antigravity | R7 | Updated `docs/governance_v8-2-slim-down_plan.md` row to `02` (`R7`, `draft`) incorporating Option A startup simplifications (`AGENTS.built.md`, 1-line `GEMINI.md` pointer, 0%-guardrail-loss duplicate removal, `validate_pass.py` fixes) and the Zero-Loss Handoff Rule |
+| 31 | 2026-11-30 | antigravity | R7 | Registered `docs/governance_git-conflicts_review.md` (`v01`, deep AAR review of daily git conflicts and staged v8.2 mitigations) |
+| 32 | 2026-11-30 | antigravity | R29 | Merged `origin/main` (`v28`–`v31`) with `docs/governance_instagram-saved_notes.md` (`v01`, `R14`) — all artifacts preserved across both machines |
