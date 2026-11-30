@@ -18,7 +18,7 @@ You are executing a **Test-Proven Fix**. The user has given one of the inputs be
 
 ## Pass 0 — Preconditions 🔒
 
-- The project must be a git repository with a clean `git status`. If not, stop and report what is uncommitted.
+- The project must be a git repository with a clean `git status --short -b`. If not, stop and report what is uncommitted.
 - Find how to run the tests. If none exist, say so and offer to first write characterization tests that capture what the code does today. Without tests, "nothing broke" cannot be shown.
 
 ---
@@ -43,6 +43,7 @@ You are executing a **Test-Proven Fix**. The user has given one of the inputs be
 ## Pass 3 — Fix 🔧
 
 - Make the smallest change that removes the root cause.
+- Apply `rules/70_coding.md` (Ponytail 7-step minimization ladder, plain-English naming, loud-error defaults) — reuse existing code/stdlib/native features before adding logic or packages, and fail loudly on bad input.
 - No drive-by changes. Anything else you notice goes into the audit report as a new finding, or into `backlog.md`.
 
 ---

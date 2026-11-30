@@ -1,101 +1,22 @@
 # Workspace Rules
 
-Agent Operating Contract v8.1. Loads when creating projects, scripts, or files in
-new locations. Assumes `AGENTS.core.md`.
-
----
+Contract v8.2 · loads on projects, scripts, new locations · assumes `AGENTS.core.md`.
 
 ## 1. Project scaffold (REQUIRED)
-
-```
-projects/{project_name}/
-├── .git/        ← REQUIRED — N1, before any other write
-├── .gitignore   ← REQUIRED — ignores scratch/* (except .gitkeep), .env, *.backup
-├── backlog.md   ← REQUIRED — tech debt, bugs, out-of-scope findings
-├── docs/        ← REQUIRED — {project}_artifacts_index.md and {project}_handoff.md
-├── scripts/     ← REQUIRED — {project}_scripts_index.md (§4)
-└── scratch/, data/, src/ ← REQUIRED — tracked via .gitkeep
-```
-
-Run `/create_project <name>` (`skills/create_project/SKILL.md`) to create or retrofit
-all five folders and starter files up front so Git tracks the full layout across machines.
-
----
+Every `projects/{name}/` needs `.git/` (N1), `.gitignore` (ignoring `scratch/*` except `.gitkeep`, `.env`, `*.backup`), `backlog.md`, `docs/{name}_artifacts_index.md`, `docs/{name}_handoff.md`, `scripts/{name}_scripts_index.md`, and `scratch/`, `data/`, `src/` (`.gitkeep`). Run `/create_project <name>` to scaffold or retrofit.
 
 ## 2. Workspace layout (REQUIRED)
-
-The workspace root is the folder the tool has open — for Antigravity that is
-`~/.gemini`. Inside it:
-
-- Application code → `projects/[name]/`
-- Global utilities → `scripts/`
-- Reference material → `documents/`
-- `knowledge/` is an indexed memory bank for **retrieval only** — no code, no
-  working documents, no governance files.
-- Never write scripts, outputs, or documents to the workspace root. A cluttered
-  root is how project files get mixed into the tool's own state.
-
-**System folders — never create, edit, move, or delete anything inside them:**
-`antigravity/`, `antigravity-ide/`, `antigravity-backup/`,
-`antigravity-browser-profile/`, `config/`, `.agent/`, `.agents/`, `.claude/`,
-`.codex/`. These hold the tool's memory, logs, servers, and configuration. Treat
-every file in them as load-bearing unless the user names one explicitly.
-
-**The ban covers the tool's own state, not your work that happens to sit there.**
-A tool writes its artifacts inside its own folder — Antigravity keeps session
-documents in `antigravity/brain/<session>/`. Those are the user's documents and may
-be read and edited when the user directs it. Logs, config, memory, servers and
-anything under a `.system_generated/` path stay off limits. If you cannot tell which
-a file is, it is tool state: stop and ask.
-
-**`40_workspace.md` §2 governs what may be touched; `10_execution.md`
-§5 governs the confirmation needed to touch it.**
-
----
+Inside `~/.gemini`: code → `projects/[name]/`; global utilities → `scripts/`; exports/reference → `documents/`; `knowledge/` is **retrieval only**. Never write project files to the workspace root.
+- **System folders (never create, edit, move, or delete unless user names a file):** `antigravity/`, `antigravity-ide/`, `antigravity-backup/`, `antigravity-browser-profile/`, `config/`, `.agent/`, `.agents/`, `.claude/`, `.codex/`.
+- **Tool state vs. user work:** Session docs in `antigravity/brain/<session>/` may be read/edited when directed; logs, config, memory, servers, and `.system_generated/` are off limits. Unsure? Stop and ask. (`40_workspace.md` §2 sets boundary; `10_execution.md` §5 sets confirmation.)
 
 ## 3. Backlog protocol (REQUIRED)
-
-Out-of-scope debt, unrelated bugs and feature ideas found during execution are
-**never fixed in the same run** (N8). Append to `backlog.md` at the project root:
-
-```
-- [YYYY-MM-DD] | Bug|Feature|TechDebt | description
-```
-
-The date comes from `date +%F`. Never write a date from memory.
-
----
+Log out-of-scope bugs/debt/ideas to `backlog.md` using `date +%F`: `- [YYYY-MM-DD] | Bug|Feature|TechDebt | description` (never fix in the same run, N8).
 
 ## 4. Script reuse (REQUIRED)
-
-Agents default to writing a new script for every task. That is how a `scripts/`
-folder becomes forty near-identical files and how an unreviewed one-off ends up
-running against a source document (N2).
-
-**Before writing any script:**
-
-1. Read `scripts/{project}_scripts_index.md`, the script inventory.
-2. If an existing script does the job, or does it with a flag or a parameter,
-   **extend that one**. Extending is a Revise under the Document Change Protocol.
-3. Only if nothing fits, write a new one — and the run report must say in one line
-   which existing scripts you checked and why none fit.
-
-Every script carries a header comment: what it does, what it expects, what it
-writes, and the R## that created it. Adding a script means adding its row to the
-inventory in the same run.
-
-A script that modifies a source document is prohibited outright (N2), whether it is
-new or reused.
-
----
+Before writing a script: (1) read `scripts/{project}_scripts_index.md`; (2) extend an existing script with a flag/param (`Revise`); (3) write a new one only if none fit, and state which you checked and why. Add a header comment (does, expects, writes, R##). Update `_scripts_index.md` on create, rename, or status change. Never modify source docs with a script (N2).
 
 ## 5. Validation (REQUIRED)
-
-- `python scripts/validate_pass.py` — post-pass damage check: encoding, prose
-  replacement, dropped `[TODO]` / `[DECISION NEEDED]` markers, unanswered `@me:`
-  comments, checklist items flipped to `[x]`. Run after every pass that touched a
-  document; paste output verbatim.
-- `python scripts/build_agents.py --check` — verifies generated `AGENTS.md` matches
-  its sources. Run after editing any governance file.
-- `python scripts/deploy_LLM_contract.py --check` — verifies each tool's installed copy matches
-  the repo. Run when a rule seems not to be applying.
+- `python scripts/validate_pass.py` — post-pass check (encoding, prose, flags, `@me:`, `[x]` flips, mockups); paste verbatim.
+- `python scripts/build_agents.py --check` — verifies `AGENTS.built.md` matches sources.
+- `python scripts/deploy_LLM_contract.py --check` — verifies installed copies match repo.

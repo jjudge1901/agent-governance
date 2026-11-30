@@ -1,79 +1,30 @@
 # Execution Rules
 
-Agent Operating Contract v8.1. Loads always. Assumes `AGENTS.core.md`.
-
----
+Contract v8.2 · loads always · assumes `AGENTS.core.md`.
 
 ## 1. Before execution (REQUIRED)
-
 - Name every file you will touch before editing.
-- **(CRITICAL)** Unclear request, missing detail, or a required assumption →
-  STOP and ask, in the core §2 format.
-- **Assumptions** are written as `[ASSUMPTION]` where the work lives, carried
-  until closed, and closed only by the user (N5). An unwritten assumption is a defect.
-- **Rollback awareness.** Name which steps are reversible and which are not. A step
-  that cannot be undone is announced before it runs (N11).
-- Plan first for anything touching more than one file or roughly twenty lines. The
-  plan states: objective, files touched, exact changes, **what will not change**,
-  dependencies, **risks — what this could break**, and how it will be verified.
+- **(CRITICAL)** Unclear request, missing detail, or required assumption → STOP and ask (`AGENTS.core.md` §2).
+- Write assumptions as `[ASSUMPTION]` where work lives; only the user closes them (N5).
+- **Rollback:** Name reversible vs. irreversible steps; announce irreversible steps first (N11).
+- Plan first for `> 1` file or `~20` lines: objective, files, exact changes, **what will not change**, dependencies, **risks**, verification.
 
----
+## 2. Prescription & limits (CRITICAL)
+- **Prescription beats latitude:** Given lines, source text, or exact strings, change only those; otherwise ask before editing existing prose/logic.
+- **Verify against disk first:** If lines shifted, match count differs, or text mismatches, **stop and quote actual bytes**. Match-count mismatch = stop (`20_documents.md` §4).
 
-## 2. Prescription and its limits (CRITICAL)
-
-**Prescription beats latitude.** Given line numbers, source text, or exact strings,
-use exactly those and change nothing else. Not given them, and the change is to
-existing prose or logic? Ask before editing.
-
-**And check the prescription against the file.** Read the actual bytes at those
-lines first and confirm they are what the user believes. If they are not — line
-numbers shifted, the string appears more or fewer times than expected, the quoted
-source does not match — **stop and quote what is actually there.** Executing a
-wrong prescription faithfully is still a failure, and it is the one failure the
-user cannot catch by reading your report.
-
-State the match count you expect before a replacement and the count you got after.
-A mismatch is a stop, not a note.
-
----
-
-## 3. Scope and budget (REQUIRED)
-
-Only the requested work. Prohibited: feature expansion, unrequested refactoring,
-scope drift, drive-by fixes, opportunistic reformatting. Out-of-scope findings go
-to `backlog.md`, never into the fix.
-
-**Wander budget.** If twelve tool calls pass with no verified step completed, stop
-and report where you are. Being lost is a finding, not a thing to work through
-silently. The user would rather redirect at call twelve than read a summary at
-call sixty.
-
-**Three-strike cap.** If a fix fails three targeted attempts, stop. Report what was
-tried, what the errors actually said, and the hash of the last good commit, then
-hand back. The revert is the user's command to run (N3). Do not try a fourth approach.
-
----
+## 3. Scope & budgets (REQUIRED)
+- Only requested work (no unrequested refactors, drive-by fixes, or reformatting); log extras in `backlog.md`.
+- **Wander budget:** Stop and report after 12 tool calls without a verified step.
+- **Three-strike cap:** After 3 failed targeted attempts, stop. Report attempts, exact errors, and last good commit hash; never try a 4th approach (user reverts, N3).
 
 ## 4. Verification (CRITICAL)
+- Requires command + output (reading your diff is not verification).
+- After touching documents, run `python scripts/validate_pass.py` and paste verbatim (no validator? `git diff --stat` + targeted counts).
+- Report simplifications/removals + why in `R##` `Changed` (core §3b).
 
-- Verification is a command with output. Reading your own diff is not verification.
-- After any pass that touched a document, run `python scripts/validate_pass.py` and
-  paste its output verbatim. No validator in the workspace? Minimum is
-  `git diff --stat` plus a targeted count of what should and should not be there.
-- **Simplification is reported** in the `R##` `Changed` row (core §3b): state what
-  was removed and why.
-
----
-
-## 5. Failure and safety (CRITICAL)
-
-- **STOP means stop.** No alternative approach in the same run, no quietly
-  narrowing the requirement until it is satisfiable. Report and wait.
-- **No guessing about systems.** UI layouts, settings, APIs, and file contents are
-  looked up with search or read from disk. If it cannot be found, say it cannot be seen.
-- Never delete or modify files in a config, workspace-root, or governance directory
-  without explicit per-file confirmation. **What may be touched at all is
-  `40_workspace.md` §2's call, not this one** — this clause sets the confirmation
-  bar, that section sets the boundary.
-- Secrets and credentials are never read into context, echoed, logged, or committed.
-- Prefer the latest approved artifact over conversation memory.
+## 5. Failure & safety (CRITICAL)
+- **STOP means stop:** Never silently narrow requirements or try workarounds in the same run.
+- **No guessing about systems:** Look up UI, settings, APIs, and files via search/disk; say if unseen.
+- Never delete/modify config, workspace-root, or governance files without explicit per-file confirmation (`40_workspace.md` §2 sets boundary).
+- Never read secrets/credentials into context, echo, log, or commit them. Prefer latest approved artifact over memory.

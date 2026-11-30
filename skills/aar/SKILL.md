@@ -1,6 +1,6 @@
 ---
 name: aar
-description: Conducts an evidence-grounded After-Action Review (AAR) of an LLM/coding-agent session using MIT Lincoln Lab's AAE framework and Army TC 7-0.1. In an active task chat, auto-launches a new review window via agentapi new-conversation in <= 2 lines; in the review window, opens immediately with 3 open-ended intake questions (< 5s, no session-spine dump) before running a targeted forensic/recurrence scan and adaptive /grill-me interview that routes findings into docs/{project}_handoff.md (Locked Decisions / Corrections only), backlog.md, specs, or staged contract rules. Use when the user types /aar or asks to review a session, post-mortem a recurring bug, or capture lessons after a milestone or 3-strike stop. Not for routine end-of-session state checkpoints (use /handoff).
+description: Runs an evidence-grounded After-Action Review (AAR) in a second chat window via agentapi, routing findings to handoff/backlog/rules. Use for /aar. Not for /handoff.
 argument-hint: "[focus]"
 ---
 
@@ -64,7 +64,7 @@ When `/aar review ...` starts, **do not call `read_file` or `run_command` in Pas
 After the user replies to Pass 1 (or via the `--focus` fast-path), silently gather the primary record targeted to their points before asking your first `/grill-me` question:
 
 1. **Read Project Baseline & Prior History in Full:**
-   - If `AGENTS.core.md` is not already preloaded in `<user_rules>`, read `~/.gemini/config/plugins/agent-governance/rules/AGENTS.core.md` (or `~/.claude/rules/AGENTS.core.md` in Claude Code; never read `~/.gemini/projects/agent-governance/` from another project workspace).
+   - If `AGENTS.md` is not already preloaded in `<user_rules>`, read `~/.gemini/config/plugins/agent-governance/rules/AGENTS.md` (or `~/.claude/rules/AGENTS.core.md` in Claude Code; never read `~/.gemini/projects/agent-governance/` from another project workspace).
    - In `~/.gemini/projects/<project>/`, read `docs/<project>_handoff.md` (`## Current State`, `## Locked Decisions`, and `## Corrections` in full), `docs/<project>_artifacts_index.md`, and `backlog.md`.
 2. **Inspect the Parent Session Transcript (`transcript.jsonl`) & Git History:**
    - Run `git -C ~/.gemini/projects/<project> log -n 5 --stat <head>` (and `git diff` if working tree changes exist).

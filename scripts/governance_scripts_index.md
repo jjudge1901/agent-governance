@@ -3,11 +3,11 @@ project: governance
 topic:   scripts
 type:    index
 status:  active
-version: "07"
+version: "08"
 created: 2026-10-06
-updated: 2026-11-27
+updated: 2026-11-30
 tool:    antigravity
-r_id:    R16
+r_id:    R5
 ---
 
 # Scripts Index
@@ -22,9 +22,9 @@ respect to documents: they generate, copy, or report.
 
 | Script | Does | Writes | Created |
 |---|---|---|---|
-| `build_agents.py` | Merges `AGENTS.core.md` + `rules/*.md` into the single `AGENTS.md` Codex reads. Strips `<!-- operator-only -->` sections. Enforces Antigravity's 12,000-char per-file limit and Codex's 32,768-byte total | `AGENTS.md` | pre-R20 |
-| `deploy_LLM_contract.py` | Copies the contract and all 8 canonical skills (`skills/*/SKILL.md`) out to each tool's own location — `~/.claude/rules/` + `~/.claude/skills/` for Claude Code, a managed block in `~/.gemini/GEMINI.md` + local plugin rules bundle (`~/.gemini/config/plugins/agent-governance/` with `trigger: always_on` frontmatter) + `~/.gemini/config/skills/` for Antigravity, `AGENTS.md` for Codex (33 targets total) — and prunes `RETIRED_SKILLS` (`kickoff_eng_review`, `deepen_project`) from installed skill directories. Copies outward only, never reads back. `--check` detects drift and retired leftovers, `--doctor` reports machine state | installed copies | pre-R20, renamed from `install.py` at R22; skills added at R3 (v8.0); Antigravity plugin rules bundle added at R5/R15 (v8.1); `RETIRED_SKILLS` pruning added at R5/R16 |
-| `validate_pass.py` | Post-pass damage check on changed documents and visual mockups: encoding, NUL bytes, mojibake, lost punctuation (`*_handoff.md` and `.html`/`.svg` mockups exempt; checks 9-key handoff schema and `docs/mockups/{project}_{topic}_mockup.<html|svg|png>` naming + PNG header), dropped `[TODO]` / `[DECISION NEEDED]`, deleted `@me:` comments, checklist items flipped to `[x]`, claims without evidence | nothing | pre-R20; v8.0 handoff check added at R24; mockup check added at R1 |
+| `build_agents.py` | Merges `AGENTS.core.md` + `rules/*.md` into `AGENTS.built.md` (non-root filename prevents Antigravity double-loading). Strips `<!-- operator-only -->` sections and enforces Antigravity's 24,000-byte and Codex's 32,768-byte caps | `AGENTS.built.md` | pre-R20; updated to `AGENTS.built.md` + 24,000 B cap at v8.2 (`R5`) |
+| `deploy_LLM_contract.py` | Copies the v8.2 contract and all 9 canonical skills (`skills/*/SKILL.md`, including `ig_saved`) out to each tool — `~/.claude/rules/` (including `70_coding.md`) + `~/.claude/skills/` for Claude Code, a 1-line managed pointer in `~/.gemini/GEMINI.md` + single consolidated `trigger: always_on` plugin file (`~/.gemini/config/plugins/agent-governance/rules/AGENTS.md`) + `~/.gemini/config/skills/` for Antigravity, `AGENTS.md` for Codex — and prunes `RETIRED_SKILLS` (`kickoff_eng_review`, `deepen_project`) and retired split plugin rule files. Copies outward only, never reads back. `--check` detects drift and retired leftovers, `--doctor` reports machine state | installed copies | pre-R20, renamed from `install.py` at R22; skills at R3 (v8.0); plugin bundle at R5/R15 (v8.1); `RETIRED_SKILLS` at R5/R16; consolidated v8.2 plugin + 1-line `GEMINI.md` at R5 |
+| `validate_pass.py` | Post-pass damage check on changed documents and visual mockups: encoding, NUL bytes, mojibake, lost punctuation (`*_handoff.md`, `NO_CLAIM_LINT` rule files, and `.html`/`.svg` mockups exempt; checks 9-key handoff schema and `docs/mockups/{project}_{topic}_mockup.<html|svg|png>` naming + PNG header), dropped `[TODO]` / `[DECISION NEEDED]` and `@me:` comments (ignoring fenced/inline code), checklist items flipped to `[x]`, claims without evidence | nothing | pre-R20; v8.0 handoff check at R24; mockup check at R1; code-stripped markers + `AGENTS.built.md` / `NO_CLAIM_LINT` `PUNCT` exemption at v8.2 (`R5`) |
 | `what_changed.py` | One report of what moved across the whole workspace — uncommitted changes, unpushed commits, which tool committed last, and folders that are not git repositories at all. Answers "what did I leave behind" before switching machines | nothing | R28 |
 | `export_to_word.py` | Markdown to `.docx` export. **Parked and unreviewed** — see `governance_word-export_handoff.md`. Untracked by deliberate choice; not part of the contract tooling | `.docx` files | pre-R20, parked |
 
@@ -61,3 +61,4 @@ project can see them.
 | 05 | 2026-11-17 | antigravity | R1 | Updated `validate_pass.py` row for `docs/mockups/{project}_{topic}_mockup.<html|svg|png>` naming, `.png` header, and `.html`/`.svg` prose-exemption checks (`tests/test_validate_pass.py`) |
 | 06 | 2026-11-24 | antigravity | R11 | Updated `deploy_LLM_contract.py` row for `RETIRED_SKILLS` (`kickoff_eng_review` → `eng_review`) pruning and `--check`/`--doctor` detection |
 | 07 | 2026-11-27 | antigravity | R16 | Updated `deploy_LLM_contract.py` row for 8 canonical skills (33 targets total) and `RETIRED_SKILLS` adding `deepen_project` |
+| 08 | 2026-11-30 | antigravity | R5 | Updated `build_agents.py` (`AGENTS.built.md`, 24,000 B cap), `deploy_LLM_contract.py` (v8.2 single plugin `AGENTS.md`, retired split-rule pruning, 1-line `GEMINI.md`, 9 skills including `ig_saved`), and `validate_pass.py` (code-stripped `MARKERS`/`@me:`, `AGENTS.built.md` in `NO_CLAIM_LINT`, rule-file `PUNCT` exemption) |

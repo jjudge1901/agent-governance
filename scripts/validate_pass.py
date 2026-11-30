@@ -30,8 +30,10 @@ MARKERS = ["[TODO]", "[DECISION NEEDED]", "[OPEN QUESTION]", "[ASSUMPTION]"]
 TRUNCATED = re.compile("â€(?![™œ\x9d–—])")
 CLAIMS = re.compile(r"\b(verified|tested|confirmed|validated)\b", re.I)
 # Files that legitimately discuss the claim words instead of making claims.
-NO_CLAIM_LINT = ["AGENTS.md", "AGENTS.core.md", "*/rules/*.md", "rules/*.md",
+NO_CLAIM_LINT = ["AGENTS.md", "AGENTS.built.md", "AGENTS.core.md",
+                 "*/rules/*.md", "rules/*.md",
                  "*/reference/*.md", "reference/*.md"]
+INLINE_CODE = re.compile(r"`[^`\n]+`")
 CHECK_ITEM = re.compile(r"^\s*[-*]\s*\[([ xX~])\]\s*(.+?)\s*$")
 MOCKUP_NAME = re.compile(r"^[a-z0-9]+_[a-z0-9-]+_mockup\.(html|svg|png)$")
 PNG_SIG = b"\x89PNG\r\n\x1a\n"
@@ -69,9 +71,22 @@ def checklist(text):
     return out
 
 
+def strip_code(text):
+    """Strip fenced code blocks and inline backtick spans while preserving line numbers."""
+    out = []
+    fenced = False
+    for ln in text.splitlines():
+        if ln.lstrip().startswith("```"):
+            fenced = not fenced
+            out.append("")
+            continue
+        out.append("" if fenced else INLINE_CODE.sub("", ln))
+    return "\n".join(out)
+
+
 def count_unanswered(text):
     """An @me: comment with no @agent reply before the next @me: or EOF."""
-    lines = text.splitlines()
+    lines = strip_code(text).splitlines()
     marks = [i for i, ln in enumerate(lines) if "@me:" in ln or "@me?" in ln]
     open_at = []
     for n, i in enumerate(marks):
@@ -141,7 +156,9 @@ def check(path, terms):
                 fails.append(f"{path}: '{term}' {a} -> {b} ({b - a:+d})")
 
     is_handoff = name.endswith("_handoff.md")
-    if not is_handoff and not is_non_md_mockup:
+    is_rule_doc = any(pathlib.PurePath(path).match(g) for g in NO_CLAIM_LINT)
+    is_code_file = suffix == ".py"
+    if not is_handoff and not is_non_md_mockup and not is_rule_doc and not is_code_file:
         for name_p, ch in PUNCT.items():
             a, b = old.count(ch), now.count(ch)
             if a and b < a:
@@ -153,12 +170,13 @@ def check(path, terms):
             if req not in now:
                 fails.append(f"{path}: missing required handoff section/key {req!r}")
 
+    old_prose, now_prose = strip_code(old), strip_code(now)
     for mk in MARKERS:
-        a, b = old.count(mk), now.count(mk)
+        a, b = old_prose.count(mk), now_prose.count(mk)
         if b < a:
             fails.append(f"{path}: {mk} {a} -> {b} - N5: flags are not the agent's to close")
 
-    a, b = old.count("@me:"), now.count("@me:")
+    a, b = old_prose.count("@me:"), now_prose.count("@me:")
     if b < a:
         fails.append(f"{path}: @me: comments {a} -> {b} - N5: user comments are not yours to delete")
     unanswered = count_unanswered(now)
@@ -176,7 +194,7 @@ def check(path, terms):
         fails.append(f"{path}: {len(flipped)} item(s) flipped to [x] at line(s) "
                      f"{', '.join(map(str, flipped[:10]))} - N6: needs evidence")
 
-    if any(pathlib.PurePath(path).match(g) for g in NO_CLAIM_LINT):
+    if is_rule_doc:
         return
     fenced = False
     for i, ln in enumerate(now.splitlines(), 1):

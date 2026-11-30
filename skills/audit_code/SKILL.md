@@ -33,7 +33,7 @@ With `all`, spawn one read-only subagent per lens, in parallel. Give each only t
 
 ## Pass 2 — Find 🔎
 
-Detect the languages, then look for the following. Where a tool is named, run it if installed and paste the relevant output; if it is not installed, say so.
+Detect the languages, then look for the following. Apply `rules/70_coding.md` (Ponytail 7-step minimization ladder, plain-English naming, loud-error defaults) when flagging unnecessary abstractions, extra dependencies, or silent exception swallowing. Where a tool is named, run it if installed and paste the relevant output; if it is not installed, say so.
 
 | Lens | Look for | Evidence tools (by language) |
 |---|---|---|

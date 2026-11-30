@@ -14,11 +14,11 @@ survive file-sync tools.
     python scripts/deploy_LLM_contract.py --dry-run          # show what would happen
 
 Antigravity gets two things: (1) a local plugin bundle at
-~/.gemini/config/plugins/agent-governance/ (plugin.json + trigger: always_on copies
-of AGENTS.core.md and rules/*.md, preloaded globally under Antigravity's 24 KB/file
-and 20k-token rules budget with zero outside-workspace prompts) plus all skills in
-~/.gemini/config/skills/, and (2) a managed Turn-1 intake + pointer block inside
-~/.gemini/GEMINI.md. Everything outside the markers is left as it was.
+~/.gemini/config/plugins/agent-governance/ (plugin.json + one consolidated
+trigger: always_on rules/AGENTS.md built from AGENTS.built.md, <= 24 KB, with
+retired split rule files pruned) plus all skills in ~/.gemini/config/skills/,
+and (2) a 1-line managed pointer block inside ~/.gemini/GEMINI.md. Everything
+outside the markers is left as it was.
 """
 
 import argparse
@@ -33,7 +33,7 @@ CORE = ROOT / "AGENTS.core.md"
 RULES = sorted((ROOT / "rules").glob("*.md"))
 SKILLS = sorted((ROOT / "skills").glob("*/SKILL.md"))
 RETIRED_SKILLS = ("kickoff_eng_review", "deepen_project")
-MERGED = ROOT / "AGENTS.md"
+MERGED = ROOT / "AGENTS.built.md"
 HOME = pathlib.Path.home()
 
 GEMINI = HOME / ".gemini" / "GEMINI.md"
@@ -43,8 +43,8 @@ AG_MANIFEST = (
     '{\n'
     '  "name": "agent-governance",\n'
     '  "displayName": "Agent Governance",\n'
-    '  "version": "8.1.0",\n'
-    '  "description": "Agent Operating Contract v8.1 rules preloaded globally across workspaces."\n'
+    '  "version": "8.2.0",\n'
+    '  "description": "Agent Operating Contract v8.2 rules preloaded globally across workspaces."\n'
     '}\n'
 )
 AG_RULE_HEADER = "---\ntrigger: always_on\n---\n\n"
@@ -56,68 +56,13 @@ STALE = re.compile(r"AGENTS_v[0-9.]+\.md|WORKSPACE_GUIDELINES\.md")
 
 CLAUDE_IMPORT = "@~/.claude/rules/AGENTS.core.md\n"
 
-WHEN = {
-    "10_execution.md": "planning, scoping, or verifying any project task",
-    "20_documents.md": "reading or editing any .md, .docx, .csv, .json",
-    "30_artifacts.md": "naming, creating, or updating any artifact or handoff",
-    "40_workspace.md": "creating a project, script, or folder",
-    "50_external.md": "any write to Asana, an API, or a system outside git",
-    "60_multi-agent.md": "project sessions, tool switches, handoffs, or multi-machine work",
-}
-
 
 def gemini_block():
-    rows = "\n".join(f"| `{f.name}` | {WHEN.get(f.name, 'see the file')} |" for f in RULES)
-    return f"""{BEGIN}
-<!-- Managed by deploy_LLM_contract.py. Edit the repo, not this block. -->
-## Agent Operating Contract
-
-**Turn-1 (`R1`) Session Intake Gate (CRITICAL — zero upfront file reads).**
-`agent-governance` is the global rule library, **never** the default project. On `R1`
-of a new chat, unless the user's prompt explicitly names a project or slash command —
-**or** `Active Workspaces` is already a specific project folder `{ROOT.parent}\\<name>`
-(never `agent-governance` and never bare `{ROOT.parent.parent}`) and the prompt asks
-for project work (enter **B** for `<name>` directly) — make **zero `read_file` calls**
-upfront and immediately ask via native Markdown `### [DECISION NEEDED]` (`AGENTS.core.md` §2):
-- **A) Quick/General Chat —** answer directly (no repo writes, no handoff/index reads, no `R##` table).
-- **B) Existing Project (`<name>`) —** work in `{ROOT.parent}\\<name>\\` (if missing any of the 5 folders `docs/`, `scripts/`, `scratch/`, `data/`, `src/`, run `/create_project <name>` first; then read `docs\\<name>_handoff.md` — `governance_handoff.md` in `agent-governance` — and check `git status --short` in one parallel step, stopping immediately via `[DECISION NEEDED]` if dirty per N1 even on a read-only question; read `docs\\<name>_artifacts_index.md` only when creating or updating an artifact).
-- **C) New Project (`<name>`) —** run `/create_project <name>` to initialize `.git/` (N1) and all 5 folders (`docs/`, `scripts/`, `scratch/`, `data/`, `src/`).
-- **D) Other:** ________________________________________
-
-**When to read `AGENTS.core.md` and `rules/*.md`.** In a `Quick/General Chat` or
-during Turn-1 intake, use the rule spine below with **zero `read_file` calls**. In
-**Project Mode**, `AGENTS.core.md` and `rules/*.md` are preloaded in `<user_rules>` via
-`{AG_RULES}` — make **zero rule `read_file` calls** at startup (`0s`). Only if not
-preloaded in `<user_rules>` or after context truncation/summarization before your next
-edit, read from `{AG_RULES}` (plus `docs\\<project>_handoff.md`) — **never** read from
-`{ROOT}` when working in another project workspace (triggers outside-workspace permission
-freezes) and **never** read `reference/*` (`AGENTS.core.md` §4).
-
-**A run** begins when you start acting on a request and ends when you report back.
-A new user message starts a new run. A subagent's work is part of its parent's run.
-Rules scoped to *this run* mean that unit — you do not get to widen it.
-
-You are bound by: **N1** clean `git status` on entering Project Mode and before any write (never write project scripts or outputs to `antigravity/brain/<session>/` to bypass N1) - **N2** never author and execute a
-script against a source document - **N3** prohibited operations (`errors="ignore"`,
-unanchored prose replace, whole-file overwrite, destructive git, deleting to fix a
-problem) - **N4** evidence, not assertion - **N5** never resolve your own flag -
-**N6** `[x]` means verified - **N7** "I didn't do this" is a correct answer -
-**N8** one concern per run - **N9** subagents inherit all of it - **N10** read
-completely or say you did not - **N11** announce irreversible actions before running.
-
-**Where work lives.** Project work belongs in `{ROOT.parent}\\<project>\\`, never in a
-tool's own session folder — a session folder is visible to one conversation and
-invisible to every other tool and every later session. Finished exports go in
-`{ROOT.parent.parent}\\documents`.
-
-In Project Mode (only when not already preloaded in `<user_rules>`), read these from
-`{AG_RULES}` when their subject comes up:
-
-| File | Read before |
-|---|---|
-{rows}
-{END}
-"""
+    return (
+        f"{BEGIN}\n"
+        f"Agent Operating Contract v8.2 loads via plugin `agent-governance` (`{AG_RULES / 'AGENTS.md'}`).\n"
+        f"{END}\n"
+    )
 
 
 def read(path):
@@ -163,7 +108,7 @@ def plan(tool, workspace):
         if workspace or not (HOME / ".gemini").is_dir():
             return None
         manifest = [(AG_MANIFEST, AG_PLUGIN / "plugin.json")]
-        rules = [(ag_rule_text(f), AG_RULES / f.name) for f in [CORE, *RULES]]
+        rules = [(ag_rule_text(MERGED), AG_RULES / "AGENTS.md")]
         skills = [(s, HOME / ".gemini" / "config" / "skills" / s.parent.name / "SKILL.md")
                   for s in SKILLS]
         return manifest + rules + skills
@@ -183,13 +128,16 @@ def plan(tool, workspace):
     raise SystemExit(f"unknown tool: {tool}")
 
 
-def retired_skills(tool, workspace):
-    """Installed SKILL.md paths for retired skills that should no longer exist."""
+def retired_files(tool, workspace):
+    """Installed paths (retired skills and split plugin rules) that should no longer exist."""
     if tool == "antigravity":
         if workspace or not (HOME / ".gemini").is_dir():
             return []
-        return [HOME / ".gemini" / "config" / "skills" / name / "SKILL.md"
-                for name in RETIRED_SKILLS]
+        old_skills = [HOME / ".gemini" / "config" / "skills" / name / "SKILL.md"
+                      for name in RETIRED_SKILLS]
+        old_rules = (sorted(p for p in AG_RULES.glob("*.md") if p.name != "AGENTS.md")
+                     if AG_RULES.is_dir() else [])
+        return old_rules + old_skills
     if tool == "claude":
         base = pathlib.Path(workspace) / ".claude" if workspace else HOME / ".claude"
         if not workspace and not base.is_dir():
@@ -199,12 +147,13 @@ def retired_skills(tool, workspace):
 
 
 def remove_retired(dst):
-    """Remove a retired SKILL.md and its parent folder if now empty."""
+    """Remove a retired file and its parent folder if it was a skill dir and is now empty."""
     dst.unlink()
-    try:
-        dst.parent.rmdir()
-    except OSError:
-        pass
+    if dst.name == "SKILL.md":
+        try:
+            dst.parent.rmdir()
+        except OSError:
+            pass
 
 
 def git(*args):
@@ -225,7 +174,7 @@ def doctor():
     print(f"remote    {git('remote', 'get-url', 'origin') or '(none)'}")
     dirty = git("status", "--porcelain")
     print(f"tree      {'clean' if dirty == '' else 'UNCOMMITTED CHANGES' if dirty else '(unknown)'}")
-    print(f"AGENTS.md {'present' if MERGED.exists() else 'MISSING - run build_agents.py'}")
+    print(f"AGENTS.built.md {'present' if MERGED.exists() else 'MISSING - run build_agents.py'}")
     print()
 
     body = read(GEMINI)
@@ -244,7 +193,7 @@ def doctor():
     ag_files = plan("antigravity", None) or []
     if ag_files:
         bad_ag = [d for s, d in ag_files if want_text(s) != read(d)]
-        ret_ag = [d for d in retired_skills("antigravity", None) if d.exists()]
+        ret_ag = [d for d in retired_files("antigravity", None) if d.exists()]
         total_bad_ag = len(bad_ag) + len(ret_ag)
         print(f"              {len(ag_files)} file(s) (plugin + rules + skills) · "
               f"{'all match the repo' if not total_bad_ag else str(total_bad_ag) + ' MISSING, DRIFTED, or RETIRED'}")
@@ -255,7 +204,7 @@ def doctor():
             print(f"[{tool}] not installed on this machine")
             continue
         bad = [d for s, d in pairs if want_text(s) != read(d)]
-        ret = [d for d in retired_skills(tool, None) if d.exists()]
+        ret = [d for d in retired_files(tool, None) if d.exists()]
         total_bad = len(bad) + len(ret)
         print(f"[{tool}] {len(pairs)} file(s) · "
               f"{'all match the repo' if not total_bad else str(total_bad) + ' MISSING, DRIFTED, or RETIRED'}")
@@ -276,7 +225,7 @@ def main():
     if args.doctor:
         return doctor()
     if not MERGED.exists():
-        sys.exit("AGENTS.md missing - run: python scripts/build_agents.py")
+        sys.exit("AGENTS.built.md missing - run: python scripts/build_agents.py")
 
     tools = [args.tool] if args.tool else ["antigravity", "claude", "codex"]
     drift, installed, skipped = [], 0, []
@@ -323,7 +272,7 @@ def main():
                     write(src, dst)
                     installed += 1
                     print(f"  wrote    {dst}")
-            for dst in retired_skills("antigravity", None):
+            for dst in retired_files("antigravity", None):
                 if not dst.exists():
                     continue
                 if args.check:
@@ -356,7 +305,7 @@ def main():
                 write(src, dst)
                 installed += 1
                 print(f"  wrote    {dst}")
-        for dst in retired_skills(tool, args.workspace):
+        for dst in retired_files(tool, args.workspace):
             if not dst.exists():
                 continue
             if args.check:

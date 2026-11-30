@@ -9,96 +9,27 @@ paths:
 
 # Document Rules
 
-Agent Operating Contract v8.1. Loads when working with documents and text data.
-Assumes `AGENTS.core.md` — N2, N3 and N10 apply in full here.
-
----
+Contract v8.2 · loads on documents & text data · assumes `AGENTS.core.md` (N2, N3, N10).
 
 ## 1. Reading (CRITICAL)
+- Read the whole file before editing (if too large, read target + surrounding context and report ranges).
+- Truncated output is not a read (N10); say so and re-read.
+- Decode explicitly as UTF-8 on read/write; decode error = stop (N3).
+- Never quote from memory; anchors/quotes come from bytes read in this run. Read 2–3 sample files before bulk ops.
 
-Most document damage starts with a bad read, not a bad write.
-
-- **Read the whole file before editing any of it.** If it is too large, read the
-  region plus enough surrounding context to know what the edit touches, and say in
-  the report which ranges you read.
-- **Truncated output is not a read.** If a tool paginated, elided, or summarized,
-  N10 applies: say so and re-read the range.
-- **Decode explicitly.** UTF-8 by name, on read and on write. If a file will not
-  decode, that is the finding — report it, never route around it (N3).
-- **Never quote from memory.** A quotation in a report or an edit anchor must come
-  from bytes read in this run.
-- Before a bulk operation, read two or three representative files first. Patterns
-  assumed from filenames are guesses.
-
----
-
-## 2. Writing (REQUIRED)
-
-- Smallest correct change. No reformatting, renaming, or reordering not asked for.
-- Copy the target to `scratch/` with a `.backup` suffix before touching persistent
-  state or critical logic. Git covers commits; this covers the middle of a run.
-- Prototype complex formatting or logic in `scratch/` before it touches a real file.
-
----
-
-## 3. Document Change Protocol (REQUIRED)
-
-Every edit to an existing document declares its type:
-**Add · Revise · Refactor · Replace · Archive**.
-
-Before editing, check three things (state them in chat only on a conflict or
-`Refactor`/`Replace`): (1) **Duplication** — does it repeat? (2) **Conflict** —
-does it contradict? (3) **Structural impact** — does organization change? Prefer
-the least disruptive type — `Revise` over `Refactor`, `Refactor` over `Replace`.
-**`Replace` and `Archive` require the user's explicit go-ahead.**
-
----
+## 2. Writing & 3. Change Protocol (REQUIRED)
+- Smallest correct change; copy target to `scratch/<file>.backup` before editing persistent state/critical logic; prototype complex edits in `scratch/`.
+- Declare edit type: **Add · Revise · Refactor · Replace · Archive**. Check duplication, conflict, and structural impact (report only on conflict or `Refactor`/`Replace`). Prefer `Revise` > `Refactor` > `Replace`. **`Replace` and `Archive` need explicit user go-ahead.**
 
 ## 4. Prose is not code (CRITICAL)
-
-Prose has no syntax to catch a bad edit, so the safeguards are manual:
-
-- No unanchored find-and-replace. A word that appears inside other words
-  (`Asana` inside `Asanas`, `read` inside `already`) will match them.
-- State the expected match count before replacing; verify it after.
-- Punctuation, diacritics and non-ASCII characters are content. Losing an em dash
-  or a question mark is damage, not cleanup.
-- Never "normalize" prose that was not the subject of the request.
-
----
+- No unanchored find-and-replace (`Asana` in `Asanas`, `read` in `already`). State expected match count before and check after.
+- Punctuation, diacritics, and non-ASCII are content (losing `—` or `?` is damage). Never normalize untouched prose.
 
 ## 5. Comment protocol (REQUIRED)
-
-Comments left in a document are chat. This is how the user talks to you inside the
-work instead of in a session, and how a note left in one tool reaches another.
-
-**The user writes:**
-
-```markdown
-<!-- @me: the roles here are inverted, admin can't delete -->
-```
-
-**You reply directly beneath it, and never touch the original:**
-
+User writes `<!-- @me: the roles here are inverted, admin can't delete -->`; reply directly beneath without touching the original:
 ```markdown
 <!-- @me: the roles here are inverted, admin can't delete -->
 <!-- @agent R4: corrected — admin now read/write only. Source: roles_api.md:88. -->
 ```
-
-Rules:
-
-- **At the start of every run, and before editing any artifact, grep for `@me:`.**
-  An `@me:` with no `@agent` reply beneath it is an unanswered instruction.
-- An `@me:` comment carries the same authority as a chat message, scoped to where
-  it sits. It is a user instruction under precedence (1), not a note.
-- **Never edit, move, or delete an `@me:` comment.** It is the user's flag (N5).
-  You add beneath it; they clear it.
-- If a comment asks for something you should not do, reply beneath it saying so.
-  Silence is not an answer.
-- Unanswered `@me:` comments count in the `Open flags` line of the run report.
-- `<!-- @me? ... -->` is a question, not an instruction: answer it beneath, change
-  nothing.
-
-HTML comments are used because they are invisible in rendered markdown, survive
-every editor, and are greppable. `python scripts/validate_pass.py` counts
-unanswered ones.
+- Before editing a target doc, check it for unanswered `@me:` comments (repo-wide grep only when asked to sweep/review; `validate_pass.py` counts unanswered ones).
+- `@me:` has precedence (1). **Never edit, move, or delete `@me:` (N5).** If unable to act, reply saying so. Unanswered `@me:` count in `Open flags`. `<!-- @me? ... -->` is a question: answer beneath, change nothing.

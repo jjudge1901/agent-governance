@@ -20,7 +20,7 @@ You are executing an **Engineering Review (`/eng_review`)**. Execute the passes 
   - What is the smallest version that would be useful?
   - What are the constraints — language, where it runs, what it must connect to, who maintains it?
   - Roughly how many users or how much data, now and in a year?
-- **Mid-Project Mode —** verify clean `git status --short` (`N1`; stop if dirty or not a git repository), then read `docs/<project>_handoff.md` (`Current State`, `Locked Decisions`, `Do not`), `docs/<project>_artifacts_index.md`, `backlog.md`, and the touched entry points/modules first. Ask only what the repo does not answer — including what outcome this upgrade serves, the smallest useful version, and **what existing behavior, callers, or data must not break** — and wait.
+- **Mid-Project Mode —** verify clean `git status --short -b` (`N1`; stop if dirty or not a git repository), then read `docs/<project>_handoff.md` (`Current State`, `Locked Decisions`, `Do not`), `backlog.md`, and the touched entry points/modules first (read `docs/<project>_artifacts_index.md` on demand when registering the plan in Pass 6). Ask only what the repo does not answer — including what outcome this upgrade serves, the smallest useful version, and **what existing behavior, callers, or data must not break** — and wait.
 
 ---
 
@@ -28,6 +28,7 @@ You are executing an **Engineering Review (`/eng_review`)**. Execute the passes 
 
 **Objective:** Make sure this is worth building, and built this way.
 
+- Apply `rules/70_coding.md` (Ponytail 7-step minimization ladder, plain-English naming, loud-error defaults) before proposing new components, wrappers, or external dependencies.
 - Does something already exist that does this — a tool, a library, a feature of something the user already has?
 - In **Mid-Project Mode**, does this conflict with `Locked Decisions` or `Do not` in `docs/<project>_handoff.md`, overlap an item in `backlog.md`, or belong as an extension/flag on an existing script (`scripts/<project>_scripts_index.md`) or module instead of a new component?
 - Is there a simpler approach than the one implied?

@@ -1,6 +1,6 @@
 ---
 name: create_project
-description: Scaffolds a new project (or retrofits an existing folder) under ~/.gemini/projects/<project>/ with git init (N1), all 5 standard subfolders (docs/, scripts/, scratch/, data/, src/), and all required Markdown and config files (.gitignore, backlog.md, docs/<project>_artifacts_index.md, docs/<project>_handoff.md, scripts/<project>_scripts_index.md). Use when starting a new project, after approving an /eng_review design, or when opening an existing project folder that is missing its git repo or required continuity files. Not for pre-code architecture design (use /eng_review first).
+description: Scaffolds or retrofits ~/.gemini/projects/<project>/ with git init, 5 folders, and continuity files. Use when starting/retrofitting a project. Not for design (/eng_review).
 argument-hint: "<project> [goal]"
 ---
 
@@ -22,7 +22,7 @@ You are executing **Project Scaffold Creation (`/create_project`)** under `AGENT
 3. **Initialize Git before any file write (`N1`):**
    - Create `~/.gemini/projects/<project>/` if it does not exist.
    - If `.git/` does not exist inside `~/.gemini/projects/<project>/`, run `git init -b main` before creating any file.
-   - If `.git/` already exists, run `git status --short` first (`N1`). If dirty, stop and report before writing.
+   - If `.git/` already exists, run `git status --short -b` first (`N1`). If dirty, stop and report before writing.
 
 ---
 
@@ -108,7 +108,7 @@ r_id:    R1
 
 # Artifact Index — <project>
 
-The register of what exists in this project (`rules/30_artifacts.md` §4). Update on creation and on every change; **never delete a row** — mark it `superseded`.
+The register of what exists in this project (`rules/30_artifacts.md` §4). Update on create, rename, or status change; **never delete a row** — mark it `superseded`.
 
 ---
 
@@ -199,7 +199,7 @@ The script inventory required by `rules/40_workspace.md` §4. **Read this before
 2. **Output Ready-to-Paste Project Startup Prompt:**
    ```text
    Work on the project at ~/.gemini/projects/<project>/.
-   Read docs/<prefix>_handoff.md (Current State, Locked Decisions, and Corrections) and docs/<prefix>_artifacts_index.md before anything else; if the project scaffold is missing or incomplete, run /create_project <project> first, then execute Next step.
+   Run git status --short -b and read docs/<prefix>_handoff.md in parallel (read docs/<prefix>_artifacts_index.md only when creating or editing an artifact); if .git/ or _handoff.md is missing, run /create_project <project> first, then execute Next step.
    ```
 3. **Ask About Remote Creation (`60_multi-agent.md` §8, `N11`):**
    - Because creating a GitHub repository is an external action outside local git (`N11`), never run `gh repo create` unannounced. End with a `### [DECISION NEEDED]` prompt asking whether to run:

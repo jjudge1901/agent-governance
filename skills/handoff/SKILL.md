@@ -55,7 +55,7 @@ Audit the current conversation since the last handoff update and append any miss
    ```markdown
    - [YYYY-MM-DD] | R## | <what you did> | <the correction and reason given> | <rule ID or "new">
    ```
-3. Never delete, reword, or summarize older rows in `## Locked Decisions` or `## Corrections` (`N3`, `N5`).
+3. **Zero-Loss Handoff Rule (`30_artifacts.md` §5):** Never delete, reword, summarize, or auto-archive older rows in `## Locked Decisions` or `## Corrections` (`N3`, `N5`) — no character cap and no line cap. Keep full `"what + why | ruled out + why"` and exact user quotes/examples, link `file:line` instead of pasting long shell commands or code blocks, and log only permanent decisions/constraints (skip temporary staging chores already in `git log`). Archive superseded milestones only with explicit `[DECISION NEEDED]` approval if nearing `read_file`'s `46 KB` / `800`-line limit.
 
 ---
 
@@ -80,12 +80,12 @@ Do not:     <anything the next agent must not touch, and why>
 
 ## Pass 5 — Check & Output Resume Prompt ✅
 
-1. Run `python scripts/validate_pass.py` (if present in the repo) and `git status --short`, and paste both outputs verbatim.
+1. Run `python scripts/validate_pass.py` (if present in the repo) and `git status --short -b`, and paste both outputs verbatim.
 2. Output a ready-to-paste **Resume Prompt** in a fenced code block so the user can start the next chat or switch tools in one copy-paste:
 
 ```text
 Work on the project at ~/.gemini/projects/<project>/.
-If the project folder or required scaffold is missing, launch /create_project <project> first; otherwise read docs/<project>_handoff.md (Current State, Locked Decisions, and Corrections) and docs/<project>_artifacts_index.md (governance_* in agent-governance) before anything else, then execute Next step.
+If .git/ or docs/<project>_handoff.md is missing, launch /create_project <project> first; otherwise run git status --short -b and read docs/<project>_handoff.md (governance_handoff.md in agent-governance) in parallel, reading docs/<project>_artifacts_index.md only when creating or editing an artifact, then execute Next step.
 ```
 
 ---

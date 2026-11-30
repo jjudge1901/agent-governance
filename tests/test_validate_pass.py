@@ -170,6 +170,58 @@ class ValidatePassMockupTests(unittest.TestCase):
         self.assertIn("question mark 1 -> 0", res.stdout)
         self.assertIn("flipped to [x]", res.stdout)
 
+    def test_code_quoted_markers_and_at_me_do_not_false_trigger(self):
+        at_me = "@" + "me:"
+        flag = "[DECISION " + "NEEDED]"
+        rel = "docs/switchboard_notes.md"
+        target = self._commit_file(
+            rel,
+            f"Mention `{flag}` and `{at_me}` in prose.\n\n"
+            "```markdown\n"
+            f"<!-- {at_me} example comment -->\n"
+            f"{flag} example\n"
+            "```\n",
+        )
+        # Remove the code-quoted examples; should pass cleanly with 0 WARN.
+        target.write_text("Mention flags in prose.\n", encoding="utf-8", newline="\n")
+        res = run_validator(self.repo)
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        self.assertIn("0 FAIL, 0 WARN", res.stdout)
+
+    def test_live_unanswered_at_me_keeps_exact_line_number_after_fence(self):
+        at_me = "@" + "me:"
+        rel = "docs/switchboard_comment_notes.md"
+        target = self._commit_file(rel, "# Notes\n")
+        target.write_text(
+            "# Notes\n"
+            "```markdown\n"
+            f"<!-- {at_me} fenced example -->\n"
+            "```\n"
+            f"<!-- {at_me} real question on line 5 -->\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        res = run_validator(self.repo)
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        self.assertIn(f"1 unanswered {at_me} comment(s) at line(s) 5", res.stdout)
+
+    def test_rule_files_and_agents_built_exempt_from_punct_and_claim_lint(self):
+        badge = "Veri" + "fied"
+        for rel in ("AGENTS.built.md", "rules/10_execution.md"):
+            target = self._commit_file(rel, "# Rule \u2014 Check?\n")
+            target.write_text(f"# Rule Check\n{badge} wording.\n", encoding="utf-8", newline="\n")
+        res = run_validator(self.repo)
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        self.assertIn("0 FAIL, 0 WARN", res.stdout)
+
+    def test_python_scripts_exempt_from_prose_punct_check(self):
+        rel = "scripts/sample_tool.py"
+        target = self._commit_file(rel, '# Note \u2014 helper?\nprint("old \u2014 ok")\n')
+        target.write_text('# Helper\nprint("new")\n', encoding="utf-8", newline="\n")
+        res = run_validator(self.repo)
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        self.assertIn("0 FAIL, 0 WARN", res.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

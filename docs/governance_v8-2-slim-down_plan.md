@@ -2,17 +2,17 @@
 project: governance
 topic:   v8-2-slim-down
 type:    plan
-status:  draft
-version: "02"
+status:  active
+version: "03"
 created: 2026-11-24
-updated: 2026-11-24
+updated: 2026-11-30
 tool:    antigravity
-r_id:    R7
+r_id:    R5
 ---
 
-# Contract v8.2 Chat-Startup Slim-Down — Draft Plan
+# Contract v8.2 Chat-Startup Slim-Down — Applied Plan
 
-**STATUS: DRAFT ONLY — NOT APPLIED.** Per `AGENTS.core.md` §4 and explicit user instruction (`R3` & `R7`, 2026-11-24), amending the contract requires explicit user approval before any live rule, script, skill, or installed config file is modified. Zero bytes in `AGENTS.core.md`, `rules/*.md`, `AGENTS.md`, `scripts/*.py`, `skills/*/SKILL.md`, or `~/.gemini/*` were changed by the runs that authored this draft.
+**STATUS: APPLIED IN CONTRACT v8.2 (`2026-11-30`, `R5`).** Approved by user and applied together with `docs/governance_git-conflicts_review.md` (`A1`–`A4`), `rules/70_coding.md` (Ponytail 7-step ladder + plain-English naming + loud-error defaults), and 1-line `70_coding.md` pointers in `/eng_review`, `/audit_code`, and `/fix_code`.
 
 ---
 
@@ -151,3 +151,4 @@ All numbers below come directly from the live `R1`–`R5.2` evaluation in `agent
 |---|---|---|---|---|
 | 01 | 2026-11-24 | antigravity | R3 | Created — DRAFT ONLY (unapplied, awaiting user approval) Contract v8.2 chat-startup slim-down plan |
 | 02 | 2026-11-24 | antigravity | R7 | Revised (DRAFT ONLY) — incorporated `R4` gap audit, `R5.2` Efficiency & Simplification subagent findings (Option A: `AGENTS.built.md` to prevent `2×` path-dedup load, 1-line `GEMINI.md` pointer, 0%-guardrail-loss duplicate removal, `§3a` `REQUIRED` weight, bare `git status --short`, `validate_pass.py` `PUNCT`/`MARKERS` fixes, `aar`/`create_project` description trim, `49+6=55` plugin skill fix, `eng_review` alignment), and the user's **Zero-Loss Handoff Rule** (no char/line caps, no auto-archiving, `file:line` links, permanent decisions only) |
+| 03 | 2026-11-30 | antigravity | R5 | Applied (`status: active`) — rolled out Contract v8.2 (`22,715 B` `AGENTS.built.md`) combined with `docs/governance_git-conflicts_review.md` `A1`–`A4`, `rules/70_coding.md` (Ponytail items), and 1-line `70_coding.md` pointers in `/eng_review`, `/audit_code`, and `/fix_code` |
