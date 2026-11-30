@@ -122,7 +122,7 @@ The six skills in `skills/` and what is left to do on them. Context in `docs/gov
 
 **Testing**
 - [2026-10-22] | TechDebt | **Rerun the SIMPL rebuild request with `ambition_upgrade`** to confirm the widened Speed rule now chooses Speed (generate the join map from `app-bundle.js`)
-- [2026-10-22] | TechDebt | **Head-to-head test 2 of 2:** run `ambition_upgrade` on the Switchboard project-goals request already run through `deepen_project`. If it wins again, retire `deepen_project`. Test 1 (SIMPL rebuild): Ambition won — tighter rewrite, tested the request's belief, no garbage text
+- [2026-10-22] | ~~TechDebt~~ RESOLVED 2026-11-27 by R16 | ~~**Head-to-head test 2 of 2:** run `ambition_upgrade` on the Switchboard project-goals request already run through `deepen_project`. If it wins again, retire `deepen_project`.~~ Retired `deepen_project` in R16 (`RETIRED_SKILLS`) because `ambition_upgrade` subsumes its Depth pass and is the user's default. Test 1 (SIMPL rebuild): Ambition won — tighter rewrite, tested the request's belief, no garbage text
 - [2026-10-22] | Feature | **No skill has an evaluation.** Anthropic's guide says build three evaluations per skill before more editing. Start a `tests` artifact with the two head-to-head runs as its first entries. Research recommendation 4
 
 **Improvements**
