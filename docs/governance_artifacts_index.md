@@ -3,11 +3,11 @@ project: governance
 topic:   artifacts
 type:    index
 status:  active
-version: "27"
+version: "28"
 created: 2026-09-04
-updated: 2026-11-24
+updated: 2026-11-29
 tool:    antigravity
-r_id:    R11
+r_id:    R14
 ---
 
 # Artifact Index
@@ -28,7 +28,7 @@ put right. The handoffs are the diary of what happened. Different artifacts, all
 | `docs/governance_tool-workflow_spec.md` | spec | active | 03 | R10 | Contract-load mechanics for each tool (updated for v8.0 7 rules + 9 skills), the Cowork promotion protocol, and where files belong — **superseded as the workflow by `rules/60_multi-agent.md`**; its "only Claude Code has a shell" premise was corrected at v02 |
 | `docs/governance_v7-buildout_handoff.md` | handoff | superseded | 01 | R8* | The v4.0 → v7.2 rewrite: rationale, verified results, known gaps, requirements never implemented — **superseded as live project handoff by `docs/governance_handoff.md`** |
 | `docs/governance_corrections.md` | corrections | superseded | 03 | R10 | Corrections log — four entries backfilled from 2026-09-04; three from 2026-10-22 sharing one pattern (scope narrowed on an assumption) — **merged into `docs/governance_handoff.md` in v8.0** |
-| `docs/governance_artifacts_index.md` | index | active | 27 | R11 | This file |
+| `docs/governance_artifacts_index.md` | index | active | 28 | R14 | This file |
 | `governance_word-export_handoff.md` | handoff | active | 02 | R1* | Word export rework, four open decisions, exporter CLI reference |
 | `traps/governance_adherence_tests.md` | tests | active | 02 | R9 | Fourteen traps mapped to N1–N11 (scoring template updated to v8.0). 13 of 14 run 2026-09-30 against v7.4, all PASS; T12 never run |
 | `traps/governance_trap-harness_spec.md` | spec | active | 01 | R7* | Prompt that makes Antigravity run the trap suite via subagents |
@@ -42,6 +42,7 @@ put right. The handoffs are the diary of what happened. Different artifacts, all
 | `docs/governance_handoff.md` | handoff | active | 01 | R10 | Single project continuity file dogfooding the unified v8.0 handoff schema (`Current State` with `Goal` and `Files`, `Locked Decisions`, and `Corrections`) |
 | `docs/governance_handoff-protocol_plan.md` | plan | active | 09 | R10 | Specification for Contract v8.0 (applied, verified, and deployed): unified single-file `docs/{project}_handoff.md` schema, Turn-1 (`R1`) Session Intake Gate & zero-read cold start, 3-line `/aar` contract hook, `/create_project` 5-subfolder scaffold + retrofit skill, `deploy_LLM_contract.py` multi-machine skill deployment (`skills/*/SKILL.md`), `validate_pass.py` exemptions, and `/handoff` + `/aar` + `/create_project` skill specs |
 | `docs/governance_skills-router_notes.md` | notes | active | 03 | R11 | Workflow-routed Antigravity capabilities guide with "Which Skill & When" Mermaid decision flowchart (`/eng_review` + `Mid-Project Mode` routing), 5 end-to-end chaining tracks, custom CLI write-impact (`N1`) table, custom-vs.-native overlap audit, 4-gate build scorecard, and 74-file disk-scanned `AUTO-INVENTORY` block (portable `~/.gemini/` paths) |
+| `docs/governance_instagram-saved_notes.md` | notes | active | 01 | R14 | Searchable 76-item catalog extracted from Instagram Saved folders (`Ai` + `Ai and websites`), 7-category breakdown, `agent-governance` gap analysis, Top 5 upgrade shortlist, and pointer to the `~/.gemini/documents/ig_saved_ai_2026-11-29/` transcript + still archive |
 
 `*` R## assigned in a prior session. **These collide across sessions** — R7 and R8
 each name two different runs. See `backlog.md`.
@@ -110,3 +111,4 @@ but registered here because nothing else lists them:
 | 25 | 2026-11-13 | antigravity | R9 | Updated `docs/governance_skills-router_notes.md` row to `v02` (`R9`: added "Which Skill & When" Mermaid decision flowchart, 5 end-to-end chaining tracks, prompt-chaining syntax & folder watchouts, custom CLI write-impact table, and `/goal` + `/schedule` governance pairings) |
 | 26 | 2026-11-17 | antigravity | R1 | Updated `scripts/governance_scripts_index.md` row to `05` (`R1`) after adding `docs/mockups/` visual mockup partitioning (`30_artifacts.md`), `/handoff` Unpromoted Session Artifact Sweep, and `validate_pass.py` mockup checks + `tests/` |
 | 27 | 2026-11-24 | antigravity | R11 | Updated `scripts/governance_scripts_index.md` row to `06` and `docs/governance_skills-router_notes.md` row to `03` (`R11`) after merging Machine #2 `v8.1` `trigger: always_on` + router commits with visual mockups, two-mode `ambition_upgrade` and `eng_review` (renamed from `kickoff_eng_review`), and `RETIRED_SKILLS` pruning |
+| 28 | 2026-11-29 | antigravity | R14 | Registered `docs/governance_instagram-saved_notes.md` (`v01`) |
