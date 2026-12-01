@@ -1,6 +1,6 @@
 ---
 name: steel_and_straw_men
-description: Runs a three-pass sequential adversarial review on any proposal, plan, or decision — Steel-Man, Straw-Man, then Synthesis. Use when the user types /steel_and_straw_men or asks to stress-test, red-team, or weigh the pros and cons of a proposal, architecture, or vendor choice. Not for full new-project architecture design (use /kickoff_eng_review) or codebase bug audits (use /audit_code).
+description: Runs a three-pass sequential adversarial review on any proposal, plan, or decision — Steel-Man, Straw-Man, then Synthesis. Use when the user types /steel_and_straw_men or asks to stress-test, red-team, or weigh the pros and cons of a proposal, architecture, or vendor choice. Not for full new-project architecture design (use /eng_review) or codebase bug audits (use /audit_code).
 argument-hint: "<proposal or decision>"
 ---
 
