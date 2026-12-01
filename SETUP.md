@@ -12,7 +12,7 @@ Edit here, run install, never edit an installed copy.
 git clone https://github.com/jjudge1901/agent-governance.git
 cd agent-governance
 python scripts/deploy_LLM_contract.py --doctor      # what does this machine look like?
-python scripts/build_agents.py          # generate AGENTS.md for Codex
+python scripts/build_agents.py          # generate AGENTS.built.md (<= 24 KB)
 python scripts/deploy_LLM_contract.py               # write into each tool found
 python scripts/deploy_LLM_contract.py --check       # confirm
 ```
@@ -29,14 +29,14 @@ points at anything superseded. Run it first on any machine you're unsure about.
 
 | Tool | Location | Form |
 |---|---|---|
-| **Antigravity** | `~/.gemini/GEMINI.md` + `~/.gemini/config/skills/*/SKILL.md` | a managed block (Turn-1 gate + rule spine + pointers) + 9 skills |
-| **Claude Code** | `~/.claude/rules/*.md` + `~/.claude/skills/*/SKILL.md` + `~/.claude/CLAUDE.md` | 7 rule files + 9 skills, plus an import line |
+| **Antigravity** | `~/.gemini/GEMINI.md` + `~/.gemini/config/plugins/agent-governance/rules/AGENTS.md` + `~/.gemini/config/skills/*/SKILL.md` | 1-line pointer + consolidated `trigger: always_on` plugin rule (`<= 24 KB`) + 9 skills |
+| **Claude Code** | `~/.claude/rules/*.md` + `~/.claude/skills/*/SKILL.md` + `~/.claude/CLAUDE.md` | 8 rule files + 9 skills, plus an import line |
 | **Codex** | `~/.codex/AGENTS.md` | one merged file |
 
-Antigravity's global rule is a **single file**, not a folder — `~/.gemini/.agent/rules/`
-is not read. That's why Antigravity gets a pointer block instead of copies. Anything
-in `GEMINI.md` outside the `<!-- BEGIN agent-governance -->` markers is never touched
-by install.
+Antigravity ignores `~/.gemini/.agent/rules/` globally — instead, `deploy_LLM_contract.py`
+installs a local plugin bundle at `~/.gemini/config/plugins/agent-governance/` plus a
+1-line pointer inside `GEMINI.md`. Anything in `GEMINI.md` outside the
+`<!-- BEGIN agent-governance -->` markers is never touched by install.
 
 ## Changing a rule
 
@@ -72,6 +72,6 @@ Full recovery procedure: `reference/runbook.md`.
 
 ## What is generated
 
-`AGENTS.md` is built from `AGENTS.core.md` + `rules/*.md`. Never edit it. It's
+`AGENTS.built.md` is built from `AGENTS.core.md` + `rules/*.md`. Never edit it. It's
 committed so that `clone → install` works without remembering to build first;
 `build_agents.py --check` catches it going stale.

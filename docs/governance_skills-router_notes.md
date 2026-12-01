@@ -3,11 +3,11 @@ project: governance
 topic:   skills-router
 type:    notes
 status:  active
-version: "04"
+version: "05"
 created: 2026-11-13
-updated: 2026-11-27
+updated: 2026-11-30
 tool:    antigravity
-r_id:    R16
+r_id:    R30
 ---
 
 # Antigravity Skills & Capabilities Cheat Sheet
@@ -15,7 +15,7 @@ r_id:    R16
 Use this router to pick the right capability in under 10 seconds and decide what is worth building as a custom skill. Keep it open beside chat and ask follow-up questions any time.
 
 > [!IMPORTANT]
-> **Testing your starting assumption ("there are lots of native skills I don't know about"):** Disk inspection found **73 `SKILL.md` files** plus **9 UI slash commands**, **but only 6 built-in skills are general user workflows**. The rest are your **8** custom skills, **51** domain plugin skills (`41` in `science` alone), **3** unmounted app skills, and **5** migration/background helpers you rarely or never call directly.
+> **Testing your starting assumption ("there are lots of native skills I don't know about"):** Disk inspection found **95 `SKILL.md` files (`84` unique skill names)** plus **9 UI slash commands**, **but only 7 built-in skills are general user workflows**. The rest are your **9** custom skills (including `/ig_saved`), **70** domain plugin files (`59` unique plugin skills across `7` bundles, with `60` files / `49` unique across `5` split science plugins), **3** unmounted app skills, and **6** migration/swarm helpers you rarely or never call directly.
 
 ---
 
@@ -28,17 +28,17 @@ flowchart LR
     Prompt["Your Prompt or Goal"] --> Explicit{"Need hard UI gate or mode?"}
     Explicit -->|"Yes: type /command"| Slash["Layer 1: 9 UI Slash Commands"]
     Explicit -->|"No: describe task"| Auto["Progressive Disclosure Matcher"]
-    Auto --> Custom["Layer 3: 8 Custom Skills (config/skills)"]
-    Auto --> Builtin["Layer 2: 11 Mounted Built-in Skills"]
-    Auto --> Plugins["Layer 4: 51 Plugin Skills (3 bundles)"]
+    Auto --> Custom["Layer 3: 9 Custom Skills (config/skills)"]
+    Auto --> Builtin["Layer 2: 13 Mounted Built-in Skills"]
+    Auto --> Plugins["Layer 4: 70 Plugin Files (7 bundles)"]
 ```
 
 | Layer | Count on Disk | How It Activates | Portable to Claude Code? | Key Rule of Thumb |
 |:---|:---|:---|:---|:---|
 | **1. Native UI Slash Commands** | `9` platform modes (not `SKILL.md` files) | **Manual only** — you must type `/plan`, `/grill-me`, `/boost`, etc. The agent can recommend them, never execute them for you. | **No** (Antigravity UI only; Claude Code has its own plan mode) | Reach for these when you want a **UI behavior change** (Proceed gate, interview mode, long unattended loop, browser mode). |
-| **2. Built-in Skills** (`~/.gemini/antigravity/builtin/skills`) | `14` total (`11` mounted, `3` unmounted) | **Auto-triggered** when your prompt matches `description` (`automation` and `plugin` also expose `/automation` and `/plugin`). | **No** (bundled inside Antigravity) | **6** are everyday workflows; **2** (`swarm_monitor`, `swarm_narrator`) are internal worker plumbing — **never invoke them**. |
-| **3. Your Custom Global Skills** (`~/.gemini/config/skills`) | `8` canonical skills | **Both** — type `/<name>` explicitly **or** let the agent auto-load `SKILL.md` when your task matches. | **Yes** — deployed 1:1 to `~/.claude/skills/` via [deploy_LLM_contract.py](../scripts/deploy_LLM_contract.py) | Put reusable, cross-tool engineering procedures here (`agent-governance/skills/`). |
-| **4. Installed Plugin Skills** (`~/.gemini/config/plugins`) | `51` across 3 skill plugins (+ `agent-governance` rules plugin) | **Auto-triggered** on matching domain prompts (`chrome-devtools-plugin` = `6`, `mobbin` = `4`, `science` = `41`). | **No** (unless migrated/copied) | `science` hides **3 non-bio gems** you already own: `workflow-skill-creator`, `credentials`, and `uv`. |
+| **2. Built-in Skills** (`~/.gemini/antigravity/builtin/skills`) | `16` total (`13` mounted, `3` unmounted) | **Auto-triggered** when your prompt matches `description` (`automation` and `plugin` also expose `/automation` and `/plugin`). | **No** (bundled inside Antigravity) | **7** are everyday workflows (`conversations` added); **3** (`swarm_monitor`, `swarm_narrator`, `swarm_pane`) are internal `/swarm` plumbing — **never invoke them manually**. |
+| **3. Your Custom Global Skills** (`~/.gemini/config/skills`) | `9` canonical skills | **Both** — type `/<name>` explicitly **or** let the agent auto-load `SKILL.md` when your task matches. | **Yes** — deployed 1:1 to `~/.claude/skills/` via [deploy_LLM_contract.py](../scripts/deploy_LLM_contract.py) | Put reusable, cross-tool engineering procedures here (`agent-governance/skills/` — including `ig_saved`). |
+| **4. Installed Plugin Skills** (`~/.gemini/config/plugins`) | `70` files (`59` unique) across `7` skill plugins (+ `agent-governance` rules plugin) | **Auto-triggered** on matching domain prompts (`chrome-devtools-plugin` = `6`, `mobbin` = `4`, plus `5` split science bundles = `60` files / `49` unique). | **No** (unless migrated/copied) | The science plugins bundle **3 non-bio gems** you already own: `workflow-skill-creator`, `credentials`, and `uv`. |
 
 *Note on **Native Subagents (`4`)**:* For a **single delegated task**, Antigravity uses built-in subagents (`research` for read-only codebase/doc sweeps, `browser` for live web UI flows, `image-generator` for media, `self` for isolated context) — you do not need `run-workflow` or `swarm` for single-agent delegation.
 
@@ -82,6 +82,7 @@ flowchart TD
     Wrap -->|"Save chat workflow as skill"| WSC["workflow-skill-creator ('make this a skill')"]
     Wrap -->|"Recurring check or overnight loop"| AutoGoal["/automation (cron) or /goal (unattended N4 loop)"]
     Wrap -->|"Repeat bug, friction, or milestone"| AAR["/aar (2nd-window forensic review)"]
+    Wrap -->|"Archive IG Saved folder"| IGS["/ig_saved (scroll + Whisper + stills)"]
     Wrap -->|"End session or switch tools"| Handoff["/handoff (updates _handoff.md Current State)"]
 ```
 
@@ -106,7 +107,8 @@ flowchart TD
 | **Context window getting long / sluggish** | `/compact` | Type `/compact` | Native Slash | Summarizes and compacts conversation history (remember `60_multi-agent.md` §6: re-read `_handoff.md` before next edit). |
 | **End session, switch to Claude Code, or 3-strike stop** | `/handoff` | Type `/handoff` | Custom | Updates `docs/{project}_handoff.md` (`Current State`) via system clock and prints a copy-paste resume prompt. |
 | **Post-mortem a recurring bug, friction, or milestone** | `/aar` (vs. `/learn`) | Type `/aar` | Custom | Opens a 2nd window via `agentapi`, scans `transcript.jsonl`, and routes fixes to `_handoff.md`, `backlog.md`, or contract rules. |
-| **Turn a workflow we just did in chat into a skill** | `workflow-skill-creator` | Say "make this a skill" | `science` Plugin | Already installed! Distills a completed multi-step chat interaction into a reusable `SKILL.md`. |
+| **Extract, transcribe, or clean up Instagram Saved** | `/ig_saved [collection]` | Type `/ig_saved` | Custom | Runs two-pass scroll capture, `ffmpeg` + `faster-whisper` transcription, contact sheets, and `X1`–`X6` gated cleanup. |
+| **Turn a workflow we just did in chat into a skill** | `workflow-skill-creator` | Say "make this a skill" | Science Plugins | Already installed! Distills a completed multi-step chat interaction into a reusable `SKILL.md`. |
 | **Ask how Antigravity, CLI, rules, or plugins work** | `antigravity-guide` + `agy-customizations` | Just ask | Built-in Skills | Reads offline AGY 2.0/CLI/SDK subdocs and customization precedence rules (`skills/`, `rules/`, `plugins/`, `hooks.json`). |
 
 ### 2a. 5 End-to-End Chaining Tracks (Step 1 → Step 5)
@@ -143,9 +145,9 @@ Context (Pass 0):
 
 ---
 
-## 3. Overlap & Collision Audit (Your 8 Custom Skills vs. Native)
+## 3. Overlap & Collision Audit (Your 9 Custom Skills vs. Native)
 
-Your custom toolkit has zero internal overlap — **all 8 custom skills complement native commands rather than duplicating them**, with **1 watch item**.
+Your custom toolkit has zero internal overlap — **all 9 custom skills complement native commands rather than duplicating them**, with **1 watch item**.
 
 | Custom Skill(s) | Closest Native Capability | Verdict | How to Use Them Together |
 |:---|:---|:---|:---|
@@ -155,6 +157,7 @@ Your custom toolkit has zero internal overlap — **all 8 custom skills compleme
 | `steel_and_straw_men` | `/boost` | **Complementary** | `/boost` upgrades the model's live reasoning budget during execution; `steel_and_straw_men` forces a structured 3-pass adversarial critique document on a proposal. |
 | `audit_code` + `fix_code` | *(No native equivalent)* | **Unique High-Value Pair** | Native Antigravity has no lens-ranked read-only auditor or 1-commit-per-test-proven-fix loop. **Watch item:** `fix_code` commits to git and skills can auto-trigger; keep invoking it explicitly (`/fix_code`) until `disable-model-invocation` behavior is `N4`-tested. |
 | `create_project` + `handoff` | *(No native equivalent)* | **Essential Contract Spine** | Enforces your N1 git/5-folder scaffold and unified `docs/{project}_handoff.md` protocol across Antigravity + Claude Code + Machine #2. |
+| `ig_saved` | `browser` subagent + `/browser` | **Orchestrated Pipeline** | Wraps the built-in `browser` subagent in two-pass scroll capture, `yt-dlp`, `faster-whisper`, contact sheets, `N4` persistence gate, and `X1`–`X6` cleanup. |
 
 ### 3a. Custom Toolkit CLI Signatures & Repo-Write Impact (`N1`)
 
@@ -169,6 +172,7 @@ Check the right-hand column before invoking a custom skill so you know whether `
 | `/audit_code [path] [lens \| all]` | **Report only** | Read-only scan (`general`, `crash`, `perf`, `structure`, `security`, `all`); writes `docs/<project>_<lens>-audit_review.md`. |
 | `/fix_code <ID \| bug \| all>` | **Yes (+ 1 `git commit`/fix)** | Edits code + tests and creates 1 atomic local commit per `N4`-verified fix *(never pushes)*. |
 | `/handoff [blocker \| resolved]` | **Yes (in-place)** | Overwrites `## Current State` (and appends decisions/corrections) in `docs/{project}_handoff.md`. |
+| `/ig_saved [collection \| cleanup <collection>]` | **Mode 1–3: `scratch/` only · Pass 4: Yes (`docs/` + commit) · Pass 5: External Instagram `X1`–`X6`** | Extracts to `scratch/` + `~/.gemini/documents/`; writes catalog to `docs/<project>_<topic>_notes.md` + optional gated Instagram cleanup. |
 | `/aar [focus]` | **Mode 1: No · Mode 2: Yes** | Mode 1 launches 2nd window only (`0` writes); Mode 2 appends `Locked Decisions`/`Corrections`, `backlog.md`, specs, or staged rule diffs after approval. |
 
 ---
@@ -191,7 +195,7 @@ Whenever you wonder *"Should I make a skill for X?"*, run it through these **4 g
 
 | Candidate Idea | Marketplace Match? | Gate Verdict | Recommended Action |
 |:---|:---|:---|:---|
-| **"Make what we just did a skill" helper** | Covered locally (`science` plugin) | **Skip Build (Already Installed)** | Use `workflow-skill-creator` (`~/.gemini/config/plugins/science/skills/workflow_skill_creator/SKILL.md`). Only copy to `agent-governance/skills/` if you ever disable `science` or want it in Claude Code. |
+| **"Make what we just did a skill" helper** | Covered locally (split science plugins) | **Skip Build (Already Installed)** | Use `workflow-skill-creator` (`~/.gemini/config/plugins/chemistry/skills/workflow_skill_creator/SKILL.md`, bundled across the split science plugins). Only copy to `agent-governance/skills/` if you disable those plugins or want it in Claude Code. |
 | **Google Workspace / Jira / Linear / Figma / Canva workflows** | **Yes** (`gdocs`, `gsheets`, `gslides`, `gmail`, `atlassian-twg-cli`, `linear`, `figma`, `canva`) | **Skip Build (Use Plugin)** | Install the official Marketplace plugin when needed instead of hand-rolling API skills. |
 | **Skills Cheat Sheet Auto-Refresher** | None | **Build as Script (Not Skill)** | Deterministic YAML frontmatter scan → `scripts/sync_skills_router.py` (`N2`-safe `--check` / `--out`). Planned for [backlog.md](../backlog.md). |
 | **Paged `.docx` Reader (`backlog.md` L76)** | `0` matches (`docx`/`office`) | **Build as Script (Not Skill)** | Deterministic `python-docx` → paged `.txt`/`.md` extractor in `~/.gemini/scripts/` so `read_file` never truncates long Word specs. |
@@ -201,109 +205,131 @@ Whenever you wonder *"Should I make a skill for X?"*, run it through these **4 g
 
 ---
 
-## 5. Full Disk-Verified `SKILL.md` Inventory (`73` Files)
+## 5. Full Disk-Verified `SKILL.md` Inventory (`95` Files; `84` Unique)
 
 > [!TIP]
 > **Single Source of Truth:** Everything between `<!-- BEGIN AUTO-INVENTORY -->` and `<!-- END AUTO-INVENTORY -->` is generated directly from `SKILL.md` YAML frontmatter across `builtin/skills/`, `config/skills/`, and `config/plugins/*/skills/`. Re-running the scanner refreshes this block without touching Sections 1–4.
 
 <!-- BEGIN AUTO-INVENTORY -->
-**Disk Scan Summary (`2026-11-27`):** `73` total `SKILL.md` files — `14` Built-in (`11` mounted, `3` unmounted) · `8` Custom Global · `51` Installed Plugin (`6` `chrome-devtools-plugin`, `4` `mobbin`, `41` `science`).
+**Disk Scan Summary (`2026-11-30`):** `95` total `SKILL.md` files (`84` unique skill names) — `16` Built-in (`13` mounted, `3` unmounted) · `9` Custom Global · `70` Installed Plugin files (`6` `chrome-devtools-plugin`, `4` `mobbin`, `60` across `5` split science plugins = `49` unique science skills).
 
-### A. Built-in Skills (`14` files in `builtin/skills/`)
+### A. Built-in Skills (`16` files in `builtin/skills/`)
 
 | Skill (`name`) | Status / Role | Summary (from `SKILL.md` frontmatter) | Source |
 |:---|:---|:---|:---|
-| `agy-customizations` | Mounted · Auto | Comprehensive guide and reference for the Antigravity Customization System. | `~/.gemini/antigravity/builtin/skills/agy-customizations/SKILL.md` |
-| `antigravity-guide` | Mounted · Auto | Provides a comprehensive guide, quick reference, and sitemap for Google Antigravity (AGY), including the Antigravity CLI (agy), Antigr… | `~/.gemini/antigravity/builtin/skills/antigravity_guide/SKILL.md` |
-| `automation` | Mounted · Auto + `/automation` | Interactive guide to design and create a scheduled background automation. | `~/.gemini/antigravity/builtin/skills/automation/SKILL.md` |
-| `generative_ui` | Mounted · Auto | How to render rich interactive HTML widgets inline in the chat or as standalone artifacts. | `~/.gemini/antigravity/builtin/skills/generative_ui/SKILL.md` |
-| `mcp-app-development` | Unmounted on disk | Build, package, and debug MCP Apps for Antigravity: MCP server tools whose results render as interactive UI in the conversation, in th… | `~/.gemini/antigravity/builtin/skills/mcp-app-development/SKILL.md` |
-| `migrate-agent-settings` | Mounted · Auto | Migrates the user's MCP servers, skills, slash commands, subagents, and instruction files from other coding agents (Claude Code, Codex… | `~/.gemini/antigravity/builtin/skills/migrate-agent-settings/SKILL.md` |
-| `migrate-workflows` | Mounted · Auto | Automatically migrate legacy workflows to modern skills across global and workspace configurations. | `~/.gemini/antigravity/builtin/skills/migrate-workflows/SKILL.md` |
-| `swarm` | Mounted · Auto | (Preview & Quota Heavy) Run a swarm: several agents working in parallel on one task, each in its own conversation, collaborating throu… | `~/.gemini/antigravity/builtin/skills/native_swarm/SKILL.md` |
-| `permissioned-github` | Unmounted on disk | Guidelines for interacting with GitHub and request permissions from the user when commands fail due to restrictions in the agent envir… | `~/.gemini/antigravity/builtin/skills/permissioned-github/SKILL.md` |
-| `plugin` | Mounted · Auto + `/plugin` | How to manage and create plugins — namespaced bundles of skills, agents, rules, MCP servers and hooks that install, enable and disable… | `~/.gemini/antigravity/builtin/skills/plugin/SKILL.md` |
-| `run-workflow` | Mounted · Auto | How to write and run a dynamic workflow script with the `run_workflow` tool: a Python script that orchestrates many agents with `agent… | `~/.gemini/antigravity/builtin/skills/run-workflow/SKILL.md` |
-| `swarm_monitor` | Mounted · Worker-only (never call) | ONLY for the native-swarm worker whose brief says it is the monitor. | `~/.gemini/antigravity/builtin/skills/swarm_monitor/SKILL.md` |
-| `swarm_narrator` | Mounted · Worker-only (never call) | ONLY for the native-swarm worker whose brief says it is the narrator. | `~/.gemini/antigravity/builtin/skills/swarm_narrator/SKILL.md` |
-| `ui-plugin-navigation` | Mounted · Auto | Discover UI plugin panels relevant to the current task and surface a one-click pill in chat to open (toggle) them in the side pane. | `~/.gemini/antigravity/builtin/skills/ui-plugin-navigation/SKILL.md` |
+| `agy-customizations` | Mounted · Auto | Comprehensive guide and reference for the Antigravity Customization System. Use to explain how customizations work, their… | `~/.gemini/antigravity/builtin/skills/agy-customizations/SKILL.md` |
+| `antigravity-guide` | Mounted · Auto | Provides a comprehensive guide, quick reference, and sitemap for Google Antigravity (AGY), including the Antigravity CLI (agy),… | `~/.gemini/antigravity/builtin/skills/antigravity_guide/SKILL.md` |
+| `automation` | Mounted · Auto + `/automation` | Interactive guide to design and create a scheduled background automation. Use this skill when the user wants to create an… | `~/.gemini/antigravity/builtin/skills/automation/SKILL.md` |
+| `conversations` | Mounted · Auto | Manage local Antigravity conversations programmatically over HTTP+JSON: create a new conversation (with an optional initial… | `~/.gemini/antigravity/builtin/skills/conversations/SKILL.md` |
+| `generative_ui` | Mounted · Auto | How to render rich interactive HTML widgets inline in the chat or as standalone artifacts. Use this skill when you want to show… | `~/.gemini/antigravity/builtin/skills/generative_ui/SKILL.md` |
+| `mcp-app-development` | Unmounted on disk | Build, package, and debug MCP Apps for Antigravity: MCP server tools whose results render as interactive UI in the conversation,… | `~/.gemini/antigravity/builtin/skills/mcp-app-development/SKILL.md` |
+| `migrate-agent-settings` | Mounted · Auto | Migrates the user's MCP servers, skills, slash commands, subagents, and instruction files from other coding agents (Claude Code,… | `~/.gemini/antigravity/builtin/skills/migrate-agent-settings/SKILL.md` |
+| `migrate-workflows` | Mounted · Auto | Automatically migrate legacy workflows to modern skills across global and workspace configurations. Scans for existing… | `~/.gemini/antigravity/builtin/skills/migrate-workflows/SKILL.md` |
+| `swarm` | Mounted · Auto | (Preview & Quota Heavy) Run a swarm: several agents working in parallel on one task, each in its own conversation, collaborating… | `~/.gemini/antigravity/builtin/skills/native_swarm/SKILL.md` |
+| `permissioned-github` | Unmounted on disk | Guidelines for interacting with GitHub and request permissions from the user when commands fail due to restrictions in the agent… | `~/.gemini/antigravity/builtin/skills/permissioned-github/SKILL.md` |
+| `plugin` | Mounted · Auto + `/plugin` | How to manage and create plugins — namespaced bundles of skills, agents, rules, MCP servers and hooks that install, enable and… | `~/.gemini/antigravity/builtin/skills/plugin/SKILL.md` |
+| `run-workflow` | Mounted · Auto | How to write and run a dynamic workflow script with the `run_workflow` tool: a Python script that orchestrates many agents with… | `~/.gemini/antigravity/builtin/skills/run-workflow/SKILL.md` |
+| `swarm_monitor` | Mounted · Worker-only (never call) | ONLY for the native-swarm worker whose brief says it is the monitor. On a timer, it checks whether the whole swarm has stalled… | `~/.gemini/antigravity/builtin/skills/swarm_monitor/SKILL.md` |
+| `swarm_narrator` | Unmounted on disk | ONLY for the native-swarm worker whose brief says it is the narrator. It watches the board and keeps the facts behind the user's… | `~/.gemini/antigravity/builtin/skills/swarm_narrator/SKILL.md` |
+| `swarm_pane` | Mounted · Coordinator-only (active `/swarm`) | ONLY for the coordinator of an active /swarm session. What the coordinator writes so the Swarm UI's Overview can show the… | `~/.gemini/antigravity/builtin/skills/swarm_pane/SKILL.md` |
+| `ui-plugin-navigation` | Mounted · Auto | Discover UI plugin panels relevant to the current task and surface a one-click pill in chat to open (toggle) them in the side… | `~/.gemini/antigravity/builtin/skills/ui-plugin-navigation/SKILL.md` |
 
-### B. Custom Global Skills (`8` files in `config/skills/` ↔ `agent-governance/skills/`)
+### B. Custom Global Skills (`9` files in `config/skills/` ↔ `agent-governance/skills/`)
 
 | Skill (`name`) | Invocation | Summary (from `SKILL.md` frontmatter) | Source |
 |:---|:---|:---|:---|
-| `aar` | `/aar` or Auto | Conducts an evidence-grounded After-Action Review (AAR) of an LLM/coding-agent session using MIT Lincoln Lab's AAE framework and Army… | `~/.gemini/config/skills/aar/SKILL.md` |
-| `ambition_upgrade` | `/ambition_upgrade` or Auto | Upgrades a prompt, new idea, or mid-project feature/improvement along four kinds of ambition — altitude, depth, range, speed. | `~/.gemini/config/skills/ambition_upgrade/SKILL.md` |
-| `audit_code` | `/audit_code` or Auto | Read-only audit of an existing codebase through one lens — general, crash, perf, structure, security, or all. | `~/.gemini/config/skills/audit_code/SKILL.md` |
-| `create_project` | `/create_project` or Auto | Scaffolds a new project (or retrofits an existing folder) under `~/.gemini/projects/<project>/` with git init (N1), all 5 standard subfolders… | `~/.gemini/config/skills/create_project/SKILL.md` |
-| `eng_review` | `/eng_review` or Auto | Designs a new project or a mid-project feature/architectural upgrade before any code is written. | `~/.gemini/config/skills/eng_review/SKILL.md` |
-| `fix_code` | `/fix_code` or Auto | Fixes problems one at a time, each proven by a test and committed on its own. | `~/.gemini/config/skills/fix_code/SKILL.md` |
-| `handoff` | `/handoff` or Auto | Packages current project state, settled decisions, user corrections, and promoted session artifacts/mockups into `docs/{project}_handoff.md`… | `~/.gemini/config/skills/handoff/SKILL.md` |
-| `steel_and_straw_men` | `/steel_and_straw_men` or Auto | Runs a three-pass sequential adversarial review on any proposal, plan, or decision — Steel-Man, Straw-Man, then Synthesis. | `~/.gemini/config/skills/steel_and_straw_men/SKILL.md` |
+| `aar` | `/aar` or Auto | Runs an evidence-grounded After-Action Review (AAR) in a second chat window via agentapi, routing findings to… | `~/.gemini/config/skills/aar/SKILL.md` |
+| `ambition_upgrade` | `/ambition_upgrade` or Auto | Upgrades a prompt, new idea, or mid-project feature/improvement along four kinds of ambition — altitude, depth, range, speed.… | `~/.gemini/config/skills/ambition_upgrade/SKILL.md` |
+| `audit_code` | `/audit_code` or Auto | Read-only audit of an existing codebase through one lens — general, crash, perf, structure, security, or all. Maps the code,… | `~/.gemini/config/skills/audit_code/SKILL.md` |
+| `create_project` | `/create_project` or Auto | Scaffolds or retrofits ~/.gemini/projects/<project>/ with git init, 5 folders, and continuity files. Use when… | `~/.gemini/config/skills/create_project/SKILL.md` |
+| `eng_review` | `/eng_review` or Auto | Designs a new project or a mid-project feature/architectural upgrade before any code is written. Clarifies context, challenges… | `~/.gemini/config/skills/eng_review/SKILL.md` |
+| `fix_code` | `/fix_code` *(manual only)* | Fixes problems one at a time, each proven by a test and committed on its own. Takes an audit finding ID, a bug description, or… | `~/.gemini/config/skills/fix_code/SKILL.md` |
+| `handoff` | `/handoff` or Auto | Packages current project state, settled decisions, user corrections, and promoted session artifacts/mockups into… | `~/.gemini/config/skills/handoff/SKILL.md` |
+| `ig_saved` | `/ig_saved` or Auto | Extracts, downloads, transcribes, and catalogs Instagram Saved collections using incremental browser scroll-accumulation,… | `~/.gemini/config/skills/ig_saved/SKILL.md` |
+| `steel_and_straw_men` | `/steel_and_straw_men` or Auto | Runs a three-pass sequential adversarial review on any proposal, plan, or decision — Steel-Man, Straw-Man, then Synthesis. Use… | `~/.gemini/config/skills/steel_and_straw_men/SKILL.md` |
 
 ### C. Plugin Skills — Web & Design (`10` files across `chrome-devtools-plugin` & `mobbin`)
 
 | Plugin | Skill (`name`) | Summary (from `SKILL.md` frontmatter) | Source |
 |:---|:---|:---|:---|
-| `chrome-devtools-plugin` | `a11y-debugging` | Uses Chrome DevTools MCP for accessibility (a11y) debugging and auditing based on web.dev guidelines. | `~/.gemini/config/plugins/chrome-devtools-plugin/skills/a11y-debugging/SKILL.md` |
-| `chrome-devtools-plugin` | `chrome-devtools` | Uses Chrome DevTools via MCP for efficient debugging, troubleshooting and browser automation. | `~/.gemini/config/plugins/chrome-devtools-plugin/skills/chrome-devtools/SKILL.md` |
-| `chrome-devtools-plugin` | `cookie-debugging` | Uses Chrome DevTools MCP for inspecting, debugging, and testing cookies, session state, authentication issues, and cookie consent comp… | `~/.gemini/config/plugins/chrome-devtools-plugin/skills/cookie-debugging/SKILL.md` |
-| `chrome-devtools-plugin` | `debug-optimize-lcp` | Guides debugging and optimizing Largest Contentful Paint (LCP) using Chrome DevTools MCP tools. | `~/.gemini/config/plugins/chrome-devtools-plugin/skills/debug-optimize-lcp/SKILL.md` |
-| `chrome-devtools-plugin` | `memory-leak-debugging` | Diagnoses and resolves memory leaks in JavaScript/Node.js applications. | `~/.gemini/config/plugins/chrome-devtools-plugin/skills/memory-leak-debugging/SKILL.md` |
-| `chrome-devtools-plugin` | `troubleshooting` | Uses Chrome DevTools MCP and documentation to troubleshoot connection and target issues. | `~/.gemini/config/plugins/chrome-devtools-plugin/skills/troubleshooting/SKILL.md` |
-| `mobbin` | `best-practices` | Tells your agent what Mobbin can and can't do and how the Mobbin skills work together, so it picks the right one or says when Mobbin i… | `~/.gemini/config/plugins/mobbin/skills/best-practices/SKILL.md` |
-| `mobbin` | `plain-writing` | Makes every report a Mobbin skill writes read like a person wrote it, in plain interface terms. | `~/.gemini/config/plugins/mobbin/skills/plain-writing/SKILL.md` |
-| `mobbin` | `redesign-screen` | Redesign any screen from patterns real apps ship. | `~/.gemini/config/plugins/mobbin/skills/redesign-screen/SKILL.md` |
-| `mobbin` | `search` | Gets better results from every Mobbin search, so the references match what you're working on. | `~/.gemini/config/plugins/mobbin/skills/search/SKILL.md` |
+| `chrome-devtools-plugin` | `a11y-debugging` | Uses Chrome DevTools MCP for accessibility (a11y) debugging and auditing based on web.dev guidelines. Use when testing semantic… | `~/.gemini/config/plugins/chrome-devtools-plugin/skills/a11y-debugging/SKILL.md` |
+| `chrome-devtools-plugin` | `chrome-devtools` | Uses Chrome DevTools via MCP for efficient debugging, troubleshooting and browser automation. Use when debugging web pages,… | `~/.gemini/config/plugins/chrome-devtools-plugin/skills/chrome-devtools/SKILL.md` |
+| `chrome-devtools-plugin` | `cookie-debugging` | Uses Chrome DevTools MCP for inspecting, debugging, and testing cookies, session state, authentication issues, and cookie… | `~/.gemini/config/plugins/chrome-devtools-plugin/skills/cookie-debugging/SKILL.md` |
+| `chrome-devtools-plugin` | `debug-optimize-lcp` | Guides debugging and optimizing Largest Contentful Paint (LCP) using Chrome DevTools MCP tools. Use this skill whenever the user… | `~/.gemini/config/plugins/chrome-devtools-plugin/skills/debug-optimize-lcp/SKILL.md` |
+| `chrome-devtools-plugin` | `memory-leak-debugging` | Diagnoses and resolves memory leaks in JavaScript/Node.js applications. Use when a user reports high memory usage, OOM errors,… | `~/.gemini/config/plugins/chrome-devtools-plugin/skills/memory-leak-debugging/SKILL.md` |
+| `chrome-devtools-plugin` | `troubleshooting` | Uses Chrome DevTools MCP and documentation to troubleshoot connection and target issues. Trigger this skill when list_pages,… | `~/.gemini/config/plugins/chrome-devtools-plugin/skills/troubleshooting/SKILL.md` |
+| `mobbin` | `best-practices` | Tells your agent what Mobbin can and can't do and how the Mobbin skills work together, so it picks the right one or says when… | `~/.gemini/config/plugins/mobbin/skills/best-practices/SKILL.md` |
+| `mobbin` | `plain-writing` | Makes every report a Mobbin skill writes read like a person wrote it, in plain interface terms. Use only when a Mobbin skill… | `~/.gemini/config/plugins/mobbin/skills/plain-writing/SKILL.md` |
+| `mobbin` | `redesign-screen` | Redesign any screen from patterns real apps ship. Share a screenshot, your code or a design file, and the skill finds how apps… | `~/.gemini/config/plugins/mobbin/skills/redesign-screen/SKILL.md` |
+| `mobbin` | `search` | Gets better results from every Mobbin search, so the references match what you're working on. Use before every call to… | `~/.gemini/config/plugins/mobbin/skills/search/SKILL.md` |
 
-### D. Plugin Skills — `science` Bundle (`41` files; includes 3 general utilities)
+### D. Plugin Skills — Split Science Bundles (`60` files across `5` plugins; `49` unique skills)
 
 <details>
-<summary>Expand all 41 <code>science</code> plugin skills (<code>workflow-skill-creator</code>, <code>credentials</code>, <code>uv</code>, plus 38 bio/literature skills)</summary>
+<summary>Expand all 60 science plugin files across <code>chemistry</code> (14), <code>genomics</code> (18), <code>science-overview</code> (1), <code>scientific-literature</code> (11), and <code>structural-biology</code> (16)</summary>
 
 | Plugin | Skill (`name`) | Summary (from `SKILL.md` frontmatter) | Source |
 |:---|:---|:---|:---|
-| `science` | `alphafold-database-fetch-and-analyze` | Retrieve and analyze AlphaFold predicted structures for a protein. | `~/.gemini/config/plugins/science/skills/alphafold_database_fetch_and_analyze/SKILL.md` |
-| `science` | `alphagenome-atlas-website-links` | Constructs deep-links and URLs for the AlphaGenome Atlas website. | `~/.gemini/config/plugins/science/skills/alphagenome_atlas_website_links/SKILL.md` |
-| `science` | `alphagenome-single-variant-analysis` | Analyzes genetic variant effects on gene expression (RNA-seq), chromatin accessibility (DNASE), histone marks (ChIP), and transcriptio… | `~/.gemini/config/plugins/science/skills/alphagenome_single_variant_analysis/SKILL.md` |
-| `science` | `alphagenome-variant-impact-score` | Score, annotate, and analyze the functional impact of genetic variants using AlphaGenome Variant Impact (AVI) scores. | `~/.gemini/config/plugins/science/skills/alphagenome_variant_impact_score/SKILL.md` |
-| `science` | `biomolecular-structure-viewer` | Interactive 3D biomolecular structure viewer via Mol*. | `~/.gemini/config/plugins/science/skills/biomolecular_structure_viewer/SKILL.md` |
-| `science` | `chembl-database` | Query the ChEMBL database for bioactive molecules, drug targets, bioactivity data, approved drugs, and chemical structures. | `~/.gemini/config/plugins/science/skills/chembl_database/SKILL.md` |
-| `science` | `clinical-trials-database` | Query ClinicalTrials.gov via APIv2. | `~/.gemini/config/plugins/science/skills/clinical_trials_database/SKILL.md` |
-| `science` | `clinvar-database` | Use when needing clinical significance, pathogenicity classifications (e.g., Pathogenic, Benign, VUS), clinical evidence rationales, o… | `~/.gemini/config/plugins/science/skills/clinvar_database/SKILL.md` |
-| `science` | `credentials` | Instructions for handling API keys and credentials safely, verifying their presence, and prompting the user to add them if missing usi… | `~/.gemini/config/plugins/science/skills/credentials/SKILL.md` |
-| `science` | `dbsnp-database` | Use when you want to look up, map, and search for short genetic variants (SNPs, indels) in NCBI's dbSNP database. | `~/.gemini/config/plugins/science/skills/dbsnp_database/SKILL.md` |
-| `science` | `embl-ebi-ols` | Query and search the EMBL-EBI Ontology Lookup Service (OLS) for biomedical ontology terms, definitions, and hierarchies across 250+ on… | `~/.gemini/config/plugins/science/skills/embl_ebi_ols/SKILL.md` |
-| `science` | `encode-ccres-database` | Query the ENCODE Registry of cis-Regulatory Elements (cCREs) via the SCREEN GraphQL API, or make custom queries to the ENCODE Portal R… | `~/.gemini/config/plugins/science/skills/encode_ccres_database/SKILL.md` |
-| `science` | `ensembl-database` | Query the Ensembl database to resolve gene, transcript, and protein IDs, fetch genomic or protein sequences, retrieve gene structures… | `~/.gemini/config/plugins/science/skills/ensembl_database/SKILL.md` |
-| `science` | `foldseek-structural-search` | Performs 3D structural searches of proteins against various databases (PDB, AlphaFold, CATH, MGnify, etc.) using the Foldseek API. | `~/.gemini/config/plugins/science/skills/foldseek_structural_search/SKILL.md` |
-| `science` | `gnomad-database` | Query the Genome Aggregation Database (gnomAD). | `~/.gemini/config/plugins/science/skills/gnomad_database/SKILL.md` |
-| `science` | `gtex-database` | Use when you want to retrieve quantitative RNA expression data and variant eQTL information from the GTEx (Genotype-Tissue Expression)… | `~/.gemini/config/plugins/science/skills/gtex_database/SKILL.md` |
-| `science` | `human-protein-atlas-database` | Use when you want to retrieve semi-quantitative protein expression and spatial localisation data from the Human Protein Atlas (HPA). | `~/.gemini/config/plugins/science/skills/human_protein_atlas_database/SKILL.md` |
-| `science` | `interpro-database` | Identify domains, families, and sites in proteins; find all proteins in a family or sharing a domain; explore species distribution for… | `~/.gemini/config/plugins/science/skills/interpro_database/SKILL.md` |
-| `science` | `jaspar-database` | Query the JASPAR database for Transcription Factor (TF) binding profiles. | `~/.gemini/config/plugins/science/skills/jaspar_database/SKILL.md` |
-| `science` | `literature-search-arxiv` | Search for scientific papers, preprints, and publications on arXiv. | `~/.gemini/config/plugins/science/skills/literature_search_arxiv/SKILL.md` |
-| `science` | `literature-search-biorxiv` | Browse, filter, and download life sciences, biology, and medical preprints from bioRxiv and medRxiv. | `~/.gemini/config/plugins/science/skills/literature_search_biorxiv/SKILL.md` |
-| `science` | `literature-search-europepmc` | Search Europe PMC for scientific literature and download open-access full texts and PDFs. | `~/.gemini/config/plugins/science/skills/literature_search_europepmc/SKILL.md` |
-| `science` | `literature-search-openalex` | Query the OpenAlex scholarly database for research papers, authors, institutions, topics, sources, publishers, funders, geo-locations,… | `~/.gemini/config/plugins/science/skills/literature_search_openalex/SKILL.md` |
-| `science` | `ncbi-sequence-fetch` | Retrieve protein and nucleotide sequences from NCBI databases using E-utilities. | `~/.gemini/config/plugins/science/skills/ncbi_sequence_fetch/SKILL.md` |
-| `science` | `openfda-database` | Query, search, and download data from the openFDA API for drugs, devices, foods, tobacco, cosmetics, animal and veterinary products, s… | `~/.gemini/config/plugins/science/skills/openfda_database/SKILL.md` |
-| `science` | `opentargets-database` | Query Open Targets Platform for target-disease associations, drug target discovery, tractability/safety data, genetics/omics evidence,… | `~/.gemini/config/plugins/science/skills/opentargets_database/SKILL.md` |
-| `science` | `pdb-database` | Use when you want to search for or download experimentally-determined 3D structures for biomolecules (proteins, nucleic acids, bound l… | `~/.gemini/config/plugins/science/skills/pdb_database/SKILL.md` |
-| `science` | `predictingthepast` | Ancient text restoration, attribution, dating, contextualization, and embedding via Aeneas (Latin) / Ithaca (Ancient Greek). | `~/.gemini/config/plugins/science/skills/predictingthepast/SKILL.md` |
-| `science` | `protein-sequence-msa` | Performs multiple sequence alignment of proteins with EBI Clustal Omega. | `~/.gemini/config/plugins/science/skills/protein_sequence_msa/SKILL.md` |
-| `science` | `protein-sequence-similarity-search` | Searches for homologous protein sequences using MMseqs2 (fast, default) or BLAST (comprehensive, fallback). | `~/.gemini/config/plugins/science/skills/protein_sequence_similarity_search/SKILL.md` |
-| `science` | `pubchem-database` | Query PubChem, search by name/CID/SMILES, retrieve properties, similarity/substructure searches, bioactivity, for cheminformatics. | `~/.gemini/config/plugins/science/skills/pubchem_database/SKILL.md` |
-| `science` | `pubmed-database` | Search PubMed for scientific literature, including published clinical trials. | `~/.gemini/config/plugins/science/skills/pubmed_database/SKILL.md` |
-| `science` | `pymol` | Visualize, analyze, and render protein and molecular structures using PyMOL. | `~/.gemini/config/plugins/science/skills/pymol/SKILL.md` |
-| `science` | `quickgo-database` | Query the QuickGO and Evidence & Conclusion Ontology (ECO) REST API. | `~/.gemini/config/plugins/science/skills/quickgo_database/SKILL.md` |
-| `science` | `reactome-database` | Query the Reactome database (Analysis and Content Services). | `~/.gemini/config/plugins/science/skills/reactome_database/SKILL.md` |
-| `science` | `string-database` | Query the STRING database for protein-protein interactions (PPIs), functional enrichment, and homology. | `~/.gemini/config/plugins/science/skills/string_database/SKILL.md` |
-| `science` | `ucsc-conservation-and-tfbs` | Fetch Evolutionary Conservation scores (phyloP, phastCons) and Transcription Factor Binding Sites (TFBS) from the UCSC Genome Browser. | `~/.gemini/config/plugins/science/skills/ucsc_conservation_and_tfbs/SKILL.md` |
-| `science` | `unibind-database` | Queries the UniBind database for experimentally validated transcription factor (TF) binding sites. | `~/.gemini/config/plugins/science/skills/unibind_database/SKILL.md` |
-| `science` | `uniprot-database` | Access protein metadata, function, taxonomy, and sequences across UniProtKB, UniParc, and UniRef. | `~/.gemini/config/plugins/science/skills/uniprot_database/SKILL.md` |
-| `science` | `uv` | Checks whether the uv Python package manager is installed and installs it if missing. | `~/.gemini/config/plugins/science/skills/uv/SKILL.md` |
-| `science` | `workflow-skill-creator` | Distills a completed user workflow or interaction into a reusable agent skill. | `~/.gemini/config/plugins/science/skills/workflow_skill_creator/SKILL.md` |
+| `chemistry` | `chembl-database` | Query the ChEMBL database for bioactive molecules, drug targets, bioactivity data, approved drugs, and chemical structures. Use… | `~/.gemini/config/plugins/chemistry/skills/chembl_database/SKILL.md` |
+| `chemistry` | `cheminformatics-cofolding` | Co-folds protein-ligand, protein-DNA/RNA, and covalent inhibitor complexes: prepares AlphaFold 3 JSON, Boltz-2 YAML, and Boltz… | `~/.gemini/config/plugins/chemistry/skills/cheminformatics_cofolding/SKILL.md` |
+| `chemistry` | `cheminformatics-core` | Computes RDKit physicochemical descriptors (MW, cLogP, TPSA, CNS MPO, SA score), PAINS/Brenk structural alerts, pH 7.4… | `~/.gemini/config/plugins/chemistry/skills/cheminformatics_core/SKILL.md` |
+| `chemistry` | `cheminformatics-doc2mol` | Extracts and curates validated chemical structures from patents, literature, synthesis procedures, and Markush core/R-group… | `~/.gemini/config/plugins/chemistry/skills/cheminformatics_doc2mol/SKILL.md` |
+| `chemistry` | `cheminformatics-ml` | Trains, benchmarks, and evaluates predictive SAR and QSAR/ADMET models for chemical series: small-N regularized regressors,… | `~/.gemini/config/plugins/chemistry/skills/cheminformatics_ml/SKILL.md` |
+| `chemistry` | `cheminformatics-physics` | Simulates 3D molecular physics, conformer ensembles, and CADD workflows: pH-dependent ligand and receptor protonation, ETKDGv3… | `~/.gemini/config/plugins/chemistry/skills/cheminformatics_physics/SKILL.md` |
+| `chemistry` | `cheminformatics-reactions` | Proposes and models organic reactions, retrosynthesis, multi-step synthesis routes, intramolecular cyclizations, and reaction… | `~/.gemini/config/plugins/chemistry/skills/cheminformatics_reactions/SKILL.md` |
+| `chemistry` | `credentials` | Instructions for handling API keys and credentials safely, verifying their presence, and prompting the user to add them if… | `~/.gemini/config/plugins/chemistry/skills/credentials/SKILL.md` |
+| `chemistry` | `literature-search-openalex` | Query the OpenAlex scholarly database for research papers, authors, institutions, topics, sources, publishers, funders,… | `~/.gemini/config/plugins/chemistry/skills/literature_search_openalex/SKILL.md` |
+| `chemistry` | `pubchem-database` | Query PubChem, search by name/CID/SMILES, retrieve properties, similarity/substructure searches, bioactivity, for… | `~/.gemini/config/plugins/chemistry/skills/pubchem_database/SKILL.md` |
+| `chemistry` | `pubmed-database` | Search PubMed for scientific literature, including published clinical trials. Fetch abstracts and full text. Link published… | `~/.gemini/config/plugins/chemistry/skills/pubmed_database/SKILL.md` |
+| `chemistry` | `rdkit-general` | Generates 2D chemical structure depictions (PNG/SVG), interactive HTML compound grids, standalone chemical… | `~/.gemini/config/plugins/chemistry/skills/rdkit_general/SKILL.md` |
+| `chemistry` | `uv` | Checks whether the uv Python package manager is installed and installs it if missing. Ensures uv is on PATH. Use when another… | `~/.gemini/config/plugins/chemistry/skills/uv/SKILL.md` |
+| `chemistry` | `workflow-skill-creator` | Distills a completed user workflow or interaction into a reusable agent skill. Use when the user asks to turn their workflow,… | `~/.gemini/config/plugins/chemistry/skills/workflow_skill_creator/SKILL.md` |
+| `genomics` | `alphagenome-atlas-website-links` | Constructs deep-links and URLs for the AlphaGenome Atlas website. Supports generating single-variant exploration links (1-based… | `~/.gemini/config/plugins/genomics/skills/alphagenome_atlas_website_links/SKILL.md` |
+| `genomics` | `alphagenome-single-variant-analysis` | Analyzes genetic variant effects on gene expression (RNA-seq), chromatin accessibility (DNASE), histone marks (ChIP), and… | `~/.gemini/config/plugins/genomics/skills/alphagenome_single_variant_analysis/SKILL.md` |
+| `genomics` | `alphagenome-variant-impact-score` | Score, annotate, and analyze the functional impact of genetic variants using AlphaGenome Variant Impact (AVI) scores. Query… | `~/.gemini/config/plugins/genomics/skills/alphagenome_variant_impact_score/SKILL.md` |
+| `genomics` | `clinvar-database` | Use when needing clinical significance, pathogenicity classifications (e.g., Pathogenic, Benign, VUS), clinical evidence… | `~/.gemini/config/plugins/genomics/skills/clinvar_database/SKILL.md` |
+| `genomics` | `credentials` | Instructions for handling API keys and credentials safely, verifying their presence, and prompting the user to add them if… | `~/.gemini/config/plugins/genomics/skills/credentials/SKILL.md` |
+| `genomics` | `dbsnp-database` | Use when you want to look up, map, and search for short genetic variants (SNPs, indels) in NCBI's dbSNP database. Resolves… | `~/.gemini/config/plugins/genomics/skills/dbsnp_database/SKILL.md` |
+| `genomics` | `embl-ebi-ols` | Query and search the EMBL-EBI Ontology Lookup Service (OLS) for biomedical ontology terms, definitions, and hierarchies across… | `~/.gemini/config/plugins/genomics/skills/embl_ebi_ols/SKILL.md` |
+| `genomics` | `encode-ccres-database` | Query the ENCODE Registry of cis-Regulatory Elements (cCREs) via the SCREEN GraphQL API, or make custom queries to the ENCODE… | `~/.gemini/config/plugins/genomics/skills/encode_ccres_database/SKILL.md` |
+| `genomics` | `ensembl-database` | Query the Ensembl database to resolve gene, transcript, and protein IDs, fetch genomic or protein sequences, retrieve gene… | `~/.gemini/config/plugins/genomics/skills/ensembl_database/SKILL.md` |
+| `genomics` | `gnomad-database` | Query the Genome Aggregation Database (gnomAD). Use when determining the rarity or allele frequency of specific genetic… | `~/.gemini/config/plugins/genomics/skills/gnomad_database/SKILL.md` |
+| `genomics` | `gtex-database` | Use when you want to retrieve quantitative RNA expression data and variant eQTL information from the GTEx (Genotype-Tissue… | `~/.gemini/config/plugins/genomics/skills/gtex_database/SKILL.md` |
+| `genomics` | `jaspar-database` | Query the JASPAR database for Transcription Factor (TF) binding profiles. Use when retrieving Position Frequency Matrices (PFMs)… | `~/.gemini/config/plugins/genomics/skills/jaspar_database/SKILL.md` |
+| `genomics` | `opentargets-database` | Query Open Targets Platform for target-disease associations, drug target discovery, tractability/safety data, genetics/omics… | `~/.gemini/config/plugins/genomics/skills/opentargets_database/SKILL.md` |
+| `genomics` | `quickgo-database` | Query the QuickGO and Evidence & Conclusion Ontology (ECO) REST API. Use this when you need to map genes to biological… | `~/.gemini/config/plugins/genomics/skills/quickgo_database/SKILL.md` |
+| `genomics` | `ucsc-conservation-and-tfbs` | Fetch Evolutionary Conservation scores (phyloP, phastCons) and Transcription Factor Binding Sites (TFBS) from the UCSC Genome… | `~/.gemini/config/plugins/genomics/skills/ucsc_conservation_and_tfbs/SKILL.md` |
+| `genomics` | `unibind-database` | Queries the UniBind database for experimentally validated transcription factor (TF) binding sites. Use when retrieving direct… | `~/.gemini/config/plugins/genomics/skills/unibind_database/SKILL.md` |
+| `genomics` | `uv` | Checks whether the uv Python package manager is installed and installs it if missing. Ensures uv is on PATH. Use when another… | `~/.gemini/config/plugins/genomics/skills/uv/SKILL.md` |
+| `genomics` | `workflow-skill-creator` | Distills a completed user workflow or interaction into a reusable agent skill. Use when the user asks to turn their workflow,… | `~/.gemini/config/plugins/genomics/skills/workflow_skill_creator/SKILL.md` |
+| `science-overview` | `science-overview` | Antigravity for science highlights and an overview of the main science plugins. Use when the user asks what's new in Antigravity… | `~/.gemini/config/plugins/science-overview/skills/science_overview/SKILL.md` |
+| `scientific-literature` | `clinical-trials-database` | Query ClinicalTrials.gov via APIv2. Use when you want to search for trials by condition, drug, location, status, or phase;… | `~/.gemini/config/plugins/scientific-literature/skills/clinical_trials_database/SKILL.md` |
+| `scientific-literature` | `credentials` | Instructions for handling API keys and credentials safely, verifying their presence, and prompting the user to add them if… | `~/.gemini/config/plugins/scientific-literature/skills/credentials/SKILL.md` |
+| `scientific-literature` | `literature-search-arxiv` | Search for scientific papers, preprints, and publications on arXiv. Extract metadata, abstracts, and download full-text PDFs or… | `~/.gemini/config/plugins/scientific-literature/skills/literature_search_arxiv/SKILL.md` |
+| `scientific-literature` | `literature-search-biorxiv` | Browse, filter, and download life sciences, biology, and medical preprints from bioRxiv and medRxiv. Supports fetching paper… | `~/.gemini/config/plugins/scientific-literature/skills/literature_search_biorxiv/SKILL.md` |
+| `scientific-literature` | `literature-search-europepmc` | Search Europe PMC for scientific literature and download open-access full texts and PDFs. Retrieve full-text XML/plain text by… | `~/.gemini/config/plugins/scientific-literature/skills/literature_search_europepmc/SKILL.md` |
+| `scientific-literature` | `literature-search-openalex` | Query the OpenAlex scholarly database for research papers, authors, institutions, topics, sources, publishers, funders,… | `~/.gemini/config/plugins/scientific-literature/skills/literature_search_openalex/SKILL.md` |
+| `scientific-literature` | `openfda-database` | Query, search, and download data from the openFDA API for drugs, devices, foods, tobacco, cosmetics, animal and veterinary… | `~/.gemini/config/plugins/scientific-literature/skills/openfda_database/SKILL.md` |
+| `scientific-literature` | `predictingthepast` | Ancient text restoration, attribution, dating, contextualization, and embedding via Aeneas (Latin) / Ithaca (Ancient Greek). Use… | `~/.gemini/config/plugins/scientific-literature/skills/predictingthepast/SKILL.md` |
+| `scientific-literature` | `pubmed-database` | Search PubMed for scientific literature, including published clinical trials. Fetch abstracts and full text. Link published… | `~/.gemini/config/plugins/scientific-literature/skills/pubmed_database/SKILL.md` |
+| `scientific-literature` | `uv` | Checks whether the uv Python package manager is installed and installs it if missing. Ensures uv is on PATH. Use when another… | `~/.gemini/config/plugins/scientific-literature/skills/uv/SKILL.md` |
+| `scientific-literature` | `workflow-skill-creator` | Distills a completed user workflow or interaction into a reusable agent skill. Use when the user asks to turn their workflow,… | `~/.gemini/config/plugins/scientific-literature/skills/workflow_skill_creator/SKILL.md` |
+| `structural-biology` | `alphafold-database-fetch-and-analyze` | Retrieve and analyze AlphaFold predicted structures for a protein. Use when the user provides a specific UniProt Accession ID… | `~/.gemini/config/plugins/structural-biology/skills/alphafold_database_fetch_and_analyze/SKILL.md` |
+| `structural-biology` | `biomolecular-structure-viewer` | Interactive 3D biomolecular structure viewer via Mol*. Renders 3D molecular structures from local workspace files (.cif, .mmcif,… | `~/.gemini/config/plugins/structural-biology/skills/biomolecular_structure_viewer/SKILL.md` |
+| `structural-biology` | `credentials` | Instructions for handling API keys and credentials safely, verifying their presence, and prompting the user to add them if… | `~/.gemini/config/plugins/structural-biology/skills/credentials/SKILL.md` |
+| `structural-biology` | `foldseek-structural-search` | Performs 3D structural searches of proteins against various databases (PDB, AlphaFold, CATH, MGnify, etc.) using the Foldseek… | `~/.gemini/config/plugins/structural-biology/skills/foldseek_structural_search/SKILL.md` |
+| `structural-biology` | `human-protein-atlas-database` | Use when you want to retrieve semi-quantitative protein expression and spatial localisation data from the Human Protein Atlas… | `~/.gemini/config/plugins/structural-biology/skills/human_protein_atlas_database/SKILL.md` |
+| `structural-biology` | `interpro-database` | Identify domains, families, and sites in proteins; find all proteins in a family or sharing a domain; explore species… | `~/.gemini/config/plugins/structural-biology/skills/interpro_database/SKILL.md` |
+| `structural-biology` | `ncbi-sequence-fetch` | Retrieve protein and nucleotide sequences from NCBI databases using E-utilities. Supports direct accession lookup, CDS… | `~/.gemini/config/plugins/structural-biology/skills/ncbi_sequence_fetch/SKILL.md` |
+| `structural-biology` | `pdb-database` | Use when you want to search for or download experimentally-determined 3D structures for biomolecules (proteins, nucleic acids,… | `~/.gemini/config/plugins/structural-biology/skills/pdb_database/SKILL.md` |
+| `structural-biology` | `protein-sequence-msa` | Performs multiple sequence alignment of proteins with EBI Clustal Omega. Use when you need to align multiple sequences to assess… | `~/.gemini/config/plugins/structural-biology/skills/protein_sequence_msa/SKILL.md` |
+| `structural-biology` | `protein-sequence-similarity-search` | Searches for homologous protein sequences using MMseqs2 (fast, default) or BLAST (comprehensive, fallback). Trigger this… | `~/.gemini/config/plugins/structural-biology/skills/protein_sequence_similarity_search/SKILL.md` |
+| `structural-biology` | `pymol` | Visualize, analyze, and render protein and molecular structures using PyMOL. Use when the user wants to create images of protein… | `~/.gemini/config/plugins/structural-biology/skills/pymol/SKILL.md` |
+| `structural-biology` | `reactome-database` | Query the Reactome database (Analysis and Content Services). Use when the user asks about pathway analysis, gene list… | `~/.gemini/config/plugins/structural-biology/skills/reactome_database/SKILL.md` |
+| `structural-biology` | `string-database` | Query the STRING database for protein-protein interactions (PPIs), functional enrichment, and homology. Use when the user asks… | `~/.gemini/config/plugins/structural-biology/skills/string_database/SKILL.md` |
+| `structural-biology` | `uniprot-database` | Access protein metadata, function, taxonomy, and sequences across UniProtKB, UniParc, and UniRef. Use when searching for… | `~/.gemini/config/plugins/structural-biology/skills/uniprot_database/SKILL.md` |
+| `structural-biology` | `uv` | Checks whether the uv Python package manager is installed and installs it if missing. Ensures uv is on PATH. Use when another… | `~/.gemini/config/plugins/structural-biology/skills/uv/SKILL.md` |
+| `structural-biology` | `workflow-skill-creator` | Distills a completed user workflow or interaction into a reusable agent skill. Use when the user asks to turn their workflow,… | `~/.gemini/config/plugins/structural-biology/skills/workflow_skill_creator/SKILL.md` |
 
 </details>
 <!-- END AUTO-INVENTORY -->
@@ -318,3 +344,4 @@ Whenever you wonder *"Should I make a skill for X?"*, run it through these **4 g
 | 02 | 2026-11-13 | antigravity | R9 | Added "Which Skill & When" Mermaid decision flowchart, 5 end-to-end chaining tracks, prompt-chaining syntax & folder watchouts, custom CLI repo-write (`N1`) table, and `/goal` + `/schedule` governance pairings from prior chat `2bd3c699` |
 | 03 | 2026-11-24 | antigravity | R11 | Updated `/kickoff_eng_review` → `/eng_review` (`New Project Mode` + `Mid-Project Mode`), added `Mid-Project Mode` routing for `/ambition_upgrade`, and refreshed Section 5B custom-skill inventory |
 | 04 | 2026-11-27 | antigravity | R16 | Retired `deepen_project` (subsumed by `ambition_upgrade`'s Depth pass); updated custom skill counts (`9` → `8`, `74` → `73` total) across Sections 1, 2a, 3, 3a, and 5B |
+| 05 | 2026-11-30 | antigravity | R30 | Added `/ig_saved` across Sections 1, 2, 3, 3a, and 5B (`8` → `9` custom skills) and refreshed `AUTO-INVENTORY` (`95` `SKILL.md` files, `84` unique) for `16` built-in skills and the `5` split science plugins |

@@ -4,18 +4,18 @@ type:    handoff
 status:  active
 version: "01"
 created: 2026-10-30
-updated: 2026-11-27
+updated: 2026-11-30
 tool:    antigravity
-r_id:    R16
+r_id:    R30
 ---
 
 # governance — Handoff
 
-## Current State — R5 · 2026-11-30 12:24 · antigravity
+## Current State — R30 · 2026-11-30 21:11 · antigravity
 Goal:       Maintain Agent Operating Contract v8.2 (`AGENTS.core.md`, `rules/10..70.md`, `AGENTS.built.md`, and all 9 skills in `skills/*/SKILL.md`) across Antigravity, Claude Code, and Codex across machines.
-State:      Applied and deployed Contract v8.2 (`AGENTS.built.md` `22,715 B` from 8 sources including new `rules/70_coding.md` Ponytail rules; folded `A1`–`A4` git-conflict fixes; added 1-line `70_coding.md` pointers to `/eng_review`, `/audit_code`, and `/fix_code`; removed repo-root `AGENTS.md` and 7 retired split plugin copies; deployed 29 targets across Antigravity + Claude Code including `/ig_saved`). Verified: `python -m unittest discover -s tests -v` → `Ran 11 tests ... OK`, `python scripts/build_agents.py --check` → `AGENTS.built.md up to date (22715 bytes, 8 sources)`, `python scripts/deploy_LLM_contract.py --check` → `All installed copies match the repo.` Uncommitted locally on Machine #2 pending user commit/push approval.
-Files:      `AGENTS.core.md`, `AGENTS.built.md`, `rules/10..70.md`, `scripts/build_agents.py`, `scripts/deploy_LLM_contract.py`, `scripts/validate_pass.py`, `tests/test_validate_pass.py`, `skills/aar|audit_code|create_project|eng_review|fix_code|handoff/SKILL.md`, `reference/revision_history.md`, `docs/governance_v8-2-slim-down_plan.md`, `docs/governance_artifacts_index.md`, `scripts/governance_scripts_index.md`, `backlog.md`, `docs/governance_handoff.md`
-Next step:  Commit and push Contract v8.2 from Machine #2, run `git pull && python scripts/deploy_LLM_contract.py && python scripts/deploy_LLM_contract.py --check` on Machine #1, verify single-file `<RULE[...\plugins\agent-governance\rules\AGENTS.md]>` load in a fresh Antigravity chat, then evaluate the Top 5 candidates in `docs/governance_instagram-saved_notes.md`.
+State:      Pulled and deployed Contract v8.2 (`35f1c22`) across all 30 targets on Machine #1 (`python scripts/deploy_LLM_contract.py --check` → `All installed copies match the repo.`, live `<RULE[...\plugins\agent-governance\rules\AGENTS.md]>` verified in `<user_rules>`), fixed stale `/kickoff_eng_review` exclusion in `skills/steel_and_straw_men/SKILL.md` (`5baff9b`), committed `docs/governance_instagram-saved_notes.md` (`v02` `#69 ponytail` cross-off, `75172ee`), and synchronized `docs/governance_skills-router_notes.md` (`v05`: `9` custom skills including `/ig_saved` + 5 split science plugins) and operator/trap manuals (`README.md`, `SETUP.md`, `reference/platform_appendix.md`, `reference/runbook.md`, `traps/governance_adherence_tests.md` `v03`) to Contract v8.2 (`python scripts/validate_pass.py` → `0 FAIL`; `python -m unittest discover -s tests -v` → `Ran 11 tests ... OK`).
+Files:      `AGENTS.core.md`, `AGENTS.built.md`, `rules/10..70.md`, `skills/*/SKILL.md`, `docs/governance_skills-router_notes.md`, `docs/governance_instagram-saved_notes.md`, `README.md`, `SETUP.md`, `reference/platform_appendix.md`, `reference/runbook.md`, `traps/governance_adherence_tests.md`, `docs/governance_handoff.md`
+Next step:  On Machine #2, run `git pull && python scripts/deploy_LLM_contract.py && python scripts/deploy_LLM_contract.py --check`; next governance task is evaluating the remaining Top 5 candidates in `docs/governance_instagram-saved_notes.md`.
 Blocked by: none
 Do not:     Do not touch `scripts/export_to_word.py` or `reference/export_to_word.md` (parked per `governance_word-export_handoff.md`). Auto GitHub pull (`docs/governance_auto-github-pull_review.md`) is shelved for now.
 
