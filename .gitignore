@@ -12,3 +12,14 @@ __pycache__/
 
 # Parked untracked Word export utility - governance_scripts_index.md
 scripts/export_to_word.py
+
+# Backup copies outside scratch/ - 40_workspace.md section 1
+*.backup
+*.bak
+
+# Secrets & credentials - 10_execution.md section 5
+.env
+.env.*
+!.env.example
+*.pem
+*.key

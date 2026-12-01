@@ -3,11 +3,11 @@ project: governance
 topic:   skills-router
 type:    notes
 status:  active
-version: "06"
+version: "07"
 created: 2026-11-13
 updated: 2026-11-30
 tool:    antigravity
-r_id:    R16
+r_id:    R39
 ---
 
 # Antigravity Skills & Capabilities Cheat Sheet
@@ -196,6 +196,7 @@ Whenever you wonder *"Should I make a skill for X?"*, run it through these **4 g
    - **Multi-step procedure requiring LLM judgment + verification gates** → **Skill (`SKILL.md`)**.
 3. **Gate 3 — Global vs. Project Scope?** Will you use it across **3+ projects and in Claude Code**? Put it in `agent-governance/skills/` (global). Only relevant to **one** repo (e.g., Artifax or Switchboard)? Put it in `<project>/.agents/skills/<name>/SKILL.md` (workspace-scoped) so global context stays lean.
 4. **Gate 4 — Verifiable?** Can the skill end with an objective command/output check (**N4**) rather than self-graded prose?
+5. **Gate 5 — Pre-Install Security & Work-PC Stdlib Gate (`N4` / `10_execution.md` §5):** Before copying any third-party skill into `skills/` or `~/.gemini/config/skills/`, stage it in `scratch/` and run `python scripts/validate_pass.py --vet-skill <path>` (checks stealth Unicode, prompt-injection overrides, `.env`/`.ssh` harvesting, `curl | sh` / webhook sinks, Python AST `eval`/`exec`/`shell=True`, and `trigger: always_on`). Keep all governance tooling on built-in Python stdlib (zero unapproved third-party CLIs on Machine #2's restricted work PC), and inspect `.env` presence only via quiet checks (`grep -sq "^VAR=" ~/.env` on Unix or `Select-String -Quiet "^VAR=" ~/.env` in PowerShell) — never `cat .env`, `printenv`, or raw key echoes.
 
 ### Vetted Gap Verdicts (`search_marketplace` + `backlog.md` Checked `2026-11-13`)
 
@@ -352,3 +353,4 @@ Whenever you wonder *"Should I make a skill for X?"*, run it through these **4 g
 | 04 | 2026-11-27 | antigravity | R16 | Retired `deepen_project` (subsumed by `ambition_upgrade`'s Depth pass); updated custom skill counts (`9` → `8`, `74` → `73` total) across Sections 1, 2a, 3, 3a, and 5B |
 | 05 | 2026-11-30 | antigravity | R30 | Added `/ig_saved` across Sections 1, 2, 3, 3a, and 5B (`8` → `9` custom skills) and refreshed `AUTO-INVENTORY` (`95` `SKILL.md` files, `84` unique) for `16` built-in skills and the `5` split science plugins |
 | 06 | 2026-11-30 | antigravity | R16 | Linked companion interactive explorer `docs/mockups/governance_skills-router_mockup.html`, added `conversations` router row, folded `2bd3c699` `chrome-devtools` + `/audit_code perf` pairing & Slice-1 `/plan` starter, noted `#05` Key Assumptions & `disable-model-invocation: true` (`R21`), and aligned `mcp-app-development` / `swarm` mount status in `5A` |
+| 07 | 2026-11-30 | antigravity | R39 | Added Gate 5 (Pre-Install Security & Work-PC Stdlib Gate: `validate_pass.py --vet-skill` + zero-leak `.env` presence checks) to §4 |
