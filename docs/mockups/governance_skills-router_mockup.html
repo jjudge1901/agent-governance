@@ -203,7 +203,14 @@
   @media (max-width: 860px) { .track-steps { grid-template-columns: 1fr; } }
   .track-step-tile {
     background: var(--ui-tile); border: 1px solid var(--ui-border); border-radius: 9px;
-    padding: 10px; box-shadow: var(--ui-shadow);
+    padding: 10px; box-shadow: var(--ui-shadow); width: 100%; font-weight: 400;
+  }
+  .track-step-tile.clickable {
+    cursor: pointer; text-align: left;
+    transition: border-color 0.14s ease, background 0.14s ease, transform 0.14s ease;
+  }
+  .track-step-tile.clickable:hover {
+    border-color: var(--ui-primary); background: var(--ui-tile-hover); transform: translateY(-1px);
   }
   .gate-card {
     background: var(--ui-tile); border: 1px solid var(--ui-border); border-radius: 10px;
@@ -271,9 +278,9 @@
 
   <nav class="tabs" role="tablist">
     <button class="tab-btn active" data-tab="router">1. Visual Flowchart &amp; 10s Router</button>
-    <button class="tab-btn" data-tab="catalog">2. Interactive Catalog &amp; Inspector</button>
-    <button class="tab-btn" data-tab="overlap">3. Custom vs. Native Overlap (N1)</button>
-    <button class="tab-btn" data-tab="tracks">4. 5 Chaining Tracks &amp; Starters</button>
+    <button class="tab-btn" data-tab="tracks">2. 5 Chaining Tracks &amp; Starters</button>
+    <button class="tab-btn" data-tab="catalog">3. Interactive Catalog &amp; Inspector</button>
+    <button class="tab-btn" data-tab="overlap">4. Custom vs. Native Overlap (N1)</button>
     <button class="tab-btn" data-tab="scorecard">5. 4-Gate "Build a Skill?" Scorecard</button>
   </nav>
 
@@ -472,11 +479,11 @@
     </div>
   </section>
 
-  <!-- TAB 4: 5 END-TO-END CHAINING TRACKS + BOTH COPY-PASTE STARTERS -->
+  <!-- TAB 2: 5 END-TO-END CHAINING TRACKS + BOTH COPY-PASTE STARTERS -->
   <section id="panel-tracks" class="hidden">
     <div class="panel">
       <h2>5 End-to-End Chaining Tracks (Step 1 -> Step 5)</h2>
-      <p class="muted" style="font-size:12px; margin-bottom:12px;">Macro (/eng_review once per project/upgrade) always precedes Micro (/plan once per multi-file slice).</p>
+      <p class="muted" style="font-size:12px; margin-bottom:12px;">Macro (/eng_review once per project/upgrade) always precedes Micro (/plan once per multi-file slice). Click any skill tile to inspect its rules in Tab 3.</p>
       <div id="tracks-list" style="display:flex; flex-direction:column; gap:12px;"></div>
     </div>
 
@@ -523,7 +530,7 @@ Context (Pass 0):
       <div class="kpi-grid" style="grid-template-columns: repeat(4, 1fr);">
         <div class="gate-card accent-t-c2">
           <span class="badge tint-c2">Gate 1 · Already Solved?</span>
-          <p style="font-size:12.5px; margin-top:8px;">Check Tab 2's inventory + <code>workflow-skill-creator</code> + Marketplace plugins. If 80%+ is covered -> <strong>use or install, do not build</strong>.</p>
+          <p style="font-size:12.5px; margin-top:8px;">Check Tab 3's inventory + <code>workflow-skill-creator</code> + Marketplace plugins. If 80%+ is covered -> <strong>use or install, do not build</strong>.</p>
         </div>
         <div class="gate-card accent-t-c3">
           <span class="badge tint-c3">Gate 2 · Right Mechanism?</span>
@@ -760,51 +767,51 @@ const TRACKS = [
   {
     id: 'A', name: 'Track A — New Project (Fuzzy Idea)',
     steps: [
-      { stage: '1. Frame', cmd: '/ambition_upgrade', sub: 'Cold / Kickoff', tint: 'c1' },
-      { stage: '2. Design', cmd: '/eng_review', sub: 'New Project + #05 + SSM', tint: 'c1' },
-      { stage: '3. Scaffold', cmd: '/create_project', sub: 'git + 5 folders', tint: 'c1' },
-      { stage: '4. Execute', cmd: '/plan -> Build', sub: 'Slice 1 (2+ files)', tint: 'c2' },
-      { stage: '5. Close Out', cmd: '/handoff (+ /aar)', sub: 'Update Current State', tint: 'c1' }
+      { stage: '1. Frame', cmd: '/ambition_upgrade', sub: 'Cold / Kickoff', tint: 'c1', capId: 'ambition_upgrade' },
+      { stage: '2. Design', cmd: '/eng_review', sub: 'New Project + #05 + SSM', tint: 'c1', capId: 'eng_review' },
+      { stage: '3. Scaffold', cmd: '/create_project', sub: 'git + 5 folders', tint: 'c1', capId: 'create_project' },
+      { stage: '4. Execute', cmd: '/plan -> Build', sub: 'Slice 1 (2+ files)', tint: 'c2', capId: 'slash_plan' },
+      { stage: '5. Close Out', cmd: '/handoff (+ /aar)', sub: 'Update Current State', tint: 'c1', capId: 'handoff' }
     ]
   },
   {
     id: 'B', name: 'Track B — New Project (Clear Specs)',
     steps: [
       { stage: '1. Frame', cmd: 'Skip', sub: 'Specs already clear', tint: 'muted' },
-      { stage: '2. Design', cmd: '/eng_review', sub: 'New Project Mode', tint: 'c1' },
-      { stage: '3. Scaffold', cmd: '/create_project', sub: 'git + 5 folders', tint: 'c1' },
-      { stage: '4. Execute', cmd: '/plan -> Build', sub: 'Slice 1', tint: 'c2' },
-      { stage: '5. Close Out', cmd: '/handoff', sub: 'Package resume prompt', tint: 'c1' }
+      { stage: '2. Design', cmd: '/eng_review', sub: 'New Project Mode', tint: 'c1', capId: 'eng_review' },
+      { stage: '3. Scaffold', cmd: '/create_project', sub: 'git + 5 folders', tint: 'c1', capId: 'create_project' },
+      { stage: '4. Execute', cmd: '/plan -> Build', sub: 'Slice 1', tint: 'c2', capId: 'slash_plan' },
+      { stage: '5. Close Out', cmd: '/handoff', sub: 'Package resume prompt', tint: 'c1', capId: 'handoff' }
     ]
   },
   {
     id: 'C', name: 'Track C — Feature, Upgrade, or Doc in Existing Repo',
     steps: [
-      { stage: '1. Frame', cmd: '/ambition_upgrade', sub: 'Mid-Project (opt)', tint: 'c1' },
-      { stage: '2. Design', cmd: '/eng_review or /grill-me', sub: 'Macro vs. 1-by-1 forks', tint: 'c2' },
-      { stage: '3. Plan', cmd: '/plan', sub: '2+ files or 20+ lines', tint: 'c2' },
-      { stage: '4. Execute', cmd: 'Build (+ /boost)', sub: 'Deep think if hard', tint: 'c2' },
-      { stage: '5. Close Out', cmd: '/handoff', sub: 'Log Locked Decisions', tint: 'c1' }
+      { stage: '1. Frame', cmd: '/ambition_upgrade', sub: 'Mid-Project (opt)', tint: 'c1', capId: 'ambition_upgrade' },
+      { stage: '2. Design', cmd: '/eng_review or /grill-me', sub: 'Macro vs. 1-by-1 forks', tint: 'c2', capId: 'eng_review' },
+      { stage: '3. Plan', cmd: '/plan', sub: '2+ files or 20+ lines', tint: 'c2', capId: 'slash_plan' },
+      { stage: '4. Execute', cmd: 'Build (+ /boost)', sub: 'Deep think if hard', tint: 'c2', capId: 'slash_boost' },
+      { stage: '5. Close Out', cmd: '/handoff', sub: 'Log Locked Decisions', tint: 'c1', capId: 'handoff' }
     ]
   },
   {
     id: 'D', name: 'Track D — Polishing / Buggy Existing Code',
     steps: [
       { stage: '1. Frame', cmd: 'Skip', sub: 'Start from code (+ DevTools)', tint: 'muted' },
-      { stage: '2. Audit', cmd: '/audit_code', sub: 'Lens or all', tint: 'c1' },
+      { stage: '2. Audit', cmd: '/audit_code', sub: 'Lens or all', tint: 'c1', capId: 'audit_code' },
       { stage: '3. Plan', cmd: 'Ranked Report', sub: 'Report is the plan', tint: 'muted' },
-      { stage: '4. Execute', cmd: '/fix_code', sub: 'Test + 1 commit/fix', tint: 'c1' },
-      { stage: '5. Close Out', cmd: '/aar -> /handoff', sub: '/aar if repeat bug', tint: 'c1' }
+      { stage: '4. Execute', cmd: '/fix_code', sub: 'Test + 1 commit/fix', tint: 'c1', capId: 'fix_code' },
+      { stage: '5. Close Out', cmd: '/aar -> /handoff', sub: '/aar if repeat bug', tint: 'c1', capId: 'aar' }
     ]
   },
   {
     id: 'E', name: 'Track E — Standalone Architecture / Vendor Choice',
     steps: [
-      { stage: '1. Frame', cmd: '/ambition_upgrade', sub: 'Optional', tint: 'c1' },
-      { stage: '2. Critique', cmd: '/steel_and_straw_men', sub: '3-pass + #05 check', tint: 'c1' },
-      { stage: '3. Lock', cmd: 'Locked Decisions', sub: 'Record in _handoff.md', tint: 'c3' },
-      { stage: '4. Execute', cmd: '/plan -> Build', sub: 'Only if code changes', tint: 'c2' },
-      { stage: '5. Close Out', cmd: '/handoff', sub: 'Commit & push', tint: 'c1' }
+      { stage: '1. Frame', cmd: '/ambition_upgrade', sub: 'Optional', tint: 'c1', capId: 'ambition_upgrade' },
+      { stage: '2. Critique', cmd: '/steel_and_straw_men', sub: '3-pass + #05 check', tint: 'c1', capId: 'steel_and_straw_men' },
+      { stage: '3. Lock', cmd: 'Locked Decisions', sub: 'Record in _handoff.md', tint: 'c3', capId: 'handoff' },
+      { stage: '4. Execute', cmd: '/plan -> Build', sub: 'Only if code changes', tint: 'c2', capId: 'slash_plan' },
+      { stage: '5. Close Out', cmd: '/handoff', sub: 'Commit & push', tint: 'c1', capId: 'handoff' }
     ]
   }
 ];
@@ -1038,11 +1045,18 @@ document.getElementById('overlap-tbody').innerHTML = OVERLAP_ROWS.map(r => `
   </tr>
 `).join('');
 
-document.getElementById('tracks-list').innerHTML = TRACKS.map(t => `
+const tracksEl = document.getElementById('tracks-list');
+tracksEl.innerHTML = TRACKS.map(t => `
   <div class="subpanel">
     <div style="font-weight:700;font-size:13.5px;">${esc(t.name)}</div>
     <div class="track-steps">
-      ${t.steps.map(s => `
+      ${t.steps.map(s => s.capId ? `
+        <button type="button" class="track-step-tile clickable accent-t-${esc(s.tint)}" data-open="${esc(s.capId)}">
+          <div class="muted" style="font-size:11px;">${esc(s.stage)}</div>
+          <div class="badge tint-${esc(s.tint)} mono" style="margin:5px 0;">${esc(s.cmd)}</div>
+          <div class="muted" style="font-size:11.5px;">${esc(s.sub)}</div>
+        </button>
+      ` : `
         <div class="track-step-tile accent-t-${esc(s.tint)}">
           <div class="muted" style="font-size:11px;">${esc(s.stage)}</div>
           <div class="badge tint-${esc(s.tint)} mono" style="margin:5px 0;">${esc(s.cmd)}</div>
@@ -1052,6 +1066,10 @@ document.getElementById('tracks-list').innerHTML = TRACKS.map(t => `
     </div>
   </div>
 `).join('');
+tracksEl.querySelectorAll('[data-open]').forEach(b => b.onclick = () => {
+  const cap = CAPABILITIES.find(x => x.id === b.dataset.open);
+  if (cap) { activeLayer = 'all'; syncLayerPills(); selectedId = cap.id; switchTab('catalog'); renderCatalog(); }
+});
 
 document.getElementById('gaps-tbody').innerHTML = GAP_VERDICTS.map(g => `
   <tr>
