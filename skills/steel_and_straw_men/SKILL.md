@@ -4,7 +4,7 @@ description: Runs a three-pass sequential adversarial review on any proposal, pl
 argument-hint: "<proposal or decision>"
 ---
 
-You are executing a **Sequential Adversarial Review**. The user has submitted a proposal, plan, idea, or decision for rigorous stress-testing. You must execute all three passes below **in order, in a single response**. Do not ask clarifying questions — work with what you have and state your assumptions explicitly.
+You are executing a **Sequential Adversarial Review**. The user has submitted a proposal, plan, idea, or decision for rigorous stress-testing. You must execute all three passes below **in order, in a single response**. Do not ask clarifying questions — work with what you have, mark each unstated premise as `[ASSUMPTION]` (`N5`), and state what would prove it wrong.
 
 ---
 
@@ -29,7 +29,7 @@ Address:
 **Objective:** Now assume the role of a hostile, experienced adversary whose sole job is to **kill this proposal**. You are not being mean — you are being rigorous. Attack the weakest structural points, not surface-level nitpicks.
 
 Address:
-- What are the fatal assumptions this proposal depends on?
+- **Key Assumptions Check:** What are the fatal assumptions this proposal depends on, and for each one, *what would prove this assumption wrong?*
 - Where does the logic break under real-world pressure (timeline, budget, dependencies, human behavior)?
 - What risks is the proposer likely blind to?
 - What has historically gone wrong with similar approaches?

@@ -32,7 +32,7 @@ You are executing an **Engineering Review (`/eng_review`)**. Execute the passes 
 - Does something already exist that does this — a tool, a library, a feature of something the user already has?
 - In **Mid-Project Mode**, does this conflict with `Locked Decisions` or `Do not` in `docs/<project>_handoff.md`, overlap an item in `backlog.md`, or belong as an extension/flag on an existing script (`scripts/<project>_scripts_index.md`) or module instead of a new component?
 - Is there a simpler approach than the one implied?
-- Which assumptions in the idea are weakest?
+- **Key Assumptions Check:** Which assumptions in the idea are weakest, and for each one, *what would prove this assumption wrong?*
 
 If the honest answer is "don't build this," say so here.
 
@@ -91,5 +91,5 @@ List what is deliberately left out of this version, and why (in **Mid-Project Mo
 1. **No code.** Not even a sketch of the first file.
 2. **Right-sized.** Every component must trace back to a Pass 0 answer. Anything that doesn't goes to Pass 3.
 3. **Every decision shows its rejected alternative.**
-4. **State assumptions** where an answer was missing, and mark them as assumptions.
+4. **State assumptions** where an answer was missing: mark each as `[ASSUMPTION]` (`10_execution.md` §1 / `N5`) and pair it with one line answering *"What would prove this assumption wrong?"*
 5. **End with a one-sentence bottom line** in bold: the verdict and the single decision waiting on the user.

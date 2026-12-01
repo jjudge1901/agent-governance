@@ -3,11 +3,11 @@ project: governance
 topic:   instagram-saved
 type:    notes
 status:  active
-version: "02"
+version: "03"
 created: 2026-11-29
 updated: 2026-11-30
 tool:    antigravity
-r_id:    R32
+r_id:    R35
 ---
 
 # Instagram Saved (`Ai` + `Ai and websites`) — Catalog & Governance Shortlist
@@ -23,6 +23,7 @@ Permanent searchable catalog of all 76 posts extracted on `2026-11-29` from Inst
 
 ### Already Covered in Contract v8.1–v8.2 (Reinforced or Adopted from Saved Reels)
 - **Code & dependency minimization (`#69` — ~~`ponytail`~~ adopted in v8.2):** `rules/70_coding.md` (loaded via `AGENTS.built.md` and referenced by `/eng_review`, `/audit_code`, and `/fix_code`) captures Ponytail's 7-step minimization ladder plus plain-English naming and loud-error defaults.
+- **CIA Key Assumptions Check (`#05` — adopted in `R35`):** `skills/eng_review/SKILL.md` (Pass 1 + Output Rule 4) and `skills/steel_and_straw_men/SKILL.md` (Intro + Pass 2) now require `[ASSUMPTION]` tagging and *"What would prove this assumption wrong?"* falsifiability checks.
 - **Harness engineering beats model-hopping (`#33`, `#44`, `#62`):** HuggingFace's multi-harness benchmark (`62%` vs. `33%` solve rate on identical weights) and Boris Cherny cutting ~80% of system prompt weight as models improve align with the lean `trigger: always_on` plugin architecture and staged Contract v8.2 slim-down.
 - **Answer-first structure & MECE (`#11`, `#27`, `#67`):** `AGENTS.core.md` §3a (`BLUF` + `Minto Pyramid` + `80% ASD-STE100`) already enforces what the `ADHD` and `MINTO` skills teach.
 - **Session isolation & operator user manual (`#24`, `#58`, `#74`):** `rules/60_multi-agent.md` §6 (one task per session), forked `research` subagents, and `docs/{project}_handoff.md` prevent context rot and codify operator expectations.
@@ -33,7 +34,7 @@ Permanent searchable catalog of all 76 posts extracted on `2026-11-29` from Inst
 |:---|:---|:---|:---|:---|
 | **1** | **Pre-install skill security gate & `.env` safety net** | `#10`, `#14`, `#15`, `#25` | Scans third-party GitHub skills before copying into `~/.gemini/config/skills/` or `~/.claude/skills/` (`NVIDIA Skill Spectre`, `GoPlusSecurity/agentguard`) and blocks `.env`/secret reads (`kenryu42/cc-safety-net`, single-hop token broker) | Pre-install checklist in `docs/governance_skills-router_notes.md` or security gate script |
 | **2** | **`Context7` live library documentation MCP** | `#12`, `#75` | Pulls current, version-accurate framework/SDK docs at coding time so agents stop hallucinating deprecated APIs | Global MCP config in Antigravity + Claude Code |
-| **3** | **CIA Key Assumptions Check (falsifiability prompt)** | `#05` | Extends `[ASSUMPTION]` (`rules/10_execution.md` §1) with *"What would have to happen to prove this assumption wrong?"* during pre-code design and red-team passes | `skills/eng_review/SKILL.md` & `skills/steel_and_straw_men/SKILL.md` |
+| ~~**3**~~ | ~~**CIA Key Assumptions Check (falsifiability prompt)**~~ *(adopted `R35`)* | `#05` | Extends `[ASSUMPTION]` (`rules/10_execution.md` §1) with *"What would have to happen to prove this assumption wrong?"* during pre-code design and red-team passes — now active in `/eng_review` & `/steel_and_straw_men` | `skills/eng_review/SKILL.md` & `skills/steel_and_straw_men/SKILL.md` |
 | **4** | **Deterministic UI CSS rules + 20-point ship/legal checklist** | `#21`, `#42`, `#56` | Packages `#56`'s 10 objective CSS rules (`OKLCH`, `100dvh`, `outer - padding` radii, alpha borders) plus `#21`/`#42`'s SEO, legal, and WCAG ship checks for frontend projects | New `ui` lens in `skills/audit_code/SKILL.md` or standalone frontend checklist |
 | **5** | **Live-app browser proof + post-pass `Code Simplifier`** | `#22`, `#39`, `#59`, `#60`, `#75` | Extends `N4` on web apps from CLI output alone to live local browser/Playwright reproduction + screenshot proof, followed by a complexity-trimming pass | `skills/fix_code/SKILL.md` verification pass |
 
@@ -62,7 +63,7 @@ Permanent searchable catalog of all 76 posts extracted on `2026-11-29` from Inst
 | `#02` | `Ai` #2 | `@itsmariahbrunner` | Clip (48.5s) | Marketing & Personas | Custom Claude Advisor Skills (Jordan Belfort sales, Mark Cuban pricing/hiring) | Compile a domain expert's books, podcasts, and interviews into a dedicated persona skill instead of generic prompting. | [Post](https://www.instagram.com/itsmariahbrunner/reel/DgTSVjvxaMx/) |
 | `#03` | `Ai` #3 | `@spiralcontent.ai` | Clip (97.7s) | Career & Courses | MIT CAPD Career Handbook (72p PDF, `tinyurl.com/SPIRAL-MIT-JOBS`) | Pre-write 12-skill STAR stories (p. 53), interviewer questions (p. 59), and 3 salary numbers — target, need, walk-away floor (p. 62). | [Post](https://www.instagram.com/spiralcontent.ai/reel/DfZ3yQGoYGy/) |
 | `#04` | `Ai` #4 | `@spiralcontent.ai` | Clip (101.7s) | Career & Courses | NVIDIA DLI *Agentic AI Explained* (`tinyurl.com/SPIRAL-NVIDIA-AGENT`) | Free 1-hour agent primer; evaluate any workplace agent on 4 questions: what it sees, how it decides, what it is allowed to do, and how it learns from mistakes. | [Post](https://www.instagram.com/spiralcontent.ai/reel/DffqB1XzxQB/) |
-| `#05` | `Ai` #5 | `@spiralcontent.ai` | Clip (103.8s) | Career & Courses | CIA *A Tradecraft Primer* (p. 7 Key Assumptions Check, `cia.gov`) | Before committing to a plan, list every underlying assumption and write what evidence would prove each assumption wrong (**Candidate #3**). | [Post](https://www.instagram.com/spiralcontent.ai/reel/DecHSoZoADn/) |
+| `#05` | `Ai` #5 | `@spiralcontent.ai` | Clip (103.8s) | Career & Courses | ~~CIA *A Tradecraft Primer* (p. 7 Key Assumptions Check, `cia.gov`)~~ *(adopted `R35`)* | Before committing to a plan, list every underlying assumption and write what evidence would prove each assumption wrong (**~~Candidate #3~~** — active in `/eng_review` & `/steel_and_straw_men`). | [Post](https://www.instagram.com/spiralcontent.ai/reel/DecHSoZoADn/) |
 | `#06` | `Ai` #6 | `@spiralcontent.ai` | Clip (69.7s) | Career & Courses | Jim Morgan Leadership Course (DisasterReady, `tinyurl.com/SPIRAL-JIM-NEWS`) | 'Bad news is good news if you act on it' — skip hierarchy ('porpoising') and reward people who surface problems early. | [Post](https://www.instagram.com/spiralcontent.ai/reel/Df9TJX5Ik7y/) |
 | `#07` | `Ai` #7 | `@spiralcontent.ai` | Clip (106.8s) | Career & Courses | Goldman Sachs 10,000 Women Negotiation Course (`tiny.cc/SPIRAL-GOLDMAN-DEALS`) | Separate stated positions (e.g., budget cap) from underlying interests (timing, risk) through active listening before naming a price. | [Post](https://www.instagram.com/spiralcontent.ai/reel/Df4apd8oyHT/) |
 | `#08` | `Ai` #8 | `@mahanaicoach` | Clip (17.8s) | Agent Harness & Security | Offensive Security Red-Team Skill for Claude (GitHub, 7K+ stars) | Automated SQLi/SSRF/infrastructure red-team testing skill for Claude Code. | [Post](https://www.instagram.com/mahanaicoach/reel/Dewokr1scrn/) |
@@ -143,3 +144,4 @@ Permanent searchable catalog of all 76 posts extracted on `2026-11-29` from Inst
 |---|---|---|---|---|
 | 01 | 2026-11-29 | antigravity | R14 | Created — searchable 76-item catalog (`Ai` + `Ai and websites`), 7-category breakdown, and Top 5 `agent-governance` shortlist |
 | 02 | 2026-11-30 | antigravity | R32 | Crossed off `ponytail` (`#69`) after Contract v8.2 (`35f1c22`) captured its 7-step minimization ladder, plain-English naming, and loud-error defaults in `rules/70_coding.md` and coding skill pointers |
+| 03 | 2026-11-30 | antigravity | R35 | Crossed off Candidate #3 (`#05` CIA Key Assumptions Check) after adding `[ASSUMPTION]` tagging and falsifiability checks to `skills/eng_review/SKILL.md` and `skills/steel_and_straw_men/SKILL.md` |
