@@ -27,22 +27,24 @@ You are executing a **Test-Proven Fix**. The user has given one of the inputs be
 
 **Objective:** Prove the problem exists before touching it.
 
-- Write a test that fails because of the problem. For dead or duplicated code, write a test that pins the current behavior instead.
-- Run it. Record the command and the failing output.
+- **Iron Law (Red before Green):** Touch zero production code before a test fails for the problem. Write one clear behavior test against real code (mock only unavoidable external I/O; never test mock behavior or add test-only hooks to production classes). For dead or duplicated code, write a characterization test that pins current behavior instead.
+- **Verify RED:** Run the test and record the command and output. Confirm it **fails on the expected assertion** — not a syntax, import, or setup error (if it errors, fix the test setup and re-run; if it passes immediately, the test does not capture the bug).
 - **Cannot reproduce? Stop.** Report what you tried. A fix for a bug nobody reproduced is a guess.
 
 ---
 
 ## Pass 2 — Root Cause 🎯
 
-- State the cause, citing `file:line`, and why it produces the failure.
-- Name the cause, not the symptom. "Null check missing" is a symptom if the real cause is a caller passing bad data.
+- **Investigate before proposing any fix:** Read the full error/stack trace, check recent `git log` / diffs along the failing path, and compare the broken code line-by-line against a working reference pattern in the codebase (`N10`).
+- **Trace upstream & across boundaries:** When an error surfaces deep in a call stack, trace the bad value backward caller-by-caller to its origin. In multi-component flows (CLI/UI → API → service → DB), log inputs and outputs at each boundary once to prove which layer breaks before editing logic (remove temporary diagnostic logs before Pass 6).
+- **State a single testable hypothesis:** Cite `file:line` and state *"X causes Y because Z."* Name the root source, not the symptom ("null check missing" is a symptom if a caller passes bad data).
 
 ---
 
 ## Pass 3 — Fix 🔧
 
-- Make the smallest change that removes the root cause.
+- Make the smallest change that removes the root cause — **one hypothesis and one variable at a time**.
+- **Fix production code, never weaken the test:** Do not alter or loosen the Pass 1 test assertion to make the run green (if Pass 2 proved the test itself was wrong, return to Pass 1 and re-establish a clean RED failure first).
 - Apply `rules/70_coding.md` (Ponytail 7-step minimization ladder, plain-English naming, loud-error defaults) — reuse existing code/stdlib/native features before adding logic or packages, and fail loudly on bad input.
 - No drive-by changes. Anything else you notice goes into the audit report as a new finding, or into `backlog.md`.
 
@@ -50,8 +52,8 @@ You are executing a **Test-Proven Fix**. The user has given one of the inputs be
 
 ## Pass 4 — Prove 📊
 
-- Run the reproducing test and the full suite. Show the output before and after.
-- If anything fails, try again — **three attempts at most**. After the third, restore the files you changed in this pass, mark the finding `Skipped — <what the errors said>`, and stop (or move on, in Fix All mode).
+- **Verify GREEN on the full suite:** Run both the reproducing test and the project's full test command, and show the before/after output. Report **every** failing test in that run by name — including pre-existing failures you did not cause (`N4` / `N7`).
+- **Never stack failed guesses (3-strike architectural stop):** If an attempt fails, undo that attempt's production edits (`edit_file`, never `git checkout .` / `reset --hard` per `N3`) and return to Pass 2 with the new evidence before trying a fresh hypothesis — **three attempts at most**. Three failed fixes signal a coupling or architectural flaw rather than a local bug: restore the pass's edits (or leave reverting to the user per `10_execution.md` §3), mark the finding `Skipped — <exact errors + architectural question>`, and stop to surface the design question to the user (or move on, in Fix All mode).
 
 ---
 
