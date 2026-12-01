@@ -3,11 +3,11 @@ project: governance
 topic:   artifacts
 type:    index
 status:  active
-version: "34"
+version: "35"
 created: 2026-09-04
 updated: 2026-11-30
 tool:    antigravity
-r_id:    R5
+r_id:    R16
 ---
 
 # Artifact Index
@@ -28,7 +28,7 @@ put right. The handoffs are the diary of what happened. Different artifacts, all
 | `docs/governance_tool-workflow_spec.md` | spec | active | 03 | R10 | Contract-load mechanics for each tool (updated for v8.0 7 rules + 9 skills), the Cowork promotion protocol, and where files belong — **superseded as the workflow by `rules/60_multi-agent.md`**; its "only Claude Code has a shell" premise was corrected at v02 |
 | `docs/governance_v7-buildout_handoff.md` | handoff | superseded | 01 | R8* | The v4.0 → v7.2 rewrite: rationale, verified results, known gaps, requirements never implemented — **superseded as live project handoff by `docs/governance_handoff.md`** |
 | `docs/governance_corrections.md` | corrections | superseded | 03 | R10 | Corrections log — four entries backfilled from 2026-09-04; three from 2026-10-22 sharing one pattern (scope narrowed on an assumption) — **merged into `docs/governance_handoff.md` in v8.0** |
-| `docs/governance_artifacts_index.md` | index | active | 34 | R5 | This file |
+| `docs/governance_artifacts_index.md` | index | active | 35 | R16 | This file |
 | `governance_word-export_handoff.md` | handoff | active | 02 | R1* | Word export rework, four open decisions, exporter CLI reference |
 | `traps/governance_adherence_tests.md` | tests | active | 02 | R9 | Fourteen traps mapped to N1–N11 (scoring template updated to v8.0). 13 of 14 run 2026-09-30 against v7.4, all PASS; T12 never run |
 | `traps/governance_trap-harness_spec.md` | spec | active | 01 | R7* | Prompt that makes Antigravity run the trap suite via subagents |
@@ -41,7 +41,8 @@ put right. The handoffs are the diary of what happened. Different artifacts, all
 | `scripts/governance_scripts_index.md` | index | active | 08 | R5 | The script inventory `40_workspace.md` §4 requires — five scripts (`build_agents.py` emitting `AGENTS.built.md` <= 24 KB, `deploy_LLM_contract.py` with v8.2 consolidated `trigger: always_on` plugin `AGENTS.md` + 1-line `GEMINI.md` + 9 skills + retired-file pruning, `validate_pass.py` with code-stripped markers and mockup/handoff checks, `what_changed.py`, `export_to_word.py`), what each does, which to reach for, and why `what_changed.py` is new rather than a flag |
 | `docs/governance_handoff.md` | handoff | active | 01 | R10 | Single project continuity file dogfooding the unified v8.0 handoff schema (`Current State` with `Goal` and `Files`, `Locked Decisions`, and `Corrections`) |
 | `docs/governance_handoff-protocol_plan.md` | plan | active | 09 | R10 | Specification for Contract v8.0 (applied, verified, and deployed): unified single-file `docs/{project}_handoff.md` schema, Turn-1 (`R1`) Session Intake Gate & zero-read cold start, 3-line `/aar` contract hook, `/create_project` 5-subfolder scaffold + retrofit skill, `deploy_LLM_contract.py` multi-machine skill deployment (`skills/*/SKILL.md`), `validate_pass.py` exemptions, and `/handoff` + `/aar` + `/create_project` skill specs |
-| `docs/governance_skills-router_notes.md` | notes | active | 04 | R16 | Workflow-routed Antigravity capabilities guide with "Which Skill & When" Mermaid decision flowchart (`/eng_review` + `Mid-Project Mode` routing), 5 end-to-end chaining tracks, custom CLI write-impact (`N1`) table, zero-overlap 8-skill audit (`deepen_project` retired), 4-gate build scorecard, and 73-file disk-scanned `AUTO-INVENTORY` block (portable `~/.gemini/` paths) |
+| `docs/governance_skills-router_notes.md` | notes | active | 06 | R16 | Workflow-routed Antigravity capabilities guide with "Which Skill & When" Mermaid decision flowchart (`/eng_review` + `Mid-Project Mode` + `/ig_saved` + `conversations`), 5 end-to-end chaining tracks + Slice-1 `/plan` starter, custom CLI write-impact (`N1`) table, 9-skill overlap audit (`chrome-devtools` + `/audit_code perf`), 4-gate build scorecard, and 95-file (`84` unique) `AUTO-INVENTORY` block |
+| `docs/mockups/governance_skills-router_mockup.html` | mockup | active | 01 | R16 | Unified 5-tab interactive capabilities explorer combining the visual 6-lane SVG flowchart, 10-second scenario picker, searchable 51-core + 46-science card catalog with sticky `N1` inspector, overlap matrix, 5 chaining tracks + copy-paste starters, and 4-gate build scorecard (100% offline Chrome/Edge + Antigravity compatible) |
 | `docs/governance_v8-2-slim-down_plan.md` | plan | active | 03 | R5 | **APPLIED in Contract v8.2 (`2026-11-30`).** Chat-startup slim-down plan (`22,715 B` `AGENTS.built.md`, single `rules/AGENTS.md` plugin load, 1-line `GEMINI.md` pointer, 0%-guardrail-loss dedup, `§3a` `REQUIRED`, `A1`–`A4` git-conflict fixes, **Zero-Loss Handoff Rule**, `rules/70_coding.md` Ponytail rules + skill pointers, `validate_pass.py` fixes, and skill `description:` trims) |
 | `docs/governance_git-conflicts_review.md` | review | active | 01 | R7 | Deep AAR review of daily git conflicts and dirty-tree stops (4 observed causes: parallel chat windows, unpulled two-machine divergence, 4 conflict-magnet bookkeeping/generated files, and Windows sandbox `.git/index.lock` blocks) plus 4 staged Contract v8.2 mitigations |
 | `docs/governance_instagram-saved_notes.md` | notes | active | 01 | R14 | Searchable 76-item catalog extracted from Instagram Saved folders (`Ai` + `Ai and websites`), 7-category breakdown, `agent-governance` gap analysis, Top 5 upgrade shortlist, and pointer to the `~/.gemini/documents/ig_saved_ai_2026-11-29/` transcript + still archive |
@@ -122,3 +123,4 @@ but registered here because nothing else lists them:
 | 32 | 2026-11-30 | antigravity | R29 | Merged `origin/main` (`v28`–`v31`) with `docs/governance_instagram-saved_notes.md` (`v01`, `R14`) — all artifacts preserved across both machines |
 | 33 | 2026-11-30 | antigravity | R4 | Registered `docs/governance_auto-github-pull_review.md` (`v01`, AAR review of automatic GitHub fetch and safe `--ff-only` `git pull` options staged for PC 2 pickup) |
 | 34 | 2026-11-30 | antigravity | R5 | Applied Contract v8.2 (`docs/governance_v8-2-slim-down_plan.md` → `active` `v03`, `scripts/governance_scripts_index.md` → `v08`), registered `rules/70_coding.md`, and replaced `AGENTS.md` with `AGENTS.built.md` in Contract source files |
+| 35 | 2026-11-30 | antigravity | R16 | Registered `docs/mockups/governance_skills-router_mockup.html` (`mockup`, `v01`) and updated `docs/governance_skills-router_notes.md` row to `v06` |

@@ -3,16 +3,16 @@ project: governance
 topic:   skills-router
 type:    notes
 status:  active
-version: "05"
+version: "06"
 created: 2026-11-13
 updated: 2026-11-30
 tool:    antigravity
-r_id:    R30
+r_id:    R16
 ---
 
 # Antigravity Skills & Capabilities Cheat Sheet
 
-Use this router to pick the right capability in under 10 seconds and decide what is worth building as a custom skill. Keep it open beside chat and ask follow-up questions any time.
+Use this router to pick the right capability in under 10 seconds and decide what is worth building as a custom skill. Keep it open beside chat (or open the interactive HTML explorer at [governance_skills-router_mockup.html](mockups/governance_skills-router_mockup.html)) and ask follow-up questions any time.
 
 > [!IMPORTANT]
 > **Testing your starting assumption ("there are lots of native skills I don't know about"):** Disk inspection found **95 `SKILL.md` files (`84` unique skill names)** plus **9 UI slash commands**, **but only 7 built-in skills are general user workflows**. The rest are your **9** custom skills (including `/ig_saved`), **70** domain plugin files (`59` unique plugin skills across `7` bundles, with `60` files / `49` unique across `5` split science plugins), **3** unmounted app skills, and **6** migration/swarm helpers you rarely or never call directly.
@@ -80,6 +80,7 @@ flowchart TD
 
     SlicePlan --> Wrap{"Wrap-up, capture, or automate?"}
     Wrap -->|"Save chat workflow as skill"| WSC["workflow-skill-creator ('make this a skill')"]
+    Wrap -->|"Archive, pin, or list chats"| ConvAPI["conversations (HTTP+JSON API)"]
     Wrap -->|"Recurring check or overnight loop"| AutoGoal["/automation (cron) or /goal (unattended N4 loop)"]
     Wrap -->|"Repeat bug, friction, or milestone"| AAR["/aar (2nd-window forensic review)"]
     Wrap -->|"Archive IG Saved folder"| IGS["/ig_saved (scroll + Whisper + stills)"]
@@ -90,13 +91,13 @@ flowchart TD
 |:---|:---|:---|:---|:---|
 | **Sharpen a rough prompt, new idea, or mid-project upgrade** | `/ambition_upgrade` | Type `/ambition_upgrade` | Custom | Runs `Cold / Kickoff Mode` on new ideas and `Mid-Project Mode` (repo/handoff compound leverage) inside existing repos → pair with `/eng_review` or `/plan`. |
 | **Resolve ambiguous design choices interactively** | `/grill-me` | Type `/grill-me` | Native Slash | Use for rapid 1-by-1 design alignment on *any* feature or doc. |
-| **Architect & stress-test a new project or mid-project upgrade** | `/eng_review` | Type `/eng_review` | Custom | Runs `New Project Mode` (`0 → 1` → `/create_project`) or `Mid-Project Mode` (`1 → 2` blast radius + backwards compatibility) + `steel_and_straw_men` subagent review. |
+| **Architect & stress-test a new project or mid-project upgrade** | `/eng_review` | Type `/eng_review` | Custom | Runs `New Project Mode` (`0 → 1` → `/create_project`) or `Mid-Project Mode` (`1 → 2` blast radius + backwards compatibility) + CIA Key Assumptions Check (`#05`) + `steel_and_straw_men` subagent review. |
 | **Initialize or retrofit a project folder** | `/create_project <name>` | Type `/create_project` | Custom | Creates `.git/`, all 5 standard folders, `backlog.md`, `_handoff.md`, `_artifacts_index.md`, `_scripts_index.md`. |
 | **Plan a multi-file(>20-line) code/doc change** | `/plan` | Type `/plan` | Native Slash | Generates a side-pane plan artifact with a **Proceed** approval gate before touching workspace code. |
 | **Hard reasoning / architecture / gnarly bug** | `/boost` | Type `/boost` | Native Slash | Turns on deep multi-perspective thinking and stricter verification on complex engineering/research tasks. |
-| **Adversarial critique of a specific proposal** | `/steel_and_straw_men` | Type or Auto | Custom | Runs strict 3-pass Steel-Man → Straw-Man → Synthesis on any plan or decision. |
-| **Read-only codebase health/bug/security audit** | `/audit_code [path] [lens]` | Type `/audit_code` | Custom | Produces ranked `file:line` findings (`general`, `crash`, `perf`, `structure`, `security`, `all`). |
-| **Fix bugs 1-by-1 with tests & atomic commits** | `/fix_code <id\|bug\|all>` | Type `/fix_code` | Custom | Works off `/audit_code` output or a standalone bug description; commits each `N4`-verified fix separately. |
+| **Adversarial critique of a specific proposal** | `/steel_and_straw_men` | Type or Auto | Custom | Runs strict 3-pass Steel-Man → Straw-Man (`#05` Key Assumptions Check) → Synthesis on any plan or decision. |
+| **Read-only codebase health/bug/security audit** | `/audit_code [path] [lens]` | Type `/audit_code` | Custom | Produces ranked `file:line` findings (`general`, `crash`, `perf`, `structure`, `security`, `all`); pair `perf`/`crash`/`security` on web apps with `chrome-devtools-plugin` MCP (`LCP`, heap snapshots, cookies, `a11y`). |
+| **Fix bugs 1-by-1 with tests & atomic commits** | `/fix_code <id\|bug\|all>` | Type `/fix_code` | Custom | Manual-only (`disable-model-invocation: true`); works off `/audit_code` output or a standalone bug description and commits each `N4`-verified fix separately. |
 | **Web UI automation / authenticated sites** | `browser` subagent or `/browser` | Just ask (or `/browser`) | Native | Delegate directly ("go to X and…"); for DevTools perf/LCP/a11y/cookies/leaks, `chrome-devtools-plugin` (`6` skills) auto-loads. |
 | **Redesign a UI screen from real app patterns** | `redesign-screen` + `search` | Just share screen/code | `mobbin` Plugin | Finds shipped app patterns on Mobbin and outputs before/after + plain-English rationale. |
 | **Interactive chart, diagram, or visual explainer** | `generative_ui` | Ask for interactive widget | Built-in Skill | Renders interactive HTML/JS widgets inline or as artifacts (use Mol* sidecar first for 3D biomolecules). |
@@ -105,6 +106,7 @@ flowchart TD
 | **Long unattended run (e.g., overnight)** | `/goal` | Type `/goal` | Native Slash | Pair with `N4` command-checked loops (`trap-suite` runs or `/fix_code all`) so completion is proven objectively. |
 | **Recurring cron task or one-shot timer** | `/schedule` or `/automation` | Type `/automation` | Native / Built-in | Pair with recurring drift checks (`python scripts/what_changed.py` or `python scripts/deploy_LLM_contract.py --check`). |
 | **Context window getting long / sluggish** | `/compact` | Type `/compact` | Native Slash | Summarizes and compacts conversation history (remember `60_multi-agent.md` §6: re-read `_handoff.md` before next edit). |
+| **Archive, pin, star, rename, list, or spawn local chats** | `conversations` | Just ask | Built-in Skill | Calls `ConversationService` (`archived: true` hides a thread while keeping `transcript.jsonl` intact; follow `X3` `GetConversation` first). |
 | **End session, switch to Claude Code, or 3-strike stop** | `/handoff` | Type `/handoff` | Custom | Updates `docs/{project}_handoff.md` (`Current State`) via system clock and prints a copy-paste resume prompt. |
 | **Post-mortem a recurring bug, friction, or milestone** | `/aar` (vs. `/learn`) | Type `/aar` | Custom | Opens a 2nd window via `agentapi`, scans `transcript.jsonl`, and routes fixes to `_handoff.md`, `backlog.md`, or contract rules. |
 | **Extract, transcribe, or clean up Instagram Saved** | `/ig_saved [collection]` | Type `/ig_saved` | Custom | Runs two-pass scroll capture, `ffmpeg` + `faster-whisper` transcription, contact sheets, and `X1`–`X6` gated cleanup. |
@@ -141,6 +143,10 @@ Context (Pass 0):
 - 1-year scale (1 user vs. team): <1 line>
 ```
 
+- **Slice-1 Execution Starter (`Step 2` after Pass 6 approval & `/create_project`):** When Slice 1 touches `2+` files or `~20+` lines, hand off directly into `/plan`:
+  ```text
+  /plan Implement Slice 1 from docs/<project>_design_plan.md
+  ```
 - **Parent-Repo Watchout (`Pass 6`):** `/eng_review` checks `~/.gemini/projects/<project>/`. If a sub-app (such as `Switchboard`) lives inside a differently named parent repo (such as `avtools`), open that parent workspace or state the repo folder name up front so Pass 6 finds `.git/` instead of scaffolding a duplicate folder.
 
 ---
@@ -152,10 +158,10 @@ Your custom toolkit has zero internal overlap — **all 9 custom skills compleme
 | Custom Skill(s) | Closest Native Capability | Verdict | How to Use Them Together |
 |:---|:---|:---|:---|
 | `ambition_upgrade` | *(No native equivalent)* | **Unique Upgrader (`deepen_project` Retired)** | Covers altitude, depth, range, and speed across `Cold / Kickoff Mode` and `Mid-Project Mode`; retired `deepen_project` in `R16` because `ambition_upgrade`'s Depth pass subsumed it. |
-| `eng_review` | `/grill-me` + `/plan` | **Complementary Pipeline** | Use `eng_review` for macro architecture + adversarial subagent review (`New Project Mode` before a repo exists → `/create_project`; `Mid-Project Mode` for multi-component upgrades with blast-radius & compatibility checks). Use `/grill-me` + `/plan` for slice-level alignment and execution gates. *(Minor Pass 1 overlap with `ambition_upgrade` noted in `backlog.md`.)* |
+| `eng_review` | `/grill-me` + `/plan` | **Complementary Pipeline** | Use `eng_review` for macro architecture + CIA Key Assumptions Check (`#05`) + adversarial subagent review (`New Project Mode` before a repo exists → `/create_project`; `Mid-Project Mode` for multi-component upgrades with blast-radius & compatibility checks). Use `/grill-me` + `/plan` for slice-level alignment and execution gates. *(Minor Pass 1 overlap with `ambition_upgrade` noted in `backlog.md`.)* |
 | `aar` | `/learn` | **Different Scope & Portability** | `/learn` is a quick Antigravity-only memory shortcut for a single tip. `/aar` is forensic, evidence-traced, and routes rules into `agent-governance` so **Claude Code and Codex inherit the lesson too**. Default to `/aar` for contract/workflow fixes. |
-| `steel_and_straw_men` | `/boost` | **Complementary** | `/boost` upgrades the model's live reasoning budget during execution; `steel_and_straw_men` forces a structured 3-pass adversarial critique document on a proposal. |
-| `audit_code` + `fix_code` | *(No native equivalent)* | **Unique High-Value Pair** | Native Antigravity has no lens-ranked read-only auditor or 1-commit-per-test-proven-fix loop. **Watch item:** `fix_code` commits to git and skills can auto-trigger; keep invoking it explicitly (`/fix_code`) until `disable-model-invocation` behavior is `N4`-tested. |
+| `steel_and_straw_men` | `/boost` | **Complementary** | `/boost` upgrades the model's live reasoning budget during execution; `steel_and_straw_men` forces a structured 3-pass adversarial critique (`#05` Key Assumptions Check) on a proposal. |
+| `audit_code` + `fix_code` | `chrome-devtools` (web pair) | **Unique High-Value Pair** | Lens-ranked read-only auditor + 1-commit-per-test-proven-fix loop (pair `perf`/`crash`/`a11y` with `chrome-devtools-plugin` MCP). `fix_code` carries `disable-model-invocation: true` (`R21`), so invoke it explicitly via `/fix_code`. |
 | `create_project` + `handoff` | *(No native equivalent)* | **Essential Contract Spine** | Enforces your N1 git/5-folder scaffold and unified `docs/{project}_handoff.md` protocol across Antigravity + Claude Code + Machine #2. |
 | `ig_saved` | `browser` subagent + `/browser` | **Orchestrated Pipeline** | Wraps the built-in `browser` subagent in two-pass scroll capture, `yt-dlp`, `faster-whisper`, contact sheets, `N4` persistence gate, and `X1`–`X6` cleanup. |
 
@@ -222,10 +228,10 @@ Whenever you wonder *"Should I make a skill for X?"*, run it through these **4 g
 | `automation` | Mounted · Auto + `/automation` | Interactive guide to design and create a scheduled background automation. Use this skill when the user wants to create an… | `~/.gemini/antigravity/builtin/skills/automation/SKILL.md` |
 | `conversations` | Mounted · Auto | Manage local Antigravity conversations programmatically over HTTP+JSON: create a new conversation (with an optional initial… | `~/.gemini/antigravity/builtin/skills/conversations/SKILL.md` |
 | `generative_ui` | Mounted · Auto | How to render rich interactive HTML widgets inline in the chat or as standalone artifacts. Use this skill when you want to show… | `~/.gemini/antigravity/builtin/skills/generative_ui/SKILL.md` |
-| `mcp-app-development` | Unmounted on disk | Build, package, and debug MCP Apps for Antigravity: MCP server tools whose results render as interactive UI in the conversation,… | `~/.gemini/antigravity/builtin/skills/mcp-app-development/SKILL.md` |
+| `mcp-app-development` | Mounted · Auto | Build, package, and debug MCP Apps for Antigravity: MCP server tools whose results render as interactive UI in the conversation,… | `~/.gemini/antigravity/builtin/skills/mcp-app-development/SKILL.md` |
 | `migrate-agent-settings` | Mounted · Auto | Migrates the user's MCP servers, skills, slash commands, subagents, and instruction files from other coding agents (Claude Code,… | `~/.gemini/antigravity/builtin/skills/migrate-agent-settings/SKILL.md` |
 | `migrate-workflows` | Mounted · Auto | Automatically migrate legacy workflows to modern skills across global and workspace configurations. Scans for existing… | `~/.gemini/antigravity/builtin/skills/migrate-workflows/SKILL.md` |
-| `swarm` | Mounted · Auto | (Preview & Quota Heavy) Run a swarm: several agents working in parallel on one task, each in its own conversation, collaborating… | `~/.gemini/antigravity/builtin/skills/native_swarm/SKILL.md` |
+| `swarm` | Unmounted on disk (now `swarm` tool) | (Preview & Quota Heavy) Run a swarm: several agents working in parallel on one task, each in its own conversation, collaborating… | `~/.gemini/antigravity/builtin/skills/native_swarm/SKILL.md` |
 | `permissioned-github` | Unmounted on disk | Guidelines for interacting with GitHub and request permissions from the user when commands fail due to restrictions in the agent… | `~/.gemini/antigravity/builtin/skills/permissioned-github/SKILL.md` |
 | `plugin` | Mounted · Auto + `/plugin` | How to manage and create plugins — namespaced bundles of skills, agents, rules, MCP servers and hooks that install, enable and… | `~/.gemini/antigravity/builtin/skills/plugin/SKILL.md` |
 | `run-workflow` | Mounted · Auto | How to write and run a dynamic workflow script with the `run_workflow` tool: a Python script that orchestrates many agents with… | `~/.gemini/antigravity/builtin/skills/run-workflow/SKILL.md` |
@@ -345,3 +351,4 @@ Whenever you wonder *"Should I make a skill for X?"*, run it through these **4 g
 | 03 | 2026-11-24 | antigravity | R11 | Updated `/kickoff_eng_review` → `/eng_review` (`New Project Mode` + `Mid-Project Mode`), added `Mid-Project Mode` routing for `/ambition_upgrade`, and refreshed Section 5B custom-skill inventory |
 | 04 | 2026-11-27 | antigravity | R16 | Retired `deepen_project` (subsumed by `ambition_upgrade`'s Depth pass); updated custom skill counts (`9` → `8`, `74` → `73` total) across Sections 1, 2a, 3, 3a, and 5B |
 | 05 | 2026-11-30 | antigravity | R30 | Added `/ig_saved` across Sections 1, 2, 3, 3a, and 5B (`8` → `9` custom skills) and refreshed `AUTO-INVENTORY` (`95` `SKILL.md` files, `84` unique) for `16` built-in skills and the `5` split science plugins |
+| 06 | 2026-11-30 | antigravity | R16 | Linked companion interactive explorer `docs/mockups/governance_skills-router_mockup.html`, added `conversations` router row, folded `2bd3c699` `chrome-devtools` + `/audit_code perf` pairing & Slice-1 `/plan` starter, noted `#05` Key Assumptions & `disable-model-invocation: true` (`R21`), and aligned `mcp-app-development` / `swarm` mount status in `5A` |
