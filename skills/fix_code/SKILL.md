@@ -50,16 +50,18 @@ You are executing a **Test-Proven Fix**. The user has given one of the inputs be
 
 ---
 
-## Pass 4 — Prove 📊
+## Pass 4 — Prove & Simplify 📊
 
 - **Verify GREEN on the full suite:** Run both the reproducing test and the project's full test command, and show the before/after output. Report **every** failing test in that run by name — including pre-existing failures you did not cause (`N4` / `N7`).
+- **Live-app browser proof (web & UI fixes):** When a fix touches rendered HTML/CSS, client state, or a user-facing web route, unit/CLI output alone is insufficient (`N4`). Start or open the local app and prove the rendered fix via the built-in `browser` subagent (checking `BROWSER_HOST_FACTS`, screenshot evidence, and zero new console errors) or `chrome-devtools-plugin` MCP — or run the repo's existing E2E suite without installing unapproved third-party CLIs. If no browser tool is available in the active harness, record live UI rendering under `Unverified` (`N7`).
 - **Never stack failed guesses (3-strike architectural stop):** If an attempt fails, undo that attempt's production edits (`edit_file`, never `git checkout .` / `reset --hard` per `N3`) and return to Pass 2 with the new evidence before trying a fresh hypothesis — **three attempts at most**. Three failed fixes signal a coupling or architectural flaw rather than a local bug: restore the pass's edits (or leave reverting to the user per `10_execution.md` §3), mark the finding `Skipped — <exact errors + architectural question>`, and stop to surface the design question to the user (or move on, in Fix All mode).
+- **Post-GREEN Code Simplifier (touched lines only):** Once GREEN is proven, review **only the lines modified in Pass 3** — preserve exact behavior while flattening deep nesting with early returns, replacing nested ternaries or dense one-liners with clear `if/else` blocks, and removing dead locals, redundant wrappers, or leftover diagnostic logs (`rules/70_coding.md`). Never touch unrelated code (`N8`). If any line is simplified, re-run the full suite (and UI check, if applicable) to prove it stays green before Pass 5 / Pass 6.
 
 ---
 
 ## Pass 5 — Independent Review 👀 (High-risk fixes only)
 
-- If the finding's **Risk if changed** is High, spawn a reviewer subagent. Give it only the diff and the finding or bug — not your reasoning. It reruns the tests and reports concerns.
+- If the finding's **Risk if changed** is High, spawn a reviewer subagent. Give it only the diff, the finding or bug, and any Pass 4 UI screenshot/console evidence — not your reasoning. It reruns the tests and reports concerns.
 - Its reply is a claim, not evidence. Relay its commands and output unchanged; act on concerns it backs with output.
 
 ---
@@ -93,7 +95,7 @@ Work through Open findings in order of severity (High → Low), then report orde
 ## Output Rules
 
 1. **No reproduction, no fix.**
-2. **No test output, no claim.** "Fixed" appears only beside the command and its output.
+2. **No test output (or live UI proof on UI fixes), no claim.** "Fixed" appears only beside the command and its output — plus live browser/screenshot evidence (or an explicit `Unverified` note when no browser tool exists) when the fix touches UI.
 3. **One problem per commit**, so any single fix can be reverted alone.
 4. **Smallest change.** No reformatting, renaming, or refactoring the fix does not need.
 5. **End with a one-sentence bottom line** in bold: what was fixed, what was skipped, and what is waiting on the user.
