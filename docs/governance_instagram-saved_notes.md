@@ -3,11 +3,11 @@ project: governance
 topic:   instagram-saved
 type:    notes
 status:  active
-version: "01"
+version: "02"
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-11-30
 tool:    antigravity
-r_id:    R14
+r_id:    R32
 ---
 
 # Instagram Saved (`Ai` + `Ai and websites`) — Catalog & Governance Shortlist
@@ -21,7 +21,8 @@ Permanent searchable catalog of all 76 posts extracted on `2026-11-29` from Inst
 
 ## 1. `agent-governance` Gap Analysis & Top 5 Upgrade Shortlist
 
-### Already Covered in Contract v8.1 (Reinforced by Saved Reels)
+### Already Covered in Contract v8.1–v8.2 (Reinforced or Adopted from Saved Reels)
+- **Code & dependency minimization (`#69` — ~~`ponytail`~~ adopted in v8.2):** `rules/70_coding.md` (loaded via `AGENTS.built.md` and referenced by `/eng_review`, `/audit_code`, and `/fix_code`) captures Ponytail's 7-step minimization ladder plus plain-English naming and loud-error defaults.
 - **Harness engineering beats model-hopping (`#33`, `#44`, `#62`):** HuggingFace's multi-harness benchmark (`62%` vs. `33%` solve rate on identical weights) and Boris Cherny cutting ~80% of system prompt weight as models improve align with the lean `trigger: always_on` plugin architecture and staged Contract v8.2 slim-down.
 - **Answer-first structure & MECE (`#11`, `#27`, `#67`):** `AGENTS.core.md` §3a (`BLUF` + `Minto Pyramid` + `80% ASD-STE100`) already enforces what the `ADHD` and `MINTO` skills teach.
 - **Session isolation & operator user manual (`#24`, `#58`, `#74`):** `rules/60_multi-agent.md` §6 (one task per session), forked `research` subagents, and `docs/{project}_handoff.md` prevent context rot and codify operator expectations.
@@ -125,7 +126,7 @@ Permanent searchable catalog of all 76 posts extracted on `2026-11-29` from Inst
 | `#66` | `Ai` #66 | `@experign` | Clip (14.9s) | Creative 3D & Shaders | Dithering & Temporal Smoothing Poster Tool (`@experign`) | Experimental dithering, packing, and motion-tracking visual study. | [Post](https://www.instagram.com/experign/reel/Dd6jguJTJnb/) |
 | `#67` | `Ai` #67 | `@nielshg_` | Clip (10.4s) | Career & Courses | 5 Barbara Minto Pyramid Prompts (`Restructure`, `Buried Lede Test`, `Three-Reason MECE Audit`, `So-What Pass`, `150-Word Email`) | Strong editorial self-checks (`Buried Lede Test` and line-by-line `So-What Pass`) complementing `AGENTS.core.md` §3a. | [Post](https://www.instagram.com/nielshg_/reel/DdJQEz3Nax2/) |
 | `#68` | `Ai` #68 | `@null.mpeg` | Clip (17.3s) | Creative 3D & Shaders | Audio-Reactive ASCII Sketch (`@null.mpeg`) | Glitch/ASCII audio-reactive visual study. | [Post](https://www.instagram.com/null.mpeg/reel/De97jhgp9yn/) |
-| `#69` | `Ai` #69 | `@bengusberg` | Clip (78.6s) | Agent Harness & Security | Top 7 GitHub Claude Skill Repos (`superpowers`, Matt Pocock skills, `everything-claude-code`, Karpathy skills, `anthropics/skills`, `ponytail`, Garry Tan `gstack`) | High-signal leaderboard of canonical skill collections worth selectively mining (`superpowers`, Pocock, Karpathy, `gstack`, `ponytail`). | [Post](https://www.instagram.com/bengusberg/reel/De0ob_oR1OS/) |
+| `#69` | `Ai` #69 | `@bengusberg` | Clip (78.6s) | Agent Harness & Security | Top 7 GitHub Claude Skill Repos (`superpowers`, Matt Pocock skills, `everything-claude-code`, Karpathy skills, `anthropics/skills`, ~~`ponytail`~~, Garry Tan `gstack`) | High-signal leaderboard of canonical skill collections worth selectively mining (`superpowers`, Pocock, Karpathy, `gstack`; ~~`ponytail`~~ — captured in `rules/70_coding.md` in Contract v8.2). | [Post](https://www.instagram.com/bengusberg/reel/De0ob_oR1OS/) |
 | `#70` | `Ai` #70 | `@timhosqo` | Clip (25.7s) | Creative 3D & Shaders | `Book of Shapes` (free customizable SVG pattern & poster generator) | Browser tool exporting customizable geometric SVG patterns directly to Figma or poster layouts. | [Post](https://www.instagram.com/timhosqo/reel/DcjEq2lzbQ0/) |
 | `#71` | `Ai and websites` #1 | `@algorithmswithpeter` | Clip (179.0s) | Open-Source & AI Tools | 10 Classic Developer Learning Repos (`build-your-own-x`, `awesome`, `public-apis`, `freeCodeCamp`, `free-programming-books`, `system-design-primer`, `developer-roadmap`, `coding-interview-university`, `awesome-python`, `project-based-learning`) | Foundational CS, system design, API discovery, and project-based learning repositories. | [Post](https://www.instagram.com/algorithmswithpeter/reel/DdzOasRCJ9h/) |
 | `#72` | `Ai and websites` #2 | `@furiouslytech` | Carousel | Career & Courses | 9 Free Employer-Named Certifications & Job Simulations (AWS, Microsoft/edX, IBM SkillsBuild, Cisco, DataCamp, Forage Deloitte & Siemens, Harvard CS50) | Short free credentials and 3–4 hr Deloitte/Siemens Forage analyst simulations. | [Post](https://www.instagram.com/furiouslytech/p/DdyqKOVG7-C/) |
@@ -141,3 +142,4 @@ Permanent searchable catalog of all 76 posts extracted on `2026-11-29` from Inst
 | Version | Date | Tool | R## | Change |
 |---|---|---|---|---|
 | 01 | 2026-11-29 | antigravity | R14 | Created — searchable 76-item catalog (`Ai` + `Ai and websites`), 7-category breakdown, and Top 5 `agent-governance` shortlist |
+| 02 | 2026-11-30 | antigravity | R32 | Crossed off `ponytail` (`#69`) after Contract v8.2 (`35f1c22`) captured its 7-step minimization ladder, plain-English naming, and loud-error defaults in `rules/70_coding.md` and coding skill pointers |
