@@ -1,6 +1,6 @@
 # External System Writes
 
-Agent Operating Contract v8.2. Loads on connector, MCP, or API writes outside Git (not recoverable by `git checkout`). Assumes `AGENTS.core.md`.
+Agent Operating Contract v8.3. Loads on connector, MCP, or API writes outside Git (not recoverable by `git checkout`). Assumes `AGENTS.core.md`.
 
 ---
 
@@ -17,4 +17,4 @@ Agent Operating Contract v8.2. Loads on connector, MCP, or API writes outside Gi
 
 ## 2. Reporting (CRITICAL)
 
-Include `External` above `Changed` in the `R##` table (`<system> — <operation> — <object(s)> — <how to undo, or "not undoable">`). Never omit it.
+Include an `External` bullet above `Changed` in your inline evidence (§3b) (`<system> — <operation> — <object(s)> — <how to undo, or "not undoable">`). Never omit it.

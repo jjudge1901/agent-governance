@@ -1,6 +1,6 @@
 # Multi-Agent and Multi-Machine Rules
 
-Contract v8.2 · loads always · assumes `AGENTS.core.md`. Antigravity & Claude Code share local disk; Cowork is cloud-only.
+Contract v8.3 · loads always · assumes `AGENTS.core.md`. Antigravity & Claude Code share local disk; Cowork is cloud-only.
 
 ## 1. Where work lives & Turn-1 (`R1`) intake (REQUIRED)
 Project work lives in `projects/<name>/`, never a session folder or workspace root (`agent-governance` is the rule library, never default).

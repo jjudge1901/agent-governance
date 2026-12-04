@@ -1,6 +1,6 @@
 # Execution Rules
 
-Contract v8.2 · loads always · assumes `AGENTS.core.md`.
+Contract v8.3 · loads always · assumes `AGENTS.core.md`.
 
 ## 1. Before execution (REQUIRED)
 - Name every file you will touch before editing.
@@ -21,7 +21,7 @@ Contract v8.2 · loads always · assumes `AGENTS.core.md`.
 ## 4. Verification (CRITICAL)
 - Requires command + output (reading your diff is not verification).
 - After touching documents, run `python scripts/validate_pass.py` and paste verbatim (no validator? `git diff --stat` + targeted counts).
-- Report simplifications/removals + why in `R##` `Changed` (core §3b).
+- Report simplifications/removals + why inline under `Changed` (core §3b).
 
 ## 5. Failure & safety (CRITICAL)
 - **STOP means stop:** Never silently narrow requirements or try workarounds in the same run.

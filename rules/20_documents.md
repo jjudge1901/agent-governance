@@ -9,7 +9,7 @@ paths:
 
 # Document Rules
 
-Contract v8.2 · loads on documents & text data · assumes `AGENTS.core.md` (N2, N3, N10).
+Contract v8.3 · loads on documents & text data · assumes `AGENTS.core.md` (N2, N3, N10).
 
 ## 1. Reading (CRITICAL)
 - Read the whole file before editing (if too large, read target + surrounding context and report ranges).

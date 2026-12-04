@@ -6,7 +6,7 @@ paths:
 
 # Artifact and Continuity Rules
 
-Contract v8.2 · loads on markdown & mockups · assumes `AGENTS.core.md`.
+Contract v8.3 · loads on markdown & mockups · assumes `AGENTS.core.md`.
 
 ## 1. Naming (REQUIRED)
 - Format: `project_topic_type.md` (underscore separates fields; hyphen inside fields; e.g., `switchboard_sqlite-migration_plan.md`). `topic` optional only on `{project}_handoff.md`.

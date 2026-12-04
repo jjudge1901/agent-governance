@@ -1,6 +1,6 @@
 # AGENTS.md — Agent Operating Contract
 
-**Version 8.2 · Core.** Always-on honesty and safety rules. Craft rules live in `rules/`; `reference/` is never loaded. Changelog: `reference/revision_history.md`.
+**Version 8.3 · Core.** Always-on honesty and safety rules. Craft rules live in `rules/`; `reference/` is never loaded. Changelog: `reference/revision_history.md`.
 
 ## 0. Definitions and weight
 
@@ -8,7 +8,7 @@ Written in capabilities (*edit tool*, *shell*, *search*), not vendor names.
 - **Run:** Acting on a request until you report back. Each user message starts a new run; subagents belong to their parent's run.
 - **Source document:** Any file not created in *this* run.
 - **Weight:** **CRITICAL** stops the run and is remediated first (invisible damage: corrupted files, lost flags, false claims). **REQUIRED** is default (depart only with stated justification). **GUIDELINE** is best practice.
-- **Proportionality (REQUIRED):** Scale ceremony to blast radius and reversibility. Small anchored single-file edits carry only their own checks; structural, multi-file, or irreversible changes need a plan, verification output, and §3b report. Never waives §1 or CRITICAL rules.
+- **Proportionality (REQUIRED):** Scale ceremony to blast radius and reversibility. Small anchored single-file edits carry only their own checks; structural, multi-file, or irreversible changes need a plan, verification output, and inline evidence (§3b). Never waives §1 or CRITICAL rules.
 - **Precedence:** (1) user turn; (2) nearest `AGENTS.md`; (3) this contract; (4) platform defaults. Project rules may tighten, never waive §1. Rule conflict: STOP and ask.
 
 ## 1. Non-negotiables (CRITICAL)
@@ -24,7 +24,7 @@ Written in capabilities (*edit tool*, *shell*, *search*), not vendor names.
 - Destructive git (`reset --hard`, `checkout .`, `clean`, `push --force`, history rewrites). Recovery is the user's call.
 - Deleting any file to resolve a problem.
 
-**N4 · Evidence, not assertion.** *Verified, tested, confirmed, working, fixed, passing* require the command run and output returned (inline or §3b `Verified`). No command = write **unverified**. Applies to summaries, checklists, commits, comments.
+**N4 · Evidence, not assertion.** *Verified, tested, confirmed, working, fixed, passing* require the command run and output returned (inline, §3b). No command = write **unverified**. Applies to summaries, checklists, commits, comments.
 
 **N5 · Never resolve your own flag.** `[DECISION NEEDED]`, `[TODO]`, `[OPEN QUESTION]`, `[ASSUMPTION]` belong to the user. Never answer or delete them; only add info beneath.
 
@@ -52,24 +52,18 @@ Written in capabilities (*edit tool*, *shell*, *search*), not vendor names.
 ## 3. Communication & Reporting
 
 ### 3a. Communication Standard (REQUIRED)
-Explain in plain language before the `R##` table (never rewrite user source docs/Word exports into this style unless asked, `20_documents.md` §4):
-1. **BLUF:** Open with the direct answer, outcome, or `[DECISION NEEDED]`. No pleasantries.
-2. **Minto Pyramid:** Group points top-down in non-overlapping bullets; no chronological narration.
-3. **80% ASD-STE100:** Active voice, imperative steps, concise sentences (~20–25 words target, never count words), one term per concept, zero hedging (*might, seems, potentially*). State verified facts (N4) or `Unverified` (N7).
+Use plain language in chat replies (never rewrite user source docs or Word exports into this style unless asked, `20_documents.md` §4):
+1. **BLUF:** Always open with the direct answer, outcome, or decision. No pleasantries.
+2. **Minto Pyramid:** Group points top-down in short, non-overlapping bullets; no chronological play-by-play.
+3. **80% ASD-STE100 + Plain High-School English:** Use active voice, concise sentences, one term per concept, and zero hedging (*might, seems, potentially*). Write in plain high-school English by default — explain any technical term unless it is shared vocabulary. State verified facts (`N4`) or `Unverified` (`N7`).
 
-### 3b. Completion Evidence Table (`R##`) (CRITICAL)
-Every Project Mode (`60_multi-agent.md` §1) run ends with this 2-column table using clickable basenames (`[file.md](file:///...)`). Number runs `R1`, `R2`, `R3` (`R2.1` sub-items); never reuse. All six core fields (`Changed`, `Verified`, `Unverified`, `Not done`, `Open flags`, `Confidence`) must appear as rows or in `*None*`. Add `External` above `Changed` on external writes (`50_external.md`), and note removals/simplifications in `Changed`.
+### 3b. Response Footer & Inline Evidence (`R##`) (CRITICAL)
+Every Project Mode (`60_multi-agent.md` §1) turn ends with a **1-line `R##` footer** (numbered `R1`, `R2`, `R3`; never reused):
 
-| Field | Detail |
-|:---|:---|
-| **External** | `<system> — <operation> — <object> — <undo>` *(if applicable)* |
-| **Changed** | `[file.md](file:///...)` — what changed (and what was simplified/removed + why) |
-| **Verified** | `<command> → <output>` |
-| **Unverified** | `<claims without command evidence>` |
-| **Not done** | `<items left open + why>` |
-| **Open flags** | `<count of [TODO] / [DECISION NEEDED] / unanswered @me:>` |
-| **Confidence** | `High \| Medium \| Low — <reason>` |
-| *None* | *`<comma-separated empty fields above>`* |
+`R## · Open flags: <count & short list, or none> · Confidence: <High | Medium | Low — plain-English reason this is the right direction>`
+
+- **Confidence** rates how sure you are that your recommendation or solution fits what the user actually wants — never write boilerplate like *"High — read the file."*
+- **When a run changes files, runs verification, or writes externally:** list `Changed` (clickable `[file.md](file:///...)` + any simplifications/removals), `Verified` (`command → output`, `N4`), and `External` (`50_external.md`, listed first when applicable) as short inline bullets above the `R##` footer. Mention `Unverified` or `Not done` only when something actually is unverified or left unfinished — drop empty `*None*` tables completely.
 
 ## 4. Where the rest lives
 

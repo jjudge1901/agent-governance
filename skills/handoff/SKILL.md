@@ -94,4 +94,4 @@ If .git/ or docs/<project>_handoff.md is missing, launch /create_project <projec
 
 1. **Evidence or `Unverified` (`N4`).** Never write that a step is complete in `State:` without the command and output beside it in backticks.
 2. **Preserve history (`N3`, `N5`).** Overwrite only `## Current State`; strictly append to `## Locked Decisions` and `## Corrections`.
-3. **End with the `R##` Completion Evidence Table (`AGENTS.core.md` §3b).**
+3. **End with the 1-line `R##` footer (`AGENTS.core.md` §3b).**
