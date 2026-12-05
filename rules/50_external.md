@@ -1,6 +1,6 @@
 # External System Writes
 
-Agent Operating Contract v8.3. Loads on connector, MCP, or API writes outside Git (not recoverable by `git checkout`). Assumes `AGENTS.core.md`.
+Agent Operating Contract v8.4. Loads on connector, MCP, or API writes outside Git (not recoverable by `git checkout`). Assumes `AGENTS.core.md`.
 
 ---
 

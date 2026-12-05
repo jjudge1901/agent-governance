@@ -9,7 +9,7 @@ paths:
 
 # Document Rules
 
-Contract v8.3 · loads on documents & text data · assumes `AGENTS.core.md` (N2, N3, N10).
+Contract v8.4 · loads on documents & text data · assumes `AGENTS.core.md` (N3, N10).
 
 ## 1. Reading (CRITICAL)
 - Read the whole file before editing (if too large, read target + surrounding context and report ranges).
@@ -17,9 +17,9 @@ Contract v8.3 · loads on documents & text data · assumes `AGENTS.core.md` (N2,
 - Decode explicitly as UTF-8 on read/write; decode error = stop (N3).
 - Never quote from memory; anchors/quotes come from bytes read in this run. Read 2–3 sample files before bulk ops.
 
-## 2. Writing & 3. Change Protocol (REQUIRED)
-- Smallest correct change; copy target to `scratch/<file>.backup` before editing persistent state/critical logic; prototype complex edits in `scratch/`.
-- Declare edit type: **Add · Revise · Refactor · Replace · Archive**. Check duplication, conflict, and structural impact (report only on conflict or `Refactor`/`Replace`). Prefer `Revise` > `Refactor` > `Replace`. **`Replace` and `Archive` need explicit user go-ahead.**
+## 2. Writing & Change Safety (REQUIRED)
+- Make the smallest correct change. Inside a clean git repo (`N1`), Git is your backup — only copy to `scratch/<file>.backup` when editing untracked/non-git files.
+- **Ask before replacing or archiving an existing document.** Check for duplication or conflict when making structural edits.
 
 ## 4. Prose is not code (CRITICAL)
 - No unanchored find-and-replace (`Asana` in `Asanas`, `read` in `already`). State expected match count before and check after.

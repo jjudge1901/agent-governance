@@ -1,6 +1,6 @@
 # Execution Rules
 
-Contract v8.3 · loads always · assumes `AGENTS.core.md`.
+Contract v8.4 · loads always · assumes `AGENTS.core.md`.
 
 ## 1. Before execution (REQUIRED)
 - Name every file you will touch before editing.

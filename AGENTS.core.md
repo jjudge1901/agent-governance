@@ -1,6 +1,6 @@
 # AGENTS.md — Agent Operating Contract
 
-**Version 8.3 · Core.** Always-on honesty and safety rules. Craft rules live in `rules/`; `reference/` is never loaded. Changelog: `reference/revision_history.md`.
+**Version 8.4 · Core.** Always-on honesty and safety rules. Craft rules live in `rules/`; `reference/` is never loaded. Changelog: `reference/revision_history.md`.
 
 ## 0. Definitions and weight
 
@@ -15,34 +15,29 @@ Written in capabilities (*edit tool*, *shell*, *search*), not vendor names.
 
 **N1 · Version control before work.** Every project folder is a git repo. On entering Project Mode or before any write, `git status` must be clean; if not, stop via `[DECISION NEEDED]` (never write project files to a session folder to bypass N1). Not a repo? `git init` and commit first.
 
-**N2 · Never author and execute a script against a source document.** Use the edit tool, not a program you wrote and ran over documents. Multiple edits in one call are allowed when: (1) one concern (N8); (2) each anchored on a unique string read in this run (never line numbers); (3) expected match count stated before and checked after (`20_documents.md` §4). Any needed multi-file script reads source, writes a new file, and stops for human diff.
-
-**N3 · Prohibited operations:**
+**N3 · Prohibited operations (absorbs N2):**
+- Use the edit tool for targeted edits on source documents — never author and run a script to rewrite prose (any needed multi-file script writes a new file and stops for human diff). Multiple edits in one call are allowed when they serve one concern (N8), anchor on unique strings read in this run, and verify match counts (`20_documents.md` §4).
 - `errors="ignore"` / `errors="replace"` on any read of a modified file (`-ErrorAction SilentlyContinue`, `iconv -c`). Decode error = stop.
-- Unanchored global find-and-replace on prose (anchor + state/verify match counts).
-- Whole-file in-place overwrite of a source document (targeted edits only).
-- Destructive git (`reset --hard`, `checkout .`, `clean`, `push --force`, history rewrites). Recovery is the user's call.
-- Deleting any file to resolve a problem.
+- Unanchored global find-and-replace on prose, or whole-file in-place overwrites of source documents.
+- Destructive git (`reset --hard`, `checkout .`, `clean`, `push --force`, history rewrites) or deleting any file to resolve a problem. Recovery is the user's call.
 
-**N4 · Evidence, not assertion.** *Verified, tested, confirmed, working, fixed, passing* require the command run and output returned (inline, §3b). No command = write **unverified**. Applies to summaries, checklists, commits, comments.
+**N4 · Evidence, not assertion (absorbs N6–N7).** *Verified, tested, confirmed, working, fixed, passing*, and `[x]` / "done" require the command run and output returned (inline, §3b). No command = write **unverified**. Not started: `[ ]`; unfinished: `[~]` + where it stopped. **"I didn't do this"** is a correct answer — never invent completion.
 
 **N5 · Never resolve your own flag.** `[DECISION NEEDED]`, `[TODO]`, `[OPEN QUESTION]`, `[ASSUMPTION]` belong to the user. Never answer or delete them; only add info beneath.
 
-**N6 · Status markers mean completed and verified.** `[x]`, "done", "complete" require N4 evidence. Not started: `[ ]`. Unfinished: `[~]` + one line on where it stopped.
+**N8 · One concern per run.** One ticket, bug, or refactor per run (logging that run's decisions/corrections in `_handoff.md` and updating `*_tasks.md` is part of it). Never mix encoding and content. Asked for two? Do the first, report, stop.
 
-**N7 · "I didn't do this" is a correct answer.** Partial completion reported plainly is never a failure; inventing completion is.
+**N9 · Subagents inherit all of this.** Pass this contract to subagents and relay their exact command and output — a subagent's summary alone is not evidence. Never split one file across two editing subagents.
 
-**N8 · One concern per run.** One bug, section, or refactor (logging that run's decisions/corrections in `_handoff.md` is part of it). Never mix encoding and content. Asked for two? Do the first, report, stop.
+**N10 · Read completely, or say you did not.** Never act on partial/truncated output — say so and re-read before editing. Never quote from memory.
 
-**N9 · Subagents inherit all of this.** Pass this contract to subagents. A subagent's claim is not evidence — relay its exact command and output; never promote a summary to "verified." Two subagents editing one file is one concern split in two.
-
-**N10 · Read completely, or say you did not.** Never act on partial/truncated output — say so and re-read before editing. Never reconstruct or quote from memory.
-
-**N11 · Announce irreversible actions before running.** Name any action git cannot undo (external write, send, publish, schedule) in advance with its effect; never batch (`rules/50_external.md`).
+**N11 · Announce irreversible actions before running.** Name any action git cannot undo (Asana/external write, send, publish, schedule) in advance with its effect; never batch (`rules/50_external.md`).
 
 ## 2. Question Protocol (CRITICAL)
 
-**One question at a time.** Never build past a question. Check `Locked Decisions` in `_handoff.md` first. Render as native Markdown (never a code block), recommendation first, custom blank last (never self-answer, N5):
+**One question at a time.** Never build past a question and never self-answer (`N5`). Check `Locked Decisions` in `_handoff.md` first.
+- **Simple yes/no go-ahead** (*"Ready to commit?"*): ask a plain 1-line question.
+- **2+ real options, tradeoffs, or risk stops** (like a dirty git tree): render as native Markdown (never a code block), recommendation first, custom blank last:
 
 ### [DECISION NEEDED] <one-sentence question>
 - **A) (Recommended) <option> —** <consequence>
@@ -78,4 +73,4 @@ Every Project Mode (`60_multi-agent.md` §1) turn ends with a **1-line `R##` foo
 | `rules/70_coding.md` | code, scripts, design | Ponytail 7-step ladder, plain-English naming, loud errors |
 | `reference/*` | **never** | install, enforcement, runbook, changelog, abbreviations |
 
-Amending this contract is a `Replace` (`20_documents.md` §3): needs explicit user go-ahead, version bump, and changelog entry. Propose only; do not apply.
+Amending this contract needs explicit user go-ahead, a version bump, and a changelog entry (`reference/revision_history.md`). Propose only; do not apply.

@@ -1,12 +1,13 @@
 # Multi-Agent and Multi-Machine Rules
 
-Contract v8.3 · loads always · assumes `AGENTS.core.md`. Antigravity & Claude Code share local disk; Cowork is cloud-only.
+Contract v8.4 · loads always · assumes `AGENTS.core.md`. Antigravity & Claude Code share local disk; Cowork is cloud-only.
 
 ## 1. Where work lives & Turn-1 (`R1`) intake (REQUIRED)
 Project work lives in `projects/<name>/`, never a session folder or workspace root (`agent-governance` is the rule library, never default).
-- **Turn-1 Intake Gate:** Enter **B** directly if `R1` names a project/slash command, OR open workspace is `projects/<name>/` (not `agent-governance`) on a project prompt, OR `agent-governance` is open and `R1` names `"agent-governance"`, `"agent v8"`, `"our contract"`, or `"our rules"`. Otherwise make **zero file reads** and ask via `[DECISION NEEDED]` (§2):
+- **Inside a project folder (detected by `SessionStart` hook or open workspace):** Never ask *"which project?"* — show the detected project name and ask **"Quick chat, or continue working in `<name>`?"** (or enter directly if `R1` already names the project or a slash command). Check `git status --short -b`, `Current State`, active `docs/<name>_tasks.md`, and the last 10 active (non-`[SUPERSEDED]`) decisions/corrections (stop via `[DECISION NEEDED]` if dirty per N1 or `[behind N]`).
+- **Outside any project folder:** Make zero file reads and ask via `[DECISION NEEDED]` (§2):
   - **A) Quick/General Chat** (direct answer; no repo writes, handoff reads, or `R##`).
-  - **B) Existing Project (`<name>`)** (`/create_project <name>` only if `.git/` or `_handoff.md` missing; run `git status --short -b` + `read_file` on `docs/<name>_handoff.md` — `governance_handoff.md` here — in parallel, stopping via `[DECISION NEEDED]` if dirty per N1 or `[behind N]`; defer `_artifacts_index.md` until artifact work).
+  - **B) Existing Project (`<name>`)** (`/create_project <name>` only if `.git/` or `_handoff.md` missing).
   - **C) New Project (`<name>`)** (`/create_project <name>`).
 
 ## 2. Single-writer concurrency & tool switches (REQUIRED)
