@@ -55,7 +55,7 @@ Audit the current conversation since the last handoff update and append any miss
    ```markdown
    - [YYYY-MM-DD] | R## | <what you did> | <the correction and reason given> | <rule ID or "new">
    ```
-3. **Zero-Loss Handoff Rule (`30_artifacts.md` §5):** Never delete, reword, summarize, or auto-archive older rows in `## Locked Decisions` or `## Corrections` (`N3`, `N5`) — no character cap and no line cap. Keep full `"what + why | ruled out + why"` and exact user quotes/examples, link `file:line` instead of pasting long shell commands or code blocks, and log only permanent decisions/constraints (skip temporary staging chores already in `git log`). Archive superseded milestones only with explicit `[DECISION NEEDED]` approval if nearing `read_file`'s `46 KB` / `800`-line limit.
+3. **Decision Lifecycle (`30_artifacts.md` §5, Option 2+):** Never delete, reword, summarize, or auto-archive older rows in `## Locked Decisions` or `## Corrections` (`N3`, `N5`). When replacing an older decision, tag the old row `[SUPERSEDED by YYYY-MM-DD]` and append the new row at the bottom with `Supersedes [YYYY-MM-DD]`. Keep full `"what + why | ruled out + why"` and exact user quotes/examples, link `file:line` instead of pasting long shell commands or code blocks, and log only permanent decisions/constraints (skip temporary staging chores already in `git log`).
 
 ---
 
@@ -68,7 +68,7 @@ Replace the `## Current State` block at the top of `docs/{project}_handoff.md` w
 Goal:       <one-sentence project or task objective>
 State:      <where work actually stands right now, with inline `command → output` evidence for any completion claim (N4)>
 Files:      <key repo files and links the next session or tool must read first>
-Next step:  <the single concrete next action>
+Next step:  <the single concrete next action — if docs/{project}_tasks.md exists, point to its next [ ] ticket (T# or A#)>
 Blocked by: <open [DECISION NEEDED] / [TODO] flags, 3-strike error + last good commit hash, or none>
 Do not:     <anything the next agent must not touch, and why>
 ```

@@ -118,7 +118,7 @@ After completing the targeted scan in Pass 2, transition to structured `/grill-m
 
 Once the user approves the action plan in Layer C, route each finding (`F1`) and action (`A1`, tracked as `proposed → accepted → implemented → verified`) to the **narrowest effective artifact (`D1`)**.
 
-**CRITICAL `docs/{project}_handoff.md` Rule in Pass 4:** In `docs/{project}_handoff.md`, **only append to `## Locked Decisions` and `## Corrections` — NEVER overwrite `## Current State`** (because `/aar` runs in a separate review window and must never clobber the active working session's live `## Current State` block).
+**CRITICAL `docs/{project}_handoff.md` Rule in Pass 4:** In `docs/{project}_handoff.md`, **only append to `## Locked Decisions` and `## Corrections` — NEVER overwrite `## Current State`** (because `/aar` runs in a separate review window and must never clobber the active working session's live `## Current State` block). When replacing an older decision, tag the old row `[SUPERSEDED by YYYY-MM-DD]` and note `Supersedes [YYYY-MM-DD]` on the new row (`30_artifacts.md` §5). After appending, **remind the user to tell their main chat `re-read _handoff.md`** if it is still open.
 
 | Finding Type | Target Destination (`D1`) | Required Action |
 |---|---|---|
@@ -146,4 +146,4 @@ When producing a written `review` artifact (or concise summary table in chat for
 1. **Auto-Launch & Zero Clutter in Active Chat (`Mode 1`).** Auto-launch the second window via `agentapi new-conversation` when available, never exceed 2 lines, and never touch any file when invoked without `review`.
 2. **Open-Ended Questions First, No Session Spine (`Mode 2`).** Never dump an `Observed Session Spine` summary; open Pass 1 immediately with the 3 open-ended intake questions, then run Pass 2's silent `read_file` + `git` scan after the user replies.
 3. **Never Overwrite `## Current State` in `docs/{project}_handoff.md` (`Pass 4`).** Only append to `## Locked Decisions` and `## Corrections`.
-4. **No Manufactured Introspection & Verify All Writes.** Cite an `OBSERVED`, `REPORTED`, `INFERRED`, or `UNKNOWN` tag and an `E#` locator (`N4`, `N7`) on every causal claim, run `python scripts/validate_pass.py` after any file write, and end every response with the `R##` Completion Evidence Table (`AGENTS.core.md` §3b).
+4. **No Manufactured Introspection & Verify All Writes.** Cite an `OBSERVED`, `REPORTED`, `INFERRED`, or `UNKNOWN` tag and an `E#` locator (`N4`, `N7`) on every causal claim, run `python scripts/validate_pass.py` after any file write, and end every response with the 1-line `R##` footer (`AGENTS.core.md` §3b).

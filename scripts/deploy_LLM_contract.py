@@ -32,6 +32,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 CORE = ROOT / "AGENTS.core.md"
 RULES = sorted((ROOT / "rules").glob("*.md"))
 SKILLS = sorted((ROOT / "skills").glob("*/SKILL.md"))
+HOOKS_JSON = ROOT / "hooks" / "hooks.json"
+HOOK_SCRIPTS = sorted((ROOT / "hooks").glob("*.py"))
 RETIRED_SKILLS = ("kickoff_eng_review", "deepen_project")
 MERGED = ROOT / "AGENTS.built.md"
 HOME = pathlib.Path.home()
@@ -109,9 +111,13 @@ def plan(tool, workspace):
             return None
         manifest = [(AG_MANIFEST, AG_PLUGIN / "plugin.json")]
         rules = [(ag_rule_text(MERGED), AG_RULES / "AGENTS.md")]
+        hooks = []
+        if HOOKS_JSON.is_file():
+            hooks.append((HOOKS_JSON, AG_PLUGIN / "hooks.json"))
+            hooks.extend((h, AG_PLUGIN / "hooks" / h.name) for h in HOOK_SCRIPTS)
         skills = [(s, HOME / ".gemini" / "config" / "skills" / s.parent.name / "SKILL.md")
                   for s in SKILLS]
-        return manifest + rules + skills
+        return manifest + rules + hooks + skills
     if tool == "claude":
         base = pathlib.Path(workspace) / ".claude" if workspace else HOME / ".claude"
         if not workspace and not base.is_dir():
