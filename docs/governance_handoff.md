@@ -6,16 +6,16 @@ version: "01"
 created: 2026-10-30
 updated: 2026-12-05
 tool:    antigravity
-r_id:    R4
+r_id:    R6
 ---
 
 # governance — Handoff
 
-## Current State — R4 · 2026-12-06 00:15 · antigravity
+## Current State — R6 · 2026-12-06 00:32 · antigravity
 Goal:       Revamp `agent-governance` into one unified, low-noise workflow (Contract v8.4 + Option 2+ hooks/ticket board + Matt Pocock workflow patterns) across Antigravity and Claude Code.
-State:      Contract v8.3 (`c93e49f`), v8.4 (`56b8864`), `#4` hooks (`cbeff54`), and `T4` dogfood ticket board (`91f417e`) shipped; `T5` Run A skill upgrades (`audit_code`, `ambition_upgrade`, `eng_review`) built and deployed (pending commit).
-Files:      `skills/audit_code/SKILL.md`, `skills/ambition_upgrade/SKILL.md`, `skills/eng_review/SKILL.md`, `docs/governance_tasks.md`, `docs/governance_handoff.md`
-Next step:  Commit `T5`, then start `T6` (Run B: build manual-only `/build_slice`, wire `handoff`, and update `docs/governance_skills-router_notes.md` + `docs/mockups/governance_skills-router_mockup.html`).
+State:      Contract v8.3 (`c93e49f`), v8.4 (`56b8864`), `#4` hooks (`cbeff54`), `T4` ticket board (`91f417e`), `T5` Run A (`dbfb4fd`), and `T6` Run B (`/build_slice`, `handoff` wiring, skills-router notes `v08` + interactive HTML flowchart — 34/34 `deploy_LLM_contract.py --check` OK, `validate_pass.py` `0 FAIL, 0 WARN`) shipped.
+Files:      `docs/governance_tasks.md`, `docs/governance_handoff.md`, `skills/build_slice/SKILL.md`, `docs/governance_skills-router_notes.md`, `docs/mockups/governance_skills-router_mockup.html`
+Next step:  Open a fresh chat to tackle `T7` (connect Claude Code's Asana MCP server to Antigravity) or `T8` (chat startup speed audit + 2-week freeze) from `docs/governance_tasks.md`.
 Blocked by: none (open flags tracked as `T7` Asana MCP in Antigravity and `T8` chat startup speed / 60 science skills in `docs/governance_tasks.md`).
 Do not:     Do not touch `scripts/export_to_word.py` or `reference/export_to_word.md` (parked per `governance_word-export_handoff.md`), and do not install `mattpocock/skills` via `npx skills add` (breaks Machine #2 Python-stdlib rule `R39`).
 

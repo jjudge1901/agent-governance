@@ -18,7 +18,7 @@ You are executing a **Project Handoff**. Update or create the project's single c
 
 1. Identify the active project root (`~/.gemini/projects/<project>/`) and target `docs/{project}_handoff.md`.
 2. Run a system clock command (`date +"%F %H:%M"` or `Get-Date -Format "yyyy-MM-dd HH:mm"`) to get the real timestamp — never guess the date or time from memory.
-3. If `docs/{project}_handoff.md` already exists, read the entire file first (`20_documents.md` §1) so existing `## Locked Decisions` and `## Corrections` are preserved verbatim, and read `docs/{project}_artifacts_index.md` if not already read in this session.
+3. If `docs/{project}_handoff.md` already exists, read the entire file first (`20_documents.md` §1) so existing `## Locked Decisions` and `## Corrections` are preserved verbatim, and read `docs/{project}_tasks.md` if present (read `docs/{project}_artifacts_index.md` only if the project maintains one).
 4. If `docs/{project}_handoff.md` (or the project's `.git/`, `backlog.md`, `docs/{project}_artifacts_index.md`, or `scripts/{project}_scripts_index.md` scaffold) does not exist yet, run `/create_project <project>` (`skills/create_project/SKILL.md`) in Retrofit Mode to initialize the missing scaffold and register `docs/{project}_handoff.md` in `docs/{project}_artifacts_index.md` (`30_artifacts.md` §4).
 
 ---
@@ -85,7 +85,7 @@ Do not:     <anything the next agent must not touch, and why>
 
 ```text
 Work on the project at ~/.gemini/projects/<project>/.
-If .git/ or docs/<project>_handoff.md is missing, launch /create_project <project> first; otherwise run git status --short -b and read docs/<project>_handoff.md (governance_handoff.md in agent-governance) in parallel, reading docs/<project>_artifacts_index.md only when creating or editing an artifact, then execute Next step.
+If .git/ or docs/<project>_handoff.md is missing, launch /create_project <project> first; otherwise check git status --short -b and read docs/<project>_handoff.md (governance_handoff.md in agent-governance) + docs/<project>_tasks.md (if present), then execute Next step (or run /build_slice <T#> for the next queued ticket).
 ```
 
 ---

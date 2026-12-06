@@ -3,11 +3,11 @@ project: governance
 topic:   skills-router
 type:    notes
 status:  active
-version: "07"
+version: "08"
 created: 2026-11-13
-updated: 2026-11-30
+updated: 2026-12-06
 tool:    antigravity
-r_id:    R39
+r_id:    R5
 ---
 
 # Antigravity Skills & Capabilities Cheat Sheet
@@ -15,7 +15,7 @@ r_id:    R39
 Use this router to pick the right capability in under 10 seconds and decide what is worth building as a custom skill. Keep it open beside chat (or open the interactive HTML explorer at [governance_skills-router_mockup.html](mockups/governance_skills-router_mockup.html)) and ask follow-up questions any time.
 
 > [!IMPORTANT]
-> **Testing your starting assumption ("there are lots of native skills I don't know about"):** Disk inspection found **95 `SKILL.md` files (`84` unique skill names)** plus **9 UI slash commands**, **but only 7 built-in skills are general user workflows**. The rest are your **9** custom skills (including `/ig_saved`), **70** domain plugin files (`59` unique plugin skills across `7` bundles, with `60` files / `49` unique across `5` split science plugins), **3** unmounted app skills, and **6** migration/swarm helpers you rarely or never call directly.
+> **Testing your starting assumption ("there are lots of native skills I don't know about"):** Disk inspection found **96 `SKILL.md` files (`85` unique skill names)** plus **9 UI slash commands**, **but only 7 built-in skills are general user workflows**. The rest are your **10** custom skills (including `/build_slice` and `/ig_saved`), **70** domain plugin files (`59` unique plugin skills across `7` bundles, with `60` files / `49` unique across `5` split science plugins), **3** unmounted app skills, and **6** migration/swarm helpers you rarely or never call directly.
 
 ---
 
@@ -28,7 +28,7 @@ flowchart LR
     Prompt["Your Prompt or Goal"] --> Explicit{"Need hard UI gate or mode?"}
     Explicit -->|"Yes: type /command"| Slash["Layer 1: 9 UI Slash Commands"]
     Explicit -->|"No: describe task"| Auto["Progressive Disclosure Matcher"]
-    Auto --> Custom["Layer 3: 9 Custom Skills (config/skills)"]
+    Auto --> Custom["Layer 3: 10 Custom Skills (config/skills)"]
     Auto --> Builtin["Layer 2: 13 Mounted Built-in Skills"]
     Auto --> Plugins["Layer 4: 70 Plugin Files (7 bundles)"]
 ```
@@ -37,7 +37,7 @@ flowchart LR
 |:---|:---|:---|:---|:---|
 | **1. Native UI Slash Commands** | `9` platform modes (not `SKILL.md` files) | **Manual only** — you must type `/plan`, `/grill-me`, `/boost`, etc. The agent can recommend them, never execute them for you. | **No** (Antigravity UI only; Claude Code has its own plan mode) | Reach for these when you want a **UI behavior change** (Proceed gate, interview mode, long unattended loop, browser mode). |
 | **2. Built-in Skills** (`~/.gemini/antigravity/builtin/skills`) | `16` total (`13` mounted, `3` unmounted) | **Auto-triggered** when your prompt matches `description` (`automation` and `plugin` also expose `/automation` and `/plugin`). | **No** (bundled inside Antigravity) | **7** are everyday workflows (`conversations` added); **3** (`swarm_monitor`, `swarm_narrator`, `swarm_pane`) are internal `/swarm` plumbing — **never invoke them manually**. |
-| **3. Your Custom Global Skills** (`~/.gemini/config/skills`) | `9` canonical skills | **Both** — type `/<name>` explicitly **or** let the agent auto-load `SKILL.md` when your task matches. | **Yes** — deployed 1:1 to `~/.claude/skills/` via [deploy_LLM_contract.py](../scripts/deploy_LLM_contract.py) | Put reusable, cross-tool engineering procedures here (`agent-governance/skills/` — including `ig_saved`). |
+| **3. Your Custom Global Skills** (`~/.gemini/config/skills`) | `10` canonical skills | **Both** — type `/<name>` explicitly **or** let the agent auto-load `SKILL.md` when your task matches (`build_slice` & `fix_code` are manual-only). | **Yes** — deployed 1:1 to `~/.claude/skills/` via [deploy_LLM_contract.py](../scripts/deploy_LLM_contract.py) | Put reusable, cross-tool engineering procedures here (`agent-governance/skills/` — including `build_slice` and `ig_saved`). |
 | **4. Installed Plugin Skills** (`~/.gemini/config/plugins`) | `70` files (`59` unique) across `7` skill plugins (+ `agent-governance` rules plugin) | **Auto-triggered** on matching domain prompts (`chrome-devtools-plugin` = `6`, `mobbin` = `4`, plus `5` split science bundles = `60` files / `49` unique). | **No** (unless migrated/copied) | The science plugins bundle **3 non-bio gems** you already own: `workflow-skill-creator`, `credentials`, and `uv`. |
 
 *Note on **Native Subagents (`4`)**:* For a **single delegated task**, Antigravity uses built-in subagents (`research` for read-only codebase/doc sweeps, `browser` for live web UI flows, `image-generator` for media, `self` for isolated context) — you do not need `run-workflow` or `swarm` for single-agent delegation.
@@ -55,7 +55,7 @@ flowchart TD
     Mode -->|"Brand-new project"| Fuzzy{"Idea still rough?"}
     Fuzzy -->|"Yes"| AU1["/ambition_upgrade (Cold / Kickoff Mode)"] --> KER["/eng_review (New Project Mode; runs steel_and_straw_men)"]
     Fuzzy -->|"No, clear specs"| KER
-    KER --> CP["/create_project [name]"] --> SlicePlan["/plan per multi-file slice, then build"]
+    KER --> CP["/create_project [name]"] --> SlicePlan["/build_slice [T#] (1 ticket/chat + 2-axis review)"]
 
     Mode -->|"Feature or doc in existing repo"| Vague{"Prompt or design unclear?"}
     Vague -->|"Rough prompt"| AU2["/ambition_upgrade (Mid-Project Mode)"] --> Forks
@@ -89,14 +89,15 @@ flowchart TD
 
 | Workflow Moment | Reach For First | Type It or Auto? | Origin | When to Escalate / Pair |
 |:---|:---|:---|:---|:---|
-| **Sharpen a rough prompt, new idea, or mid-project upgrade** | `/ambition_upgrade` | Type `/ambition_upgrade` | Custom | Runs `Cold / Kickoff Mode` on new ideas and `Mid-Project Mode` (repo/handoff compound leverage) inside existing repos → pair with `/eng_review` or `/plan`. |
+| **Sharpen a rough prompt, new idea, or mid-project upgrade** | `/ambition_upgrade [grill]` | Type `/ambition_upgrade` | Custom | Runs `Cold / Kickoff`, `Mid-Project` (repo compound leverage), or `grill` mode (1-by-1 branch resolution) → pair with `/eng_review` or `/plan`. |
 | **Resolve ambiguous design choices interactively** | `/grill-me` | Type `/grill-me` | Native Slash | Use for rapid 1-by-1 design alignment on *any* feature or doc. |
-| **Architect & stress-test a new project or mid-project upgrade** | `/eng_review` | Type `/eng_review` | Custom | Runs `New Project Mode` (`0 → 1` → `/create_project`) or `Mid-Project Mode` (`1 → 2` blast radius + backwards compatibility) + CIA Key Assumptions Check (`#05`) + `steel_and_straw_men` subagent review. |
+| **Architect & stress-test a new project or mid-project upgrade** | `/eng_review` | Type `/eng_review` | Custom | Runs `New Project` or `Mid-Project` mode with Facts vs. Decisions, Prototype-before-Spec, CIA Key Assumptions (`#05`), `steel_and_straw_men` subagent review, and `docs/<project>_tasks.md` slice generation. |
+| **Execute one ticket from `docs/<project>_tasks.md`** | `/build_slice <T#\|A#\|next>` | Type `/build_slice` | Custom | Manual-only (`disable-model-invocation: true`); builds 1 vertical slice per focused chat with scope-creep capture, 2-axis fresh-context review (spec + quality), atomic commit, and auto-saved Locked Decisions. |
 | **Initialize or retrofit a project folder** | `/create_project <name>` | Type `/create_project` | Custom | Creates `.git/`, all 5 standard folders, `backlog.md`, `_handoff.md`, `_artifacts_index.md`, `_scripts_index.md`. |
 | **Plan a multi-file(>20-line) code/doc change** | `/plan` | Type `/plan` | Native Slash | Generates a side-pane plan artifact with a **Proceed** approval gate before touching workspace code. |
 | **Hard reasoning / architecture / gnarly bug** | `/boost` | Type `/boost` | Native Slash | Turns on deep multi-perspective thinking and stricter verification on complex engineering/research tasks. |
 | **Adversarial critique of a specific proposal** | `/steel_and_straw_men` | Type or Auto | Custom | Runs strict 3-pass Steel-Man → Straw-Man (`#05` Key Assumptions Check) → Synthesis on any plan or decision. |
-| **Read-only codebase health/bug/security audit** | `/audit_code [path] [lens]` | Type `/audit_code` | Custom | Produces ranked `file:line` findings (`general`, `crash`, `perf`, `structure`, `security`, `all`); pair `perf`/`crash`/`security` on web apps with `chrome-devtools-plugin` MCP (`LCP`, heap snapshots, cookies, `a11y`). |
+| **Read-only codebase health/bug/security audit** | `/audit_code [path] [lens]` | Type `/audit_code` | Custom | Produces ranked `file:line` findings (`general`, `crash`, `perf`, `structure` with Martin Fowler's 10 smells, `security`, `all`); pair `perf`/`crash`/`security` on web apps with `chrome-devtools-plugin` MCP (`LCP`, heap snapshots, cookies, `a11y`). |
 | **Fix bugs 1-by-1 with tests & atomic commits** | `/fix_code <id\|bug\|all>` | Type `/fix_code` | Custom | Manual-only (`disable-model-invocation: true`); works off `/audit_code` output or a standalone bug description and commits each `N4`-verified fix separately. |
 | **Web UI automation / authenticated sites** | `browser` subagent or `/browser` | Just ask (or `/browser`) | Native | Delegate directly ("go to X and…"); for DevTools perf/LCP/a11y/cookies/leaks, `chrome-devtools-plugin` (`6` skills) auto-loads. |
 | **Redesign a UI screen from real app patterns** | `redesign-screen` + `search` | Just share screen/code | `mobbin` Plugin | Finds shipped app patterns on Mobbin and outputs before/after + plain-English rationale. |
@@ -117,9 +118,9 @@ flowchart TD
 
 | Track / Scenario | Step 1: Frame | Step 2: Design or Audit | Step 3: Scaffold or Plan | Step 4: Execute | Step 5: Close Out |
 |:---|:---|:---|:---|:---|:---|
-| **A. New Project *(fuzzy idea)*** | `/ambition_upgrade` *(Cold / Kickoff)* | `/eng_review` *(New Project Mode; auto-runs `steel_and_straw_men`)* | `/create_project <name>` | `/plan` *(if Slice 1 is 2+ files)* → build Slice 1 | `/handoff` *(+ `/aar` on milestone or friction)* |
-| **B. New Project *(clear specs)*** | *(Skip upgrade)* | `/eng_review` *(New Project Mode)* | `/create_project <name>` | `/plan` *(if Slice 1 is 2+ files)* → build Slice 1 | `/handoff` |
-| **C. Feature / Doc in Existing Repo** | `/ambition_upgrade` *(Mid-Project Mode, optional)* | `/eng_review` *(Mid-Project Mode, if multi-component)* or `/grill-me` | `/plan` *(2+ files or ~20+ lines)* | Execute slice (`+ /boost` if hard) | `/handoff` |
+| **A. New Project *(fuzzy idea)*** | `/ambition_upgrade [grill]` *(Cold / Kickoff)* | `/eng_review` *(New Project + `*_tasks.md`)* | `/create_project <name>` | `/build_slice T1` *(1 ticket/chat + 2-axis review)* | `/handoff` *(+ `/aar` on milestone or friction)* |
+| **B. New Project *(clear specs)*** | *(Skip upgrade)* | `/eng_review` *(New Project + `*_tasks.md`)* | `/create_project <name>` | `/build_slice T1` *(1 ticket/chat + 2-axis review)* | `/handoff` |
+| **C. Feature / Doc in Existing Repo** | `/ambition_upgrade [grill]` *(Mid-Project, optional)* | `/eng_review` *(Mid-Project + `*_tasks.md`)* or `/grill-me` | `/plan` *(if 2+ files w/o board)* | `/build_slice <T#>` *(or direct + `/boost` if hard)* | `/handoff` |
 | **D. Polishing / Buggy Existing Code** | *(Skip — start from code)* | `/audit_code [path] [lens \| all]` | *(Ranked report is the plan)* | `/fix_code <ID \| bug \| all>` *(test + 1 commit/fix)* | `/aar` *(if repeat bug)* → `/handoff` |
 | **E. Standalone Architecture / Vendor Choice** | `/ambition_upgrade` *(optional)* | `/steel_and_straw_men` | Log choice in `_handoff.md` (`Locked Decisions`) | `/plan` → execute *(if code changes)* | `/handoff` |
 
@@ -151,9 +152,9 @@ Context (Pass 0):
 
 ---
 
-## 3. Overlap & Collision Audit (Your 9 Custom Skills vs. Native)
+## 3. Overlap & Collision Audit (Your 10 Custom Skills vs. Native)
 
-Your custom toolkit has zero internal overlap — **all 9 custom skills complement native commands rather than duplicating them**, with **1 watch item**.
+Your custom toolkit has zero internal overlap — **all 10 custom skills complement native commands rather than duplicating them**, with **1 watch item**.
 
 | Custom Skill(s) | Closest Native Capability | Verdict | How to Use Them Together |
 |:---|:---|:---|:---|
@@ -161,7 +162,8 @@ Your custom toolkit has zero internal overlap — **all 9 custom skills compleme
 | `eng_review` | `/grill-me` + `/plan` | **Complementary Pipeline** | Use `eng_review` for macro architecture + CIA Key Assumptions Check (`#05`) + adversarial subagent review (`New Project Mode` before a repo exists → `/create_project`; `Mid-Project Mode` for multi-component upgrades with blast-radius & compatibility checks). Use `/grill-me` + `/plan` for slice-level alignment and execution gates. *(Minor Pass 1 overlap with `ambition_upgrade` noted in `backlog.md`.)* |
 | `aar` | `/learn` | **Different Scope & Portability** | `/learn` is a quick Antigravity-only memory shortcut for a single tip. `/aar` is forensic, evidence-traced, and routes rules into `agent-governance` so **Claude Code and Codex inherit the lesson too**. Default to `/aar` for contract/workflow fixes. |
 | `steel_and_straw_men` | `/boost` | **Complementary** | `/boost` upgrades the model's live reasoning budget during execution; `steel_and_straw_men` forces a structured 3-pass adversarial critique (`#05` Key Assumptions Check) on a proposal. |
-| `audit_code` + `fix_code` | `chrome-devtools` (web pair) | **Unique High-Value Pair** | Lens-ranked read-only auditor + 1-commit-per-test-proven-fix loop (pair `perf`/`crash`/`a11y` with `chrome-devtools-plugin` MCP). `fix_code` carries `disable-model-invocation: true` (`R21`), so invoke it explicitly via `/fix_code`. |
+| `build_slice` | `/plan` + `/goal` | **Guarded Vertical-Slice Executor** | Manual-only (`disable-model-invocation: true`) ticket runner off `docs/<project>_tasks.md`: 1 slice per chat, scope-creep capture to `A#`, 2-axis fresh-context review, atomic commit, and auto-saved Locked Decisions. |
+| `audit_code` + `fix_code` | `chrome-devtools` (web pair) | **Unique High-Value Pair** | Lens-ranked read-only auditor (incl. Martin Fowler's 10 smells) + 1-commit-per-test-proven-fix loop (pair `perf`/`crash`/`a11y` with `chrome-devtools-plugin` MCP). `fix_code` carries `disable-model-invocation: true` (`R21`), so invoke it explicitly via `/fix_code`. |
 | `create_project` + `handoff` | *(No native equivalent)* | **Essential Contract Spine** | Enforces your N1 git/5-folder scaffold and unified `docs/{project}_handoff.md` protocol across Antigravity + Claude Code + Machine #2. |
 | `ig_saved` | `browser` subagent + `/browser` | **Orchestrated Pipeline** | Wraps the built-in `browser` subagent in two-pass scroll capture, `yt-dlp`, `faster-whisper`, contact sheets, `N4` persistence gate, and `X1`–`X6` cleanup. |
 
@@ -176,6 +178,7 @@ Check the right-hand column before invoking a custom skill so you know whether `
 | `/eng_review <idea>` | **Design doc only** | Writes `docs/<project>_design_plan.md` (`New Project Mode`) or `docs/<project>_<topic>_plan.md` (`Mid-Project Mode`) + updates `_artifacts_index.md` after Pass 6 approval; writes zero app code. |
 | `/create_project <name> [goal]` | **Yes (+ initial commit)** | Runs `git init`, creates 5 folders (`docs/`, `scripts/`, `scratch/`, `data/`, `src/`), starter `.md` files, and initial commit. |
 | `/audit_code [path] [lens \| all]` | **Report only** | Read-only scan (`general`, `crash`, `perf`, `structure`, `security`, `all`); writes `docs/<project>_<lens>-audit_review.md`. |
+| `/build_slice <T# \| A# \| next>` | **Yes (+ 1 `git commit`/slice)** | Executes 1 ticket from `docs/{project}_tasks.md`, runs 2-axis fresh-context review, updates `_tasks.md` + `_handoff.md`, and creates 1 local commit *(never pushes)*. |
 | `/fix_code <ID \| bug \| all>` | **Yes (+ 1 `git commit`/fix)** | Edits code + tests and creates 1 atomic local commit per `N4`-verified fix *(never pushes)*. |
 | `/handoff [blocker \| resolved]` | **Yes (in-place)** | Overwrites `## Current State` (and appends decisions/corrections) in `docs/{project}_handoff.md`. |
 | `/ig_saved [collection \| cleanup <collection>]` | **Mode 1–3: `scratch/` only · Pass 4: Yes (`docs/` + commit) · Pass 5: External Instagram `X1`–`X6`** | Extracts to `scratch/` + `~/.gemini/documents/`; writes catalog to `docs/<project>_<topic>_notes.md` + optional gated Instagram cleanup. |
@@ -212,13 +215,13 @@ Whenever you wonder *"Should I make a skill for X?"*, run it through these **4 g
 
 ---
 
-## 5. Full Disk-Verified `SKILL.md` Inventory (`95` Files; `84` Unique)
+## 5. Full Disk-Verified `SKILL.md` Inventory (`96` Files; `85` Unique)
 
 > [!TIP]
 > **Single Source of Truth:** Everything between `<!-- BEGIN AUTO-INVENTORY -->` and `<!-- END AUTO-INVENTORY -->` is generated directly from `SKILL.md` YAML frontmatter across `builtin/skills/`, `config/skills/`, and `config/plugins/*/skills/`. Re-running the scanner refreshes this block without touching Sections 1–4.
 
 <!-- BEGIN AUTO-INVENTORY -->
-**Disk Scan Summary (`2026-11-30`):** `95` total `SKILL.md` files (`84` unique skill names) — `16` Built-in (`13` mounted, `3` unmounted) · `9` Custom Global · `70` Installed Plugin files (`6` `chrome-devtools-plugin`, `4` `mobbin`, `60` across `5` split science plugins = `49` unique science skills).
+**Disk Scan Summary (`2026-12-06`):** `96` total `SKILL.md` files (`85` unique skill names) — `16` Built-in (`13` mounted, `3` unmounted) · `10` Custom Global · `70` Installed Plugin files (`6` `chrome-devtools-plugin`, `4` `mobbin`, `60` across `5` split science plugins = `49` unique science skills).
 
 ### A. Built-in Skills (`16` files in `builtin/skills/`)
 
@@ -241,13 +244,14 @@ Whenever you wonder *"Should I make a skill for X?"*, run it through these **4 g
 | `swarm_pane` | Mounted · Coordinator-only (active `/swarm`) | ONLY for the coordinator of an active /swarm session. What the coordinator writes so the Swarm UI's Overview can show the… | `~/.gemini/antigravity/builtin/skills/swarm_pane/SKILL.md` |
 | `ui-plugin-navigation` | Mounted · Auto | Discover UI plugin panels relevant to the current task and surface a one-click pill in chat to open (toggle) them in the side… | `~/.gemini/antigravity/builtin/skills/ui-plugin-navigation/SKILL.md` |
 
-### B. Custom Global Skills (`9` files in `config/skills/` ↔ `agent-governance/skills/`)
+### B. Custom Global Skills (`10` files in `config/skills/` ↔ `agent-governance/skills/`)
 
 | Skill (`name`) | Invocation | Summary (from `SKILL.md` frontmatter) | Source |
 |:---|:---|:---|:---|
 | `aar` | `/aar` or Auto | Runs an evidence-grounded After-Action Review (AAR) in a second chat window via agentapi, routing findings to… | `~/.gemini/config/skills/aar/SKILL.md` |
-| `ambition_upgrade` | `/ambition_upgrade` or Auto | Upgrades a prompt, new idea, or mid-project feature/improvement along four kinds of ambition — altitude, depth, range, speed.… | `~/.gemini/config/skills/ambition_upgrade/SKILL.md` |
-| `audit_code` | `/audit_code` or Auto | Read-only audit of an existing codebase through one lens — general, crash, perf, structure, security, or all. Maps the code,… | `~/.gemini/config/skills/audit_code/SKILL.md` |
+| `ambition_upgrade` | `/ambition_upgrade` or Auto | Upgrades a prompt, new idea, or mid-project feature/improvement along four kinds of ambition — altitude, depth, range, speed (with optional `grill` mode)… | `~/.gemini/config/skills/ambition_upgrade/SKILL.md` |
+| `audit_code` | `/audit_code` or Auto | Read-only audit of an existing codebase through one lens — general, crash, perf, structure (incl. Fowler 10 smells), security, or all… | `~/.gemini/config/skills/audit_code/SKILL.md` |
+| `build_slice` | `/build_slice` *(manual only)* | Executes one vertical slice ticket (`T#` or `A#`) from `docs/{project}_tasks.md` in a single focused run with 2-axis fresh-context review and atomic commit… | `~/.gemini/config/skills/build_slice/SKILL.md` |
 | `create_project` | `/create_project` or Auto | Scaffolds or retrofits ~/.gemini/projects/<project>/ with git init, 5 folders, and continuity files. Use when… | `~/.gemini/config/skills/create_project/SKILL.md` |
 | `eng_review` | `/eng_review` or Auto | Designs a new project or a mid-project feature/architectural upgrade before any code is written. Clarifies context, challenges… | `~/.gemini/config/skills/eng_review/SKILL.md` |
 | `fix_code` | `/fix_code` *(manual only)* | Fixes problems one at a time, each proven by a test and committed on its own. Takes an audit finding ID, a bug description, or… | `~/.gemini/config/skills/fix_code/SKILL.md` |
@@ -354,3 +358,4 @@ Whenever you wonder *"Should I make a skill for X?"*, run it through these **4 g
 | 05 | 2026-11-30 | antigravity | R30 | Added `/ig_saved` across Sections 1, 2, 3, 3a, and 5B (`8` → `9` custom skills) and refreshed `AUTO-INVENTORY` (`95` `SKILL.md` files, `84` unique) for `16` built-in skills and the `5` split science plugins |
 | 06 | 2026-11-30 | antigravity | R16 | Linked companion interactive explorer `docs/mockups/governance_skills-router_mockup.html`, added `conversations` router row, folded `2bd3c699` `chrome-devtools` + `/audit_code perf` pairing & Slice-1 `/plan` starter, noted `#05` Key Assumptions & `disable-model-invocation: true` (`R21`), and aligned `mcp-app-development` / `swarm` mount status in `5A` |
 | 07 | 2026-11-30 | antigravity | R39 | Added Gate 5 (Pre-Install Security & Work-PC Stdlib Gate: `validate_pass.py --vet-skill` + zero-leak `.env` presence checks) to §4 |
+| 08 | 2026-12-06 | antigravity | R5 | Added `/build_slice` (`10` custom global skills, `96` total / `85` unique) across Sections 1, 2, 2a, 3, 3a, and 5B, and updated `/audit_code` (Fowler 10 smells), `/ambition_upgrade` (`grill` mode), and `/eng_review` (Facts vs. Decisions, Prototype-before-Spec, `*_tasks.md`) |
