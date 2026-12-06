@@ -5,9 +5,9 @@ type:    plan
 status:  active
 version: "04"
 created: 2026-12-03
-updated: 2026-12-04
+updated: 2026-12-05
 tool:    antigravity
-r_id:    R29
+r_id:    R2
 ---
 
 # Unified `agent-governance` Revamp & Workflow Plan (`v04`)
@@ -15,7 +15,7 @@ r_id:    R29
 ## Progress Snapshot
 - **Problem #1 (Output Noise & Jargon):** `[x]` **Done — Contract v8.3 shipped & pushed (`c93e49f`)** — always BLUF, Minto Pyramid, 80% ASD-STE100 + plain high-school English default, 1-line `R##` footer with real Confidence.
 - **Problem #3 (Legacy Rule Bloat — including `N1`–`N11`):** `[x]` **Done — Contract v8.4 shipped & pushed (`56b8864`)** — `N1`–`N11` consolidated to 8 crisp walls (`N2` → `N3`, `N6`/`N7` → `N4`), `S1` plain 1-line yes/no vs. A/B/C `[DECISION NEEDED]`, YAML headers kept, `S4` deliverables-only `## Changelog`, optional `_artifacts_index`/`_scripts_index`, dropped `scratch/*.backup` in clean git repos and 5 routine edit labels, folded Parked Ideas into `*_tasks.md`, session-folder naming exemption, and Option 2+ decision lifecycle + project-aware Turn-1 intake.
-- **Problem #4 (Handoff, Compaction, Scope Creep & Ticket Board):** `[~]` **Design Locked (Option 2+) — Build Next** (`SessionStart` + `PreInvocation` Python hooks, `handoff`/`aar` updates, and `docs/governance_tasks.md` dogfood board).
+- **Problem #4 (Handoff, Compaction, Scope Creep & Ticket Board):** `[x]` **Done — Hooks shipped (`cbeff54`), live `SessionStart` verified on Turn 1, and `docs/governance_tasks.md` dogfooded** (`SessionStart` + `PreInvocation` Python hooks, `handoff`/`aar` Option 2+ updates, and Living Ticket Board active).
 - **Problem #2 (Chat Startup Speed):** `[ ]` **Open Flag** — partially solved by `SessionStart` hook; full plugin/startup-speed check queued after `#4` hooks.
 
 ---

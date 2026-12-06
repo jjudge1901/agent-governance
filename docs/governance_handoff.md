@@ -4,19 +4,19 @@ type:    handoff
 status:  active
 version: "01"
 created: 2026-10-30
-updated: 2026-12-04
+updated: 2026-12-05
 tool:    antigravity
-r_id:    R32
+r_id:    R2
 ---
 
 # governance — Handoff
 
-## Current State — R32 · 2026-12-04 21:52 · antigravity
+## Current State — R2 · 2026-12-05 23:25 · antigravity
 Goal:       Revamp `agent-governance` into one unified, low-noise workflow (Contract v8.4 + Option 2+ hooks/ticket board + Matt Pocock workflow patterns) across Antigravity and Claude Code.
-State:      Shipped and deployed Contract v8.3 (`c93e49f`), Contract v8.4 (`56b8864`), promoted `docs/governance_matt-pocock-workflow_plan.md` (`e80641b`), and shipped/deployed `#4` Python-stdlib Antigravity hooks + Option 2+ `/handoff` & `/aar` updates (`cbeff54` — `unittest` 19/19 OK, `validate_pass.py` `0 FAIL, 0 WARN`, `deploy_LLM_contract.py --check` 32/32 matched; live `PreInvocation` `compaction_guard.py` verified firing at ~447 KB).
-Files:      `docs/governance_matt-pocock-workflow_plan.md`, `docs/governance_handoff.md`, `hooks/hooks.json`, `hooks/session_start.py`, `hooks/compaction_guard.py`, `tests/test_hooks.py`, `scripts/deploy_LLM_contract.py`
-Next step:  In a fresh chat, verify `SessionStart` fired automatically on open, then pick the next track from `docs/governance_matt-pocock-workflow_plan.md`: (1) dogfood `docs/governance_tasks.md` + Run A/B skill & interactive flowchart unification, (2) connect Claude Code's Asana MCP server to Antigravity, or (3) investigate chat startup speed (60 science plugin skills).
-Blocked by: none (open flags: connect Claude Code's Asana MCP to Antigravity; investigate chat startup speed).
+State:      Contract v8.3 (`c93e49f`), v8.4 (`56b8864`), and `#4` hooks (`cbeff54`) shipped; live `SessionStart` hook verified injecting context on Turn 1; dogfood Living Ticket Board created at `docs/governance_tasks.md` (`T4`).
+Files:      `docs/governance_tasks.md`, `docs/governance_matt-pocock-workflow_plan.md`, `docs/governance_handoff.md`, `hooks/session_start.py`
+Next step:  Commit `T4`, then start `T5` (Run A: upgrade `audit_code`, `ambition_upgrade`, and `eng_review`) from `docs/governance_tasks.md`.
+Blocked by: none (open flags tracked as `T7` Asana MCP in Antigravity and `T8` chat startup speed / 60 science skills in `docs/governance_tasks.md`).
 Do not:     Do not touch `scripts/export_to_word.py` or `reference/export_to_word.md` (parked per `governance_word-export_handoff.md`), and do not install `mattpocock/skills` via `npx skills add` (breaks Machine #2 Python-stdlib rule `R39`).
 
 ## Locked Decisions
