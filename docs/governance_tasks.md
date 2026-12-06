@@ -7,7 +7,7 @@ version: "01"
 created: 2026-12-05
 updated: 2026-12-06
 tool:    antigravity
-r_id:    R8
+r_id:    R6
 spec:    docs/governance_matt-pocock-workflow_plan.md
 asana:   unlinked
 ---
@@ -33,3 +33,4 @@ asana:   unlinked
 - [2026-12-05] Build unified UI & UX design + audit skill (Candidate #4, paired with `generative_ui` + `Taste` + WCAG/ship checks).
 - [2026-12-05] Revisit custom `/branch` two-window chat-branching skill if native Antigravity branching falls short.
 - [2026-12-06] Revisit Asana integration (`T7`): choose between a Python-stdlib PAT sync script (work-PC safe per `R39`), official V2 OAuth MCP via `npx mcp-remote` (personal PC), or browser fallback.
+- [2026-12-06] Rename "ticket" wording to "task" across contract rules (`AGENTS.core.md`, `rules/30_artifacts.md`), skills (`build_slice`, `handoff`, `eng_review`), hooks, tests, and active docs (board filename `*_tasks.md` and `T#` IDs already match).

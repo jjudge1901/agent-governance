@@ -6,17 +6,17 @@ version: "01"
 created: 2026-10-30
 updated: 2026-12-06
 tool:    antigravity
-r_id:    R8
+r_id:    R6
 ---
 
 # governance — Handoff
 
-## Current State — R8 · 2026-12-06 01:55 · antigravity
+## Current State — R6 · 2026-12-06 02:40 · antigravity
 Goal:       Revamp `agent-governance` into one unified, low-noise workflow (Contract v8.4 + Option 2+ hooks/ticket board + Matt Pocock workflow patterns) across Antigravity and Claude Code.
-State:      `T1`–`T6` shipped and pushed to `main` (`99c3049`), stale `matt_pocock_skills_integration` worktree and local/remote branch deleted, and `T7` (Asana MCP) parked/backlogged. Only `T8` remains active in `docs/governance_tasks.md`.
-Files:      `docs/governance_tasks.md`, `docs/governance_handoff.md`, `docs/governance_matt-pocock-workflow_plan.md`
-Next step:  Tackle `T8` (chat startup speed audit of the 60 science plugin skills and other installed plugins, then start the 2-week `agent-governance` edit freeze) in `docs/governance_tasks.md`.
-Blocked by: none (`T8` startup speed audit is the only active remaining ticket; `T7` Asana MCP is parked).
+State:      This PC pulled `main` to `b9b0e72`, deployed and verified all `35` targets (`python scripts/deploy_LLM_contract.py --check` → exit 0), parked the `"ticket"` → `"task"` wording rename in `docs/governance_tasks.md`, and audited repo-wide v8.4 alignment gaps (4 skills: `create_project`, `handoff`, `aar`, `ig_saved`; minor rule/skill wording leftovers; stale doc counts/labels).
+Files:      `docs/governance_tasks.md`, `docs/governance_handoff.md`, `docs/governance_matt-pocock-workflow_plan.md`, `skills/create_project/SKILL.md`, `skills/handoff/SKILL.md`, `skills/aar/SKILL.md`, `skills/ig_saved/SKILL.md`
+Next step:  Decide scope for cleaning up the v8.4 alignment gaps (ideally in a fresh chat after `/handoff`) before tackling `T8` in `docs/governance_tasks.md`.
+Blocked by: Open `[DECISION NEEDED]` on v8.4 alignment gap cleanup scope (`T7` Asana MCP and `"ticket"` → `"task"` rename are parked).
 Do not:     Do not touch `scripts/export_to_word.py` or `reference/export_to_word.md` (parked per `governance_word-export_handoff.md`), and do not install `mattpocock/skills` via `npx skills add` (breaks Machine #2 Python-stdlib rule `R39`).
 
 ## Locked Decisions
@@ -70,6 +70,7 @@ Do not:     Do not touch `scripts/export_to_word.py` or `reference/export_to_wor
 - [2026-12-04] | v8.4 (R26) | Ship Contract v8.4 (`56b8864`) and lock `#4` Option 2+ architecture (`docs/governance_matt-pocock-workflow_plan.md` `v04`): consolidate `N1`–`N11` into 8 non-overlapping walls (`N2` → `N3`, `N6`/`N7` → `N4` keeping stable IDs); use plain 1-line yes/no for simple go-aheads vs. A/B/C `[DECISION NEEDED]` for 2+ real options/risk stops (`S1`); keep YAML headers on `docs/*.md`; switch `## Revision history` tables to deliverables-only, milestones-only `## Changelog` (`S4`); make `_artifacts_index.md` & `_scripts_index.md` optional (`C1`), drop `scratch/*.backup` in clean git repos (`C3`) and 5 routine edit labels (`C4`), exempt session folders from `implementation_plan.md` ban (`S3`); adopt one per-project Living Ticket Board `docs/{project}_tasks.md` (`T#` Spec, `A# [ADDED]` mid-build scope creep, commit hashes, folded Parked Ideas replacing `backlog.md`, Markdown master + one-way Asana MCP push); adopt Option 2+ decision lifecycle (`[SUPERSEDED by YYYY-MM-DD]`, `Supersedes [YYYY-MM-DD]`, `"re-read _handoff.md"`, `/aar` reminder); and deploy `SessionStart` (project-aware `"Quick chat, or continue working in <name>?"` + `Current State` + active `*_tasks.md` + last 10 active non-`[SUPERSEDED]` decisions/corrections) + `PreInvocation` (compaction warning) Python-stdlib hooks | Ruled out scrapping `agent-governance` for `mattpocock/skills` via `npx` (loses Machine #2 Python-stdlib compliance `R39`, `50_external.md` Asana gates, and non-coding safety), ruled out dropping YAML headers (user likes them), and ruled out injecting the full `_handoff.md` on Turn 1 (slows startup and eats smart-zone headroom).
 - [2026-12-06] | R6 | Ship `T4`–`T6` (`91f417e`, `dbfb4fd`, `4020d9e`, `10` canonical skills / `34` deployed targets): dogfood `docs/governance_tasks.md` (verified live in `SessionStart`), upgrade `/audit_code` (Martin Fowler 10 code smells), `/ambition_upgrade` (`grill` mode), and `/eng_review` (Facts vs. Decisions, Prototype-before-Spec, `*_tasks.md` generation), ship manual-only `/build_slice` (`disable-model-invocation: true`, 1 ticket/chat + scope-creep capture + 2-axis fresh-context review + auto-saved `Locked Decisions`), wire `/handoff`, and update `docs/governance_skills-router_notes.md` (`v08`) + `docs/mockups/governance_skills-router_mockup.html` | Ruled out allowing `/build_slice` to auto-trigger without explicit invocation (repo-mutating commits require manual opt-in like `/fix_code`) and ruled out separate `backlog.md` tracking on new boards now that `*_tasks.md` holds `T#`, `A#`, and `Parked Ideas`.
 - [2026-12-06] | R8 | Park/backlog `T7` (Asana MCP server integration) for now in `docs/governance_tasks.md` | Ruled out wiring Asana's official V2 OAuth MCP via `npx mcp-remote` right now (Asana MCP is not connected in Claude Code, official V2 requires a pre-registered Asana MCP App + `npx` which conflicts with Machine #2 work-PC rule `R39`, and browser fallback covers occasional Asana lookups until a Python-stdlib PAT sync or MCP setup is needed).
+- [2026-12-06] | R6 | Park/backlog the "ticket" → "task" wording rename under Parked Ideas in `docs/governance_tasks.md` for now | Ruled out bundling a contract/skill terminology rename right now because `docs/{project}_tasks.md` filenames and `T#` IDs already work cleanly as-is.
 
 ## Corrections
 - [2026-09-04] | R2-R4 | Reported in the contract's `R##` block format with dense tables, git hashes, and rule citations throughout without plain-language synthesis | "you need to expain what is going on differently. im confused" — explain in plain language before the `R##` record | `AGENTS.core.md` §3a (resolved in v7.8 via BLUF + Minto Pyramid + 80% ASD-STE100).
