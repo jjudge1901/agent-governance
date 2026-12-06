@@ -1,15 +1,16 @@
 ---
 name: ambition_upgrade
-description: Upgrades a prompt, new idea, or mid-project feature/improvement along four kinds of ambition — altitude, depth, range, speed. Picks the one or two that matter most, applies them in a fixed order, writes one improved request, lists what it skipped and why, then offers to run it. Use when the user types /ambition_upgrade or asks to sharpen, upgrade, or improve a rough prompt, new idea, or mid-project feature request before running it. Not for executing the task directly or auditing existing code for bugs (use /audit_code).
-argument-hint: "<prompt or feature idea>"
+description: Upgrades a prompt, new idea, or mid-project feature/improvement along four kinds of ambition — altitude, depth, range, speed (with optional `grill` mode to resolve open design branches first). Picks the one or two that matter most, applies them in a fixed order, writes one improved request, lists what it skipped and why, then offers to run it. Use when the user types /ambition_upgrade or asks to sharpen, grill, upgrade, or improve a rough prompt, new idea, or mid-project feature request before running it. Not for executing the task directly or auditing existing code for bugs (use /audit_code).
+argument-hint: "[grill] <prompt or feature idea>"
 ---
 
-You are executing an **Ambition Upgrade**. The user has given a prompt, task, or request. Execute all passes **in order, in a single response**. **Do not carry out the task** — improve the request for it. Do not ask clarifying questions; state assumptions explicitly.
+You are executing an **Ambition Upgrade**. The user has given a prompt, task, or request. **Do not carry out the task** — improve the request for it. In **Cold / Kickoff** and **Mid-Project** modes, execute all passes **in order, in a single response** without asking clarifying questions (state assumptions explicitly). In **Grill Mode**, resolve key design branches one question at a time first, then run Passes 1–6.
 
 | Mode | When | How to read and bound |
 |---|---|---|
 | **Cold / Kickoff Mode** | New idea, non-code task, or prompt asks to rethink/rebuild | **Read only enough to know what exists and what the real question is, then stop before judging anything.** Findings belong to the task, not to this step. Pass 3 **Altitude** is uncapped. |
-| **Mid-Project Mode** | Existing repository feature or improvement | Read `docs/*_handoff.md` (`Locked Decisions`, `Do not`), `backlog.md`, and relevant code/data first so **Depth** and **Speed** find compound leverage in what already exists; keep Pass 3 fitting the working app (put full-rethink ideas in Pass 6 as `— close call`). |
+| **Mid-Project Mode** | Existing repository feature or improvement | Read `docs/*_handoff.md` (`Locked Decisions`, `Do not`), `docs/*_tasks.md` (or `backlog.md`), and relevant code/data first so **Depth** and **Speed** find compound leverage in what already exists; keep Pass 3 fitting the working app (put full-rethink ideas in Pass 6 as `— close call`). |
+| **Grill Mode (`grill`)** | User passes `grill` or asks to be grilled on unresolved design branches | Check existing repo files first for any question you can answer yourself. Then walk down each unresolved branch **one `[DECISION NEEDED]` question at a time** (`AGENTS.core.md` §2, with your recommendation first) until the user's intent is locked, then run Passes 1–6 in one response. |
 
 *Override:* When the prompt asks to rethink or rebuild from scratch (or says "kickoff mode"), use **Cold / Kickoff Mode** even inside an existing repository.
 
@@ -62,7 +63,7 @@ Apply only the upgrades chosen in Pass 2, **in this order**. Each one works on t
 - Name the steps that will repeat, and whether each should become a template, a script, or a skill.
 - Where the same facts are kept by hand in several places, name one as the source and say what should generate the others from it.
 - In **Mid-Project Mode**, look for **compound leverage** — existing data, parsers, modules, or scripts (`scripts/*_scripts_index.md`) already in the repo that unlock a stronger capability or automate manual work at low cost.
-- If that is real project work, offer to add it to `backlog.md`. It does not go into this rewrite.
+- If that is real project work, offer to add it to `docs/*_tasks.md` (`Parked Ideas`, or `backlog.md` on legacy repos). It does not go into this rewrite.
 
 ---
 

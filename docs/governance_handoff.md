@@ -6,16 +6,16 @@ version: "01"
 created: 2026-10-30
 updated: 2026-12-05
 tool:    antigravity
-r_id:    R2
+r_id:    R4
 ---
 
 # governance — Handoff
 
-## Current State — R2 · 2026-12-05 23:25 · antigravity
+## Current State — R4 · 2026-12-06 00:15 · antigravity
 Goal:       Revamp `agent-governance` into one unified, low-noise workflow (Contract v8.4 + Option 2+ hooks/ticket board + Matt Pocock workflow patterns) across Antigravity and Claude Code.
-State:      Contract v8.3 (`c93e49f`), v8.4 (`56b8864`), and `#4` hooks (`cbeff54`) shipped; live `SessionStart` hook verified injecting context on Turn 1; dogfood Living Ticket Board created at `docs/governance_tasks.md` (`T4`).
-Files:      `docs/governance_tasks.md`, `docs/governance_matt-pocock-workflow_plan.md`, `docs/governance_handoff.md`, `hooks/session_start.py`
-Next step:  Commit `T4`, then start `T5` (Run A: upgrade `audit_code`, `ambition_upgrade`, and `eng_review`) from `docs/governance_tasks.md`.
+State:      Contract v8.3 (`c93e49f`), v8.4 (`56b8864`), `#4` hooks (`cbeff54`), and `T4` dogfood ticket board (`91f417e`) shipped; `T5` Run A skill upgrades (`audit_code`, `ambition_upgrade`, `eng_review`) built and deployed (pending commit).
+Files:      `skills/audit_code/SKILL.md`, `skills/ambition_upgrade/SKILL.md`, `skills/eng_review/SKILL.md`, `docs/governance_tasks.md`, `docs/governance_handoff.md`
+Next step:  Commit `T5`, then start `T6` (Run B: build manual-only `/build_slice`, wire `handoff`, and update `docs/governance_skills-router_notes.md` + `docs/mockups/governance_skills-router_mockup.html`).
 Blocked by: none (open flags tracked as `T7` Asana MCP in Antigravity and `T8` chat startup speed / 60 science skills in `docs/governance_tasks.md`).
 Do not:     Do not touch `scripts/export_to_word.py` or `reference/export_to_word.md` (parked per `governance_word-export_handoff.md`), and do not install `mattpocock/skills` via `npx skills add` (breaks Machine #2 Python-stdlib rule `R39`).
 

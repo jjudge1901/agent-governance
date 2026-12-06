@@ -14,7 +14,7 @@ With `all`, spawn one read-only subagent per lens, in parallel. Give each only t
 ## Pass 0 — Intake 📥
 
 - If the project is not a git repository, stop and say so.
-- If it has `backlog.md`, a `*_handoff.md`, or a `*_artifacts_index.md`, read them first. Any finding already recorded there is marked **Known**, with where it is recorded.
+- If it has `docs/*_tasks.md`, `backlog.md`, a `*_handoff.md`, or a `*_artifacts_index.md`, read them first. Any finding already recorded there is marked **Known**, with where it is recorded.
 - If the user described symptoms, use them. If the lens is `crash` and no symptoms were given, ask once — *when does it crash, what were you doing, any error messages or logs?* — and wait.
 
 ---
@@ -39,7 +39,7 @@ Detect the languages, then look for the following. Apply `rules/70_coding.md` (P
 |---|---|---|
 | `crash` | Unhandled errors, missing null/empty checks, resource leaks, race conditions, unchecked external calls. Link each to a reported symptom where possible. | Linters, type checkers, logs the user supplied |
 | `perf` | Repeated work in loops, N+1 queries, needless re-rendering, blocking I/O on hot paths, memory growth. | Profilers (`cProfile`, browser devtools, `Measure-Command`). Unmeasured = **suspected**. |
-| `structure` | Dead code, duplicated logic, tight coupling, mixed responsibilities. | `vulture`, `knip`, `ts-prune`, `PSScriptAnalyzer`, compiler warnings. Grep each dead-code hit for callers; if dynamic use is possible, mark **likely dead**. |
+| `structure` | Dead code, duplicated logic, tight coupling, mixed responsibilities, plus Martin Fowler's 10 code smells: (1) Long Function / Large Class, (2) Long Parameter List / Data Clumps, (3) Primitive Obsession, (4) Divergent Change, (5) Shotgun Surgery, (6) Feature Envy, (7) Message Chains / Middle Man, (8) Duplicated Code, (9) Dead Code / Speculative Generality, (10) Switch/Conditional Sprawl or Mutable Global State. | `vulture`, `knip`, `ts-prune`, `PSScriptAnalyzer`, compiler warnings. Grep each dead-code hit for callers; if dynamic use is possible, mark **likely dead**. |
 | `security` | Injection, auth and access flaws, secrets in code, sensitive data exposure, vulnerable dependencies. | `pip-audit`, `npm audit`, `bandit`, `semgrep`. For a secret, cite the location only — never echo the value. |
 | `general` | All of the above, at lower depth. | Whatever is installed. |
 

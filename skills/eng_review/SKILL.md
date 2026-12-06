@@ -20,7 +20,8 @@ You are executing an **Engineering Review (`/eng_review`)**. Execute the passes 
   - What is the smallest version that would be useful?
   - What are the constraints — language, where it runs, what it must connect to, who maintains it?
   - Roughly how many users or how much data, now and in a year?
-- **Mid-Project Mode —** verify clean `git status --short -b` (`N1`; stop if dirty or not a git repository), then read `docs/<project>_handoff.md` (`Current State`, `Locked Decisions`, `Do not`), `backlog.md`, and the touched entry points/modules first (read `docs/<project>_artifacts_index.md` on demand when registering the plan in Pass 6). Ask only what the repo does not answer — including what outcome this upgrade serves, the smallest useful version, and **what existing behavior, callers, or data must not break** — and wait.
+- **Mid-Project Mode —** verify clean `git status --short -b` (`N1`; stop if dirty or not a git repository), then read `docs/<project>_handoff.md` (`Current State`, `Locked Decisions`, `Do not`), `docs/<project>_tasks.md` (or `backlog.md`), and the touched entry points/modules first. Ask only what the repo does not answer — including what outcome this upgrade serves, the smallest useful version, and **what existing behavior, callers, or data must not break** — and wait.
+- **Facts vs. Decisions:** Before moving to Pass 2, separate verified **Facts** (code, data, constraints, user answers) from open **Decisions** (choices the user must make). Never treat an open decision as a settled fact; resolve open decisions one at a time (`AGENTS.core.md` §2) before locking the design.
 
 ---
 
@@ -48,6 +49,7 @@ Include **only the sections that apply**. Skip the rest and say you skipped them
 - **Interfaces** — APIs, CLI, file formats between components.
 - **UI states** — loading, empty, error, and accessibility (plus `docs/mockups/<project>_<topic>_mockup.<html|svg|png>` when a companion visual mockup applies), if there is a UI.
 - **Running and deploying** — where it runs, how it is started, how it is updated.
+- **Prototype-before-Spec** — if the design hinges on an unproven UI interaction, unfamiliar API, or risky integration, specify a tiny throwaway spike in `scratch/` (or a `docs/mockups/<project>_<topic>_mockup.html` visual mockup) to prove that risk **before** locking a multi-slice spec.
 - **What will not change** *(Mid-Project Mode)* — callers, interfaces, data files, and working behaviors explicitly held constant (`10_execution.md` §1).
 - **Backwards compatibility** *(Mid-Project Mode)* — impact on existing state, config, or data formats, migration path, and how the change rolls back cleanly.
 
@@ -80,8 +82,9 @@ List what is deliberately left out of this version, and why (in **Mid-Project Mo
 
 ## Pass 6 — Deliver 📄
 
-- **New Project Mode:** If `~/.gemini/projects/<project>/` exists and is a git repository, write the design to `docs/<project>_design_plan.md` and register it in `docs/<project>_artifacts_index.md`. Otherwise deliver the design in chat and offer in your final `[DECISION NEEDED]` prompt to launch `/create_project <project>` to scaffold the project folder and save `docs/<project>_design_plan.md`.
-- **Mid-Project Mode:** Write the plan to `docs/<project>_<topic>_plan.md` (with `30_artifacts.md` §2–§3 frontmatter and revision history) and register it in `docs/<project>_artifacts_index.md`.
+- **New Project Mode:** If `~/.gemini/projects/<project>/` exists and is a git repository, write the design to `docs/<project>_design_plan.md` (YAML header + milestone `## Changelog`, `30_artifacts.md` §2–§3). Otherwise deliver the design in chat and offer in your final `[DECISION NEEDED]` prompt to launch `/create_project <project>` to scaffold the project folder and save `docs/<project>_design_plan.md`.
+- **Mid-Project Mode:** Write the plan to `docs/<project>_<topic>_plan.md` (YAML header + milestone `## Changelog`, `30_artifacts.md` §2–§3). Update `docs/<project>_artifacts_index.md` only if the project maintains one.
+- **Ticket Board (`docs/<project>_tasks.md`):** Include a proposed slice breakdown (`T1..Tn`) with testable *Done When* checks. Once the user approves the design, write or append those tickets into `docs/<project>_tasks.md` (`30_artifacts.md` §5: `Original Spec Tickets`, `Approved Mid-Build Additions (A#)`, and `Parked Ideas`) so execution runs one slice per commit.
 - **Stop for approval.** Building starts only when the user says so, one slice at a time, with tests.
 
 ---
