@@ -5,9 +5,9 @@ type:    tasks
 status:  active
 version: "01"
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-06
 tool:    antigravity
-r_id:    R2
+r_id:    R8
 spec:    docs/governance_matt-pocock-workflow_plan.md
 asana:   unlinked
 ---
@@ -21,7 +21,7 @@ asana:   unlinked
 - [x] **T4 · Dogfood `docs/governance_tasks.md`** — Create this board, link from `governance_handoff.md` and `governance_matt-pocock-workflow_plan.md`, and verify `SessionStart` injects it. *Done when: `validate_pass.py` 0 FAIL/0 WARN, `session_start.py` injects this board, and committed.*
 - [x] **T5 · Run A skill upgrades** — Upgrade `audit_code` (Martin Fowler 10 smells), `ambition_upgrade` (`grill` mode), and `eng_review` (Facts vs. Decisions, Prototype-before-Spec, `*_tasks.md` generation). *Done when: all 3 skills updated, `deploy_LLM_contract.py --check` green, `validate_pass.py` 0 FAIL/0 WARN.*
 - [x] **T6 · Run B `/build_slice` & router update** — Ship manual-only `/build_slice` (1 ticket/chat + 2-axis fresh-context review), wire `handoff`, and update `docs/governance_skills-router_notes.md` + `docs/mockups/governance_skills-router_mockup.html`. *Done when: `/build_slice` deployed, router notes + HTML updated, `validate_pass.py` + `deploy_LLM_contract.py --check` green.*
-- [ ] **T7 · Connect Asana MCP to Antigravity** — Import Claude Code's Asana MCP server into Antigravity for one-way `*_tasks.md` → Asana sync (zero custom Python scripts). *Done when: Asana MCP visible in Antigravity and 1-task dry-run push succeeds.*
+- [ ] **T7 · [PARKED · 2026-12-06] Connect Asana MCP to Antigravity** — Held off / backlogged per R8 decision (Asana MCP is not connected in Claude Code, and official V2 OAuth requires pre-registered MCP App + `npx`). Revisit later under Parked Ideas.
 - [ ] **T8 · Startup speed audit & 2-week freeze** — Measure chat startup impact of the 60 science plugin skills and other installed plugins, then start a 2-week `agent-governance` edit freeze. *Done when: timing baseline recorded and plugin decisions made.*
 
 ## Approved Mid-Build Additions (A#)
@@ -32,3 +32,4 @@ asana:   unlinked
 - [2026-12-05] Run full token-budget audit across skills and rules (deferred until after 2-week freeze).
 - [2026-12-05] Build unified UI & UX design + audit skill (Candidate #4, paired with `generative_ui` + `Taste` + WCAG/ship checks).
 - [2026-12-05] Revisit custom `/branch` two-window chat-branching skill if native Antigravity branching falls short.
+- [2026-12-06] Revisit Asana integration (`T7`): choose between a Python-stdlib PAT sync script (work-PC safe per `R39`), official V2 OAuth MCP via `npx mcp-remote` (personal PC), or browser fallback.
