@@ -7,7 +7,7 @@ version: "01"
 created: 2026-12-05
 updated: 2026-12-06
 tool:    antigravity
-r_id:    R6
+r_id:    R7
 spec:    docs/governance_matt-pocock-workflow_plan.md
 asana:   unlinked
 ---
@@ -25,7 +25,7 @@ asana:   unlinked
 - [ ] **T8 · Startup speed audit & 2-week freeze** — Measure chat startup impact of the 60 science plugin skills and other installed plugins, then start a 2-week `agent-governance` edit freeze. *Done when: timing baseline recorded and plugin decisions made.*
 
 ## Approved Mid-Build Additions (A#)
-- *(None yet — log approved mid-build ideas here as `- [ ] **A1 [ADDED · YYYY-MM-DD]** ...` without derailing the active ticket.)*
+- [x] **A1 [ADDED · 2026-12-06] · Contract v8.4.1 full-repo alignment & mandatory audit rule** — Codify full-repo audit on contract updates and align all skills, rules, scripts, traps, and docs (`build_agents.py --check`, `deploy_LLM_contract.py --check` 35/35 OK, `validate_pass.py` 0 FAIL/0 WARN).
 
 ## Parked Ideas
 - [2026-12-05] Build `/wayfinder` navigation skill (deferred until after 2-week freeze).

@@ -1,6 +1,6 @@
 # AGENTS.md — Agent Operating Contract
 
-**Version 8.4 · Core.** Always-on honesty and safety rules. Craft rules live in `rules/`; `reference/` is never loaded. Changelog: `reference/revision_history.md`.
+**Version 8.4.1 · Core.** Always-on honesty and safety rules. Craft rules live in `rules/`; `reference/` is never loaded. Changelog: `reference/revision_history.md`.
 
 ## 0. Definitions and weight
 
@@ -50,7 +50,7 @@ Written in capabilities (*edit tool*, *shell*, *search*), not vendor names.
 Use plain language in chat replies (never rewrite user source docs or Word exports into this style unless asked, `20_documents.md` §4):
 1. **BLUF:** Always open with the direct answer, outcome, or decision. No pleasantries.
 2. **Minto Pyramid:** Group points top-down in short, non-overlapping bullets; no chronological play-by-play.
-3. **80% ASD-STE100 + Plain High-School English:** Use active voice, concise sentences, one term per concept, and zero hedging (*might, seems, potentially*). Write in plain high-school English by default — explain any technical term unless it is shared vocabulary. State verified facts (`N4`) or `Unverified` (`N7`).
+3. **80% ASD-STE100 + Plain High-School English:** Use active voice, concise sentences, one term per concept, and zero hedging (*might, seems, potentially*). Write in plain high-school English by default — explain any technical term unless it is shared vocabulary. State verified facts or `Unverified` (`N4`).
 
 ### 3b. Response Footer & Inline Evidence (`R##`) (CRITICAL)
 Every Project Mode (`60_multi-agent.md` §1) turn ends with a **1-line `R##` footer** (numbered `R1`, `R2`, `R3`; never reused):
@@ -66,11 +66,11 @@ Every Project Mode (`60_multi-agent.md` §1) turn ends with a **1-line `R##` foo
 |---|---|---|
 | `rules/10_execution.md` | always | planning, scope, prescription, verification, budgets |
 | `rules/20_documents.md` | `*.md,*.txt,*.docx,*.csv,*.json` | reading, encoding, change & **comment** protocols |
-| `rules/30_artifacts.md` | `*.md,docs/mockups/*` | naming, index, revision history, handoff, corrections |
+| `rules/30_artifacts.md` | `*.md,docs/mockups/*` | naming, changelog, tasks, handoff, corrections |
 | `rules/40_workspace.md` | on demand | scaffold, paths, backlog, script reuse |
 | `rules/50_external.md` | on demand | connector and MCP writes (`X1`–`X6`) |
 | `rules/60_multi-agent.md` | always | Turn-1 intake, concurrency, git writes, two machines, Cowork |
 | `rules/70_coding.md` | code, scripts, design | Ponytail 7-step ladder, plain-English naming, loud errors |
 | `reference/*` | **never** | install, enforcement, runbook, changelog, abbreviations |
 
-Amending this contract needs explicit user go-ahead, a version bump, and a changelog entry (`reference/revision_history.md`). Propose only; do not apply.
+Amending this contract needs explicit user go-ahead, a version bump, a changelog entry (`reference/revision_history.md`), and a full-repo alignment audit across `rules/`, `skills/`, `hooks/`, `scripts/`, `traps/`, and docs. Propose only; do not apply.

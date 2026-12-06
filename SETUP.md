@@ -29,8 +29,8 @@ points at anything superseded. Run it first on any machine you're unsure about.
 
 | Tool | Location | Form |
 |---|---|---|
-| **Antigravity** | `~/.gemini/GEMINI.md` + `~/.gemini/config/plugins/agent-governance/rules/AGENTS.md` + `~/.gemini/config/skills/*/SKILL.md` | 1-line pointer + consolidated `trigger: always_on` plugin rule (`<= 24 KB`) + 9 skills |
-| **Claude Code** | `~/.claude/rules/*.md` + `~/.claude/skills/*/SKILL.md` + `~/.claude/CLAUDE.md` | 8 rule files + 9 skills, plus an import line |
+| **Antigravity** | `~/.gemini/GEMINI.md` + `~/.gemini/config/plugins/agent-governance/rules/AGENTS.md` + `~/.gemini/config/plugins/agent-governance/hooks.json` + `~/.gemini/config/skills/*/SKILL.md` | 1-line pointer + consolidated `trigger: always_on` plugin rule (`<= 24 KB`) + hooks + 10 skills |
+| **Claude Code** | `~/.claude/rules/*.md` + `~/.claude/skills/*/SKILL.md` + `~/.claude/CLAUDE.md` | 8 rule files + 10 skills, plus an import line |
 | **Codex** | `~/.codex/AGENTS.md` | one merged file |
 
 Antigravity ignores `~/.gemini/.agent/rules/` globally — instead, `deploy_LLM_contract.py`
@@ -41,7 +41,7 @@ installs a local plugin bundle at `~/.gemini/config/plugins/agent-governance/` p
 ## Changing a rule
 
 ```bash
-# edit AGENTS.core.md or rules/*.md
+# edit AGENTS.core.md or rules/*.md, then audit & align rules/, skills/, hooks/, scripts/, traps/, and docs
 python scripts/build_agents.py          # refuses if a file exceeds a host limit
 python scripts/deploy_LLM_contract.py
 git add -A && git commit -m "..." && git push

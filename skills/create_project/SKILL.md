@@ -8,8 +8,8 @@ You are executing **Project Scaffold Creation (`/create_project`)** under `AGENT
 
 | Input | Mode | Behavior |
 |---|---|---|
-| `/create_project <project> [goal]` *(folder does not exist)* | **New Project Mode** | Creates `~/.gemini/projects/<project>/`, runs `git init -b main` first (`N1`), builds all 5 subfolders (`docs/`, `scripts/`, `scratch/`, `data/`, `src/`) and all required `.md` / `.gitignore` / `.gitkeep` files, makes the initial commit, and outputs the project startup prompt. |
-| `/create_project <project>` *(folder already exists)* | **Retrofit Mode** | Non-destructively adds any missing scaffold pieces (`.git/`, `.gitignore`, the 5 subfolders, `backlog.md`, `docs/<project>_artifacts_index.md`, `docs/<project>_handoff.md`, `scripts/<project>_scripts_index.md`) without overwriting any existing file (`N3`). |
+| `/create_project <project> [goal]` *(folder does not exist)* | **New Project Mode** | Creates `~/.gemini/projects/<project>/`, runs `git init -b main` first (`N1`), builds all 5 subfolders (`docs/`, `scripts/`, `scratch/`, `data/`, `src/`) and required `.gitignore`, `.gitkeep`, `docs/<prefix>_handoff.md`, and `docs/<prefix>_tasks.md` files, makes the initial commit, and outputs the project startup prompt. |
+| `/create_project <project>` *(folder already exists)* | **Retrofit Mode** | Non-destructively adds any missing scaffold pieces (`.git/`, `.gitignore`, the 5 subfolders + `.gitkeep`, `docs/<prefix>_handoff.md`, `docs/<prefix>_tasks.md`) without overwriting any existing file (`N3`). Optional legacy files (`backlog.md`, `_artifacts_index.md`, `_scripts_index.md`) are kept if present and skipped if absent (`30_artifacts.md` §4, `40_workspace.md` §1). |
 
 ---
 
@@ -34,12 +34,11 @@ Create all five standard subdirectories under `~/.gemini/projects/<project>/` so
 projects/<project>/
 ├── .git/
 ├── .gitignore
-├── backlog.md
 ├── docs/
-│   ├── <prefix>_artifacts_index.md
-│   └── <prefix>_handoff.md
+│   ├── <prefix>_handoff.md
+│   └── <prefix>_tasks.md
 ├── scripts/
-│   └── <prefix>_scripts_index.md
+│   └── .gitkeep
 ├── scratch/
 │   └── .gitkeep
 ├── data/
@@ -48,7 +47,8 @@ projects/<project>/
     └── .gitkeep
 ```
 
-- Create zero-byte `.gitkeep` files inside `scratch/`, `data/`, and `src/` (if those folders are otherwise empty) so Git tracks and pushes the complete directory structure to a second machine (`60_multi-agent.md` §8).
+- Create zero-byte `.gitkeep` files inside `scripts/`, `scratch/`, `data/`, and `src/` (if those folders are otherwise empty) so Git tracks and pushes the complete directory structure to a second machine (`60_multi-agent.md` §7).
+- `_artifacts_index.md`, `_scripts_index.md`, and separate `backlog.md` are **optional** under v8.4 (`30_artifacts.md` §1–§4, `40_workspace.md` §1) — do not create them on new repos, and preserve them untouched in Retrofit Mode (`N3`).
 
 ---
 
@@ -79,58 +79,7 @@ node_modules/
 Thumbs.db
 ```
 
-### 2. `backlog.md` (`40_workspace.md` §3)
-```markdown
-# Backlog — <project>
-
-Out-of-scope findings, tech debt, and bugs found during execution (`rules/40_workspace.md` §3). Never fixed in the same run they are found (`N8`).
-
-```
-- [YYYY-MM-DD] | Bug|Feature|TechDebt | description
-```
-
----
-```
-
-### 3. `docs/<prefix>_artifacts_index.md` (`30_artifacts.md` §2–§4)
-```markdown
----
-project: <prefix>
-topic:   artifacts
-type:    index
-status:  active
-version: "01"
-created: YYYY-MM-DD
-updated: YYYY-MM-DD
-tool:    <antigravity|claude-code|codex>
-r_id:    R1
----
-
-# Artifact Index — <project>
-
-The register of what exists in this project (`rules/30_artifacts.md` §4). Update on create, rename, or status change; **never delete a row** — mark it `superseded`.
-
----
-
-## Artifacts
-
-| Artifact | Type | Status | Version | R## | Summary |
-|---|---|---|---|---|---|
-| `docs/<prefix>_artifacts_index.md` | index | active | 01 | R1 | This file — register of project artifacts |
-| `docs/<prefix>_handoff.md` | handoff | active | 01 | R1 | Single project continuity file (`Current State`, `Locked Decisions`, `Corrections`) |
-| `scripts/<prefix>_scripts_index.md` | index | active | 01 | R1 | Script inventory (`40_workspace.md` §4) |
-
----
-
-## Revision history
-
-| Version | Date | Tool | R## | Change |
-|---|---|---|---|---|
-| 01 | YYYY-MM-DD | <tool> | R1 | Created — initial project scaffold via `/create_project` |
-```
-*(In Retrofit Mode, also add rows for any pre-existing `docs/*.md` files found in the folder.)*
-
-### 4. `docs/<prefix>_handoff.md` (`30_artifacts.md` §5–§6 & `/handoff`)
+### 2. `docs/<prefix>_handoff.md` (`30_artifacts.md` §5 & `/handoff`)
 ```markdown
 ---
 project: <prefix>
@@ -147,47 +96,46 @@ r_id:    R1
 
 ## Current State — R1 · YYYY-MM-DD HH:MM · <tool>
 Goal:       <user-supplied goal, or "Initialize <project> scaffold and define first milestone.">
-State:      Project scaffold initialized at `~/.gemini/projects/<project>/` with `.git/`, all 5 standard subfolders (`docs/`, `scripts/`, `scratch/`, `data/`, `src/`), and required continuity files (`git status --short` → clean).
-Files:      `docs/<prefix>_handoff.md`, `docs/<prefix>_artifacts_index.md`, `scripts/<prefix>_scripts_index.md`, `backlog.md`
-Next step:  <first concrete task, or "Define initial specification / plan.">
+State:      Project scaffold initialized at `~/.gemini/projects/<project>/` with `.git/`, all 5 standard subfolders (`docs/`, `scripts/`, `scratch/`, `data/`, `src/`), and required continuity files (`git status --short -b` → clean).
+Files:      `docs/<prefix>_handoff.md`, `docs/<prefix>_tasks.md`
+Next step:  <first concrete task, or "Define initial specification / plan and populate docs/<prefix>_tasks.md.">
 Blocked by: none
 Do not:     none
 
 ## Locked Decisions
-- [YYYY-MM-DD] | R1 | Initialize `<project>` with the full 5-folder standard scaffold (`docs/`, `scripts/`, `scratch/`, `data/`, `src/`) and unified single-file handoff (`docs/<prefix>_handoff.md`) | Ruled out ad-hoc folder creation or split continuity files to prevent missing git tracking and cross-chat amnesia.
+- [YYYY-MM-DD] | R1 | Initialize `<project>` with the full 5-folder standard scaffold (`docs/`, `scripts/`, `scratch/`, `data/`, `src/`), single-file handoff (`docs/<prefix>_handoff.md`), and Living Ticket Board (`docs/<prefix>_tasks.md`) | Ruled out ad-hoc folder creation, split continuity files, or separate `backlog.md` tracking to prevent missing git tracking and cross-chat amnesia.
 
 ## Corrections
 ```
 
-### 5. `scripts/<prefix>_scripts_index.md` (`40_workspace.md` §4)
+### 3. `docs/<prefix>_tasks.md` (`30_artifacts.md` §5 Living Ticket Board)
 ```markdown
 ---
 project: <prefix>
-topic:   scripts
-type:    index
+topic:   initial-roadmap
+type:    tasks
 status:  active
 version: "01"
 created: YYYY-MM-DD
 updated: YYYY-MM-DD
 tool:    <antigravity|claude-code|codex>
 r_id:    R1
+spec:    none
+asana:   unlinked
 ---
 
-# Scripts Index — <project>
+# <project> — Living Ticket Board
 
-The script inventory required by `rules/40_workspace.md` §4. **Read this before writing any script.** If an existing script does the job, or does it with a flag, extend that one instead. No script may modify a source document (`N2`).
+## Original Spec Tickets (T#)
+- *(None yet — populate `T1–Tn` with testable *Done When* checks after `/eng_review` or initial spec approval.)*
 
-| Script | Does | Writes | Created |
-|---|---|---|---|
+## Approved Mid-Build Additions (A#)
+- *(None yet — log approved mid-build scope additions here as `- [ ] **A1 [ADDED · YYYY-MM-DD]** ...` without derailing the active commit.)*
 
----
-
-## Revision history
-
-| Version | Date | Tool | R## | Change |
-|---|---|---|---|---|
-| 01 | YYYY-MM-DD | <tool> | R1 | Created — initial script inventory via `/create_project` |
+## Parked Ideas
+- *(None yet — log out-of-scope ideas, tech debt, or deferred bugs here as `- [YYYY-MM-DD] <description>` per `40_workspace.md` §3.)*
 ```
+*(In Retrofit Mode, if an older repo already uses `backlog.md` or `docs/<prefix>_artifacts_index.md`, preserve them untouched (`N3`) and create `docs/<prefix>_tasks.md` alongside them.)*
 
 ---
 
@@ -199,10 +147,10 @@ The script inventory required by `rules/40_workspace.md` §4. **Read this before
 2. **Output Ready-to-Paste Project Startup Prompt:**
    ```text
    Work on the project at ~/.gemini/projects/<project>/.
-   Run git status --short -b and read docs/<prefix>_handoff.md in parallel (read docs/<prefix>_artifacts_index.md only when creating or editing an artifact); if .git/ or _handoff.md is missing, run /create_project <project> first, then execute Next step.
+   If .git/, docs/<prefix>_handoff.md, or docs/<prefix>_tasks.md is missing, run /create_project <project> first; otherwise run git status --short -b and read docs/<prefix>_handoff.md + docs/<prefix>_tasks.md in parallel, then execute Next step.
    ```
-3. **Ask About Remote Creation (`60_multi-agent.md` §8, `N11`):**
-   - Because creating a GitHub repository is an external action outside local git (`N11`), never run `gh repo create` unannounced. End with a `### [DECISION NEEDED]` prompt asking whether to run:
+3. **Ask About Remote Creation (`60_multi-agent.md` §7, `N11`):**
+   - Because creating a GitHub repository is an external action outside local git (`N11`), never run `gh repo create` unannounced — end with a `### [DECISION NEEDED]` prompt asking whether to run:
      `gh repo create <project> --private --source=. --remote=origin --push`
 
 ---
@@ -211,4 +159,4 @@ The script inventory required by `rules/40_workspace.md` §4. **Read this before
 
 1. **Git Before Any Write (`N1`).** Never write a file before `.git/` exists in `~/.gemini/projects/<project>/`.
 2. **Never Overwrite Existing Files in Retrofit Mode (`N3`).** Only create missing folders and files.
-3. **End with the `R##` Completion Evidence Table (`AGENTS.core.md` §3b).**
+3. **End with the 1-line `R##` footer (`AGENTS.core.md` §3b) —** include `Changed` and `Verified` inline bullets above it.

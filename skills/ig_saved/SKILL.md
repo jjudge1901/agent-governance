@@ -4,7 +4,7 @@ description: Extracts, downloads, transcribes, and catalogs Instagram Saved coll
 argument-hint: "[collection-name | cleanup <collection-name>]"
 ---
 
-You are executing **Instagram Saved Extraction & Gated Cleanup (`/ig_saved`)** under `AGENTS.core.md` (`N1`, `N4`, `N6`, `N7`, `N8`, `N9`, `N10`, `N11`), `rules/30_artifacts.md`, `rules/40_workspace.md`, and `rules/50_external.md` (`X1`–`X6`).
+You are executing **Instagram Saved Extraction & Gated Cleanup (`/ig_saved`)** under `AGENTS.core.md` (`N1`, `N3`, `N4`, `N8`, `N9`, `N10`, `N11`), `rules/30_artifacts.md`, `rules/40_workspace.md`, and `rules/50_external.md` (`X1`–`X6`).
 
 | Input | Mode | Behavior |
 |---|---|---|
@@ -57,14 +57,14 @@ Instagram virtualizes Saved collection grids, unmounting upper rows as you scrol
 
 ## Pass 4 — Mandatory Completeness & Persistence Double-Check (Gate #2 of 2) ✅
 
-**CRITICAL HARD GATE:** Never tell the user it is safe to unsave—and never enter Pass 5—until a verification command returns `0` gaps across **all four checks** (`N4`, `N6`):
+**CRITICAL HARD GATE:** Never tell the user it is safe to unsave—and never enter Pass 5—until a verification command returns `0` gaps across **all four checks** (`N4`):
 
 1. **Count parity:** `len(manifest) == len(compiled_items) == N` (matches Pass 2's double-checked browser count).
 2. **Zero missing stills:** `missing_stills == []` — every item `1..N` has `>=1` `.jpg` still `> 1,000` bytes in `scratch/ig_saved_<slug>/sheets/`.
-3. **Zero missing text:** `missing_text == []` — every item `1..N` has `>=20` non-whitespace characters across `transcript + caption + slide_notes + visual_notes` (any genuinely inaccessible/deleted post must be flagged explicitly via `[DECISION NEEDED]` under `N7`).
+3. **Zero missing text:** `missing_text == []` — every item `1..N` has `>=20` non-whitespace characters across `transcript + caption + slide_notes + visual_notes` (any genuinely inaccessible/deleted post must be flagged explicitly via `[DECISION NEEDED]` under `N4`).
 4. **Permanent persistence outside `scratch/` (`N1`, `40_workspace.md` §1):**
    - Copy `compiled_items.md`, `compiled_items.json`, and all `sheets/*.jpg` stills into `~/.gemini/documents/ig_saved_<slug>_<YYYY-MM-DD>/` and verify archived file counts match `N`.
-   - After user confirmation on target path (`10_execution.md` §1), write the searchable catalog and synthesis to `docs/<project>_<topic>_notes.md`, register it in `docs/<project>_artifacts_index.md`, verify `python scripts/validate_pass.py` returns `0 FAIL`, commit to Git, and verify `git status --short` is clean (`0`).
+   - After user confirmation on target path (`10_execution.md` §1), write the searchable catalog and synthesis to `docs/<project>_<topic>_notes.md`, register it in `docs/<project>_artifacts_index.md` (if maintained), verify `python scripts/validate_pass.py` returns `0 FAIL`, commit to Git, and verify `git status --short` is clean (`0`).
 
 If any of Checks 1–4 is incomplete, report the exact missing item IDs or uncommitted files and state **DO NOT UNSAVE YET**.
 
@@ -88,5 +88,5 @@ Removing Saved posts on Instagram is an external write outside Git (`50_external
 3. **Batch Removal & Post-Write Verification (`X2`, `X3`, `X4`, `N4`):**
    - Never touch posts outside the approved `<collection>` (`X4`).
    - Use `<collection>`'s `…` → `Select` bulk selector (or sequential unsave if `All posts` removal was requested) to remove the remaining `N - 1` items.
-   - Reload `<collection>`, confirm `0` remaining items (or exact expected count) via DOM count + `BROWSER_HOST_FACTS` screenshot read via `read_file` (`N9`), and include the mandatory `External:` row above `Changed:` in the `R##` table (`50_external.md` §3):
+   - Reload `<collection>`, confirm `0` remaining items (or exact expected count) via DOM count + `BROWSER_HOST_FACTS` screenshot read via `read_file` (`N9`), and include the mandatory `External` inline bullet above `Changed` and the 1-line `R##` footer (`50_external.md` §2):
      `External: Instagram — Removed <N> saved posts from collection '<collection>' (<url>) — undoable via post URLs committed in docs/<project>_<topic>_notes.md`.

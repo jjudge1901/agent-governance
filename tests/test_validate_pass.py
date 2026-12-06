@@ -293,6 +293,23 @@ class ValidatePassMockupTests(unittest.TestCase):
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
         self.assertIn("0 FAIL, 0 WARN", res.stdout)
 
+    def test_tasks_board_allows_evidence_backed_x_flip_only(self):
+        rel = "docs/switchboard_tasks.md"
+        unchecked = "- [" + " ] **T1** — Ship UI"
+        bare_checked = "- [" + "x] **T1** — Ship UI"
+        evidenced = "- [" + "x] (`abc1234`) **T1** — Ship UI"
+        target = self._commit_file(rel, f"# Board\n\n{unchecked}\n")
+
+        target.write_text(f"# Board\n\n{bare_checked}\n", encoding="utf-8", newline="\n")
+        res_fail = run_validator(self.repo)
+        self.assertEqual(res_fail.returncode, 1)
+        self.assertIn("N4: needs evidence", res_fail.stdout)
+
+        target.write_text(f"# Board\n\n{evidenced}\n", encoding="utf-8", newline="\n")
+        res_ok = run_validator(self.repo)
+        self.assertEqual(res_ok.returncode, 0, res_ok.stdout + res_ok.stderr)
+        self.assertIn("0 FAIL, 0 WARN", res_ok.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

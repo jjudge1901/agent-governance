@@ -3,11 +3,11 @@ project: governance
 topic:   skills-router
 type:    notes
 status:  active
-version: "08"
+version: "09"
 created: 2026-11-13
 updated: 2026-12-06
 tool:    antigravity
-r_id:    R5
+r_id:    R7
 ---
 
 # Antigravity Skills & Capabilities Cheat Sheet
@@ -93,7 +93,7 @@ flowchart TD
 | **Resolve ambiguous design choices interactively** | `/grill-me` | Type `/grill-me` | Native Slash | Use for rapid 1-by-1 design alignment on *any* feature or doc. |
 | **Architect & stress-test a new project or mid-project upgrade** | `/eng_review` | Type `/eng_review` | Custom | Runs `New Project` or `Mid-Project` mode with Facts vs. Decisions, Prototype-before-Spec, CIA Key Assumptions (`#05`), `steel_and_straw_men` subagent review, and `docs/<project>_tasks.md` slice generation. |
 | **Execute one ticket from `docs/<project>_tasks.md`** | `/build_slice <T#\|A#\|next>` | Type `/build_slice` | Custom | Manual-only (`disable-model-invocation: true`); builds 1 vertical slice per focused chat with scope-creep capture, 2-axis fresh-context review (spec + quality), atomic commit, and auto-saved Locked Decisions. |
-| **Initialize or retrofit a project folder** | `/create_project <name>` | Type `/create_project` | Custom | Creates `.git/`, all 5 standard folders, `backlog.md`, `_handoff.md`, `_artifacts_index.md`, `_scripts_index.md`. |
+| **Initialize or retrofit a project folder** | `/create_project <name>` | Type `/create_project` | Custom | Creates `.git/`, all 5 standard folders, `_handoff.md`, and `_tasks.md` (preserving optional legacy files if present). |
 | **Plan a multi-file(>20-line) code/doc change** | `/plan` | Type `/plan` | Native Slash | Generates a side-pane plan artifact with a **Proceed** approval gate before touching workspace code. |
 | **Hard reasoning / architecture / gnarly bug** | `/boost` | Type `/boost` | Native Slash | Turns on deep multi-perspective thinking and stricter verification on complex engineering/research tasks. |
 | **Adversarial critique of a specific proposal** | `/steel_and_straw_men` | Type or Auto | Custom | Runs strict 3-pass Steel-Man → Straw-Man (`#05` Key Assumptions Check) → Synthesis on any plan or decision. |
@@ -109,7 +109,7 @@ flowchart TD
 | **Context window getting long / sluggish** | `/compact` | Type `/compact` | Native Slash | Summarizes and compacts conversation history (remember `60_multi-agent.md` §6: re-read `_handoff.md` before next edit). |
 | **Archive, pin, star, rename, list, or spawn local chats** | `conversations` | Just ask | Built-in Skill | Calls `ConversationService` (`archived: true` hides a thread while keeping `transcript.jsonl` intact; follow `X3` `GetConversation` first). |
 | **End session, switch to Claude Code, or 3-strike stop** | `/handoff` | Type `/handoff` | Custom | Updates `docs/{project}_handoff.md` (`Current State`) via system clock and prints a copy-paste resume prompt. |
-| **Post-mortem a recurring bug, friction, or milestone** | `/aar` (vs. `/learn`) | Type `/aar` | Custom | Opens a 2nd window via `agentapi`, scans `transcript.jsonl`, and routes fixes to `_handoff.md`, `backlog.md`, or contract rules. |
+| **Post-mortem a recurring bug, friction, or milestone** | `/aar` (vs. `/learn`) | Type `/aar` | Custom | Opens a 2nd window via `agentapi`, scans `transcript.jsonl`, and routes fixes to `_handoff.md`, `*_tasks.md`, or contract rules. |
 | **Extract, transcribe, or clean up Instagram Saved** | `/ig_saved [collection]` | Type `/ig_saved` | Custom | Runs two-pass scroll capture, `ffmpeg` + `faster-whisper` transcription, contact sheets, and `X1`–`X6` gated cleanup. |
 | **Turn a workflow we just did in chat into a skill** | `workflow-skill-creator` | Say "make this a skill" | Science Plugins | Already installed! Distills a completed multi-step chat interaction into a reusable `SKILL.md`. |
 | **Ask how Antigravity, CLI, rules, or plugins work** | `antigravity-guide` + `agy-customizations` | Just ask | Built-in Skills | Reads offline AGY 2.0/CLI/SDK subdocs and customization precedence rules (`skills/`, `rules/`, `plugins/`, `hooks.json`). |
@@ -175,14 +175,14 @@ Check the right-hand column before invoking a custom skill so you know whether `
 |:---|:---|:---|
 | `/ambition_upgrade <task>` | **No** (chat only) | Outputs upgraded prompt + skipped passes in chat; touches zero files. |
 | `/steel_and_straw_men <proposal>` | **No** (chat only) | Outputs 3-pass Steel-Man → Straw-Man → Synthesis in chat; touches zero files. |
-| `/eng_review <idea>` | **Design doc only** | Writes `docs/<project>_design_plan.md` (`New Project Mode`) or `docs/<project>_<topic>_plan.md` (`Mid-Project Mode`) + updates `_artifacts_index.md` after Pass 6 approval; writes zero app code. |
+| `/eng_review <idea>` | **Design doc only** | Writes `docs/<project>_design_plan.md` (`New Project Mode`) or `docs/<project>_<topic>_plan.md` (`Mid-Project Mode`) + `docs/<project>_tasks.md` (`T1..Tn`) after Pass 6 approval (updates `_artifacts_index.md` only if maintained); writes zero app code. |
 | `/create_project <name> [goal]` | **Yes (+ initial commit)** | Runs `git init`, creates 5 folders (`docs/`, `scripts/`, `scratch/`, `data/`, `src/`), starter `.md` files, and initial commit. |
 | `/audit_code [path] [lens \| all]` | **Report only** | Read-only scan (`general`, `crash`, `perf`, `structure`, `security`, `all`); writes `docs/<project>_<lens>-audit_review.md`. |
 | `/build_slice <T# \| A# \| next>` | **Yes (+ 1 `git commit`/slice)** | Executes 1 ticket from `docs/{project}_tasks.md`, runs 2-axis fresh-context review, updates `_tasks.md` + `_handoff.md`, and creates 1 local commit *(never pushes)*. |
 | `/fix_code <ID \| bug \| all>` | **Yes (+ 1 `git commit`/fix)** | Edits code + tests and creates 1 atomic local commit per `N4`-verified fix *(never pushes)*. |
 | `/handoff [blocker \| resolved]` | **Yes (in-place)** | Overwrites `## Current State` (and appends decisions/corrections) in `docs/{project}_handoff.md`. |
 | `/ig_saved [collection \| cleanup <collection>]` | **Mode 1–3: `scratch/` only · Pass 4: Yes (`docs/` + commit) · Pass 5: External Instagram `X1`–`X6`** | Extracts to `scratch/` + `~/.gemini/documents/`; writes catalog to `docs/<project>_<topic>_notes.md` + optional gated Instagram cleanup. |
-| `/aar [focus]` | **Mode 1: No · Mode 2: Yes** | Mode 1 launches 2nd window only (`0` writes); Mode 2 appends `Locked Decisions`/`Corrections`, `backlog.md`, specs, or staged rule diffs after approval. |
+| `/aar [focus]` | **Mode 1: No · Mode 2: Yes** | Mode 1 launches 2nd window only (`0` writes); Mode 2 appends `Locked Decisions`/`Corrections`, `*_tasks.md` (`Parked Ideas`), specs, or staged rule diffs after approval. |
 
 ---
 
@@ -207,7 +207,7 @@ Whenever you wonder *"Should I make a skill for X?"*, run it through these **4 g
 |:---|:---|:---|:---|
 | **"Make what we just did a skill" helper** | Covered locally (split science plugins) | **Skip Build (Already Installed)** | Use `workflow-skill-creator` (`~/.gemini/config/plugins/chemistry/skills/workflow_skill_creator/SKILL.md`, bundled across the split science plugins). Only copy to `agent-governance/skills/` if you disable those plugins or want it in Claude Code. |
 | **Google Workspace / Jira / Linear / Figma / Canva workflows** | **Yes** (`gdocs`, `gsheets`, `gslides`, `gmail`, `atlassian-twg-cli`, `linear`, `figma`, `canva`) | **Skip Build (Use Plugin)** | Install the official Marketplace plugin when needed instead of hand-rolling API skills. |
-| **Skills Cheat Sheet Auto-Refresher** | None | **Build as Script (Not Skill)** | Deterministic YAML frontmatter scan → `scripts/sync_skills_router.py` (`N2`-safe `--check` / `--out`). Planned for [backlog.md](../backlog.md). |
+| **Skills Cheat Sheet Auto-Refresher** | None | **Build as Script (Not Skill)** | Deterministic YAML frontmatter scan → `scripts/sync_skills_router.py` (`N3`-safe `--check` / `--out`). Planned for [backlog.md](../backlog.md). |
 | **Paged `.docx` Reader (`backlog.md` L76)** | `0` matches (`docx`/`office`) | **Build as Script (Not Skill)** | Deterministic `python-docx` → paged `.txt`/`.md` extractor in `~/.gemini/scripts/` so `read_file` never truncates long Word specs. |
 | **1. Skill Eval & Head-to-Head Runner (`eval_skill`)** | `0` matches (`skill` evals) | **Build Global Skill #1** | High leverage ([backlog.md](../backlog.md#L126)): runs 3 structured prompt evals + rubric + pass/fail check before shipping/editing any skill in `agent-governance/skills/`. |
 | **2. Legacy Project Onboarding Mode** | `0` matches | **Extend `/create_project` (Revise)** | 9 existing folders under `~/.gemini/projects/` lack `.git/` ([backlog.md](../backlog.md#L101)). Add an interactive audit-and-onboard mode to `/create_project` rather than creating a 10th skill. |
@@ -359,3 +359,4 @@ Whenever you wonder *"Should I make a skill for X?"*, run it through these **4 g
 | 06 | 2026-11-30 | antigravity | R16 | Linked companion interactive explorer `docs/mockups/governance_skills-router_mockup.html`, added `conversations` router row, folded `2bd3c699` `chrome-devtools` + `/audit_code perf` pairing & Slice-1 `/plan` starter, noted `#05` Key Assumptions & `disable-model-invocation: true` (`R21`), and aligned `mcp-app-development` / `swarm` mount status in `5A` |
 | 07 | 2026-11-30 | antigravity | R39 | Added Gate 5 (Pre-Install Security & Work-PC Stdlib Gate: `validate_pass.py --vet-skill` + zero-leak `.env` presence checks) to §4 |
 | 08 | 2026-12-06 | antigravity | R5 | Added `/build_slice` (`10` custom global skills, `96` total / `85` unique) across Sections 1, 2, 2a, 3, 3a, and 5B, and updated `/audit_code` (Fowler 10 smells), `/ambition_upgrade` (`grill` mode), and `/eng_review` (Facts vs. Decisions, Prototype-before-Spec, `*_tasks.md`) |
+| 09 | 2026-12-06 | antigravity | R7 | Aligned `/create_project`, `/eng_review`, `/aar`, and `N3` wording with Contract `v8.4.1` |

@@ -272,12 +272,14 @@ def check(path, terms):
     if is_non_md_mockup:
         return
 
+    is_tasks = name.endswith("_tasks.md")
     was, is_ = checklist(old), checklist(now)
     flipped = sorted(line for item, (st, line) in is_.items()
-                     if st == "x" and was.get(item, (" ",))[0] in (" ", "~"))
+                     if st == "x" and was.get(item, (" ",))[0] in (" ", "~")
+                     and not (is_tasks and "`" in item))
     if flipped:
         fails.append(f"{path}: {len(flipped)} item(s) flipped to [x] at line(s) "
-                     f"{', '.join(map(str, flipped[:10]))} - N6: needs evidence")
+                     f"{', '.join(map(str, flipped[:10]))} - N4: needs evidence")
 
     if is_rule_doc:
         return

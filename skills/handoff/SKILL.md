@@ -19,7 +19,7 @@ You are executing a **Project Handoff**. Update or create the project's single c
 1. Identify the active project root (`~/.gemini/projects/<project>/`) and target `docs/{project}_handoff.md`.
 2. Run a system clock command (`date +"%F %H:%M"` or `Get-Date -Format "yyyy-MM-dd HH:mm"`) to get the real timestamp — never guess the date or time from memory.
 3. If `docs/{project}_handoff.md` already exists, read the entire file first (`20_documents.md` §1) so existing `## Locked Decisions` and `## Corrections` are preserved verbatim, and read `docs/{project}_tasks.md` if present (read `docs/{project}_artifacts_index.md` only if the project maintains one).
-4. If `docs/{project}_handoff.md` (or the project's `.git/`, `backlog.md`, `docs/{project}_artifacts_index.md`, or `scripts/{project}_scripts_index.md` scaffold) does not exist yet, run `/create_project <project>` (`skills/create_project/SKILL.md`) in Retrofit Mode to initialize the missing scaffold and register `docs/{project}_handoff.md` in `docs/{project}_artifacts_index.md` (`30_artifacts.md` §4).
+4. If `docs/{project}_handoff.md`, `docs/{project}_tasks.md`, `.git/`, or the 5 standard folders do not exist yet, run `/create_project <project>` (`skills/create_project/SKILL.md`) in Retrofit Mode to initialize the missing scaffold (updating `docs/{project}_artifacts_index.md` only if the project maintains one, `30_artifacts.md` §4).
 
 ---
 
@@ -27,7 +27,7 @@ You are executing a **Project Handoff**. Update or create the project's single c
 
 Before modifying `docs/{project}_handoff.md` or overwriting `## Current State`, check whether this chat produced keeper outputs that have not yet been promoted into git-tracked `docs/` (making chat archiving lossless without tracking fragile local Chat IDs):
 
-1. Inspect all three session-output sources against `docs/` and `docs/{project}_artifacts_index.md`:
+1. Inspect all three session-output sources against `docs/` (and `docs/{project}_artifacts_index.md` if maintained):
    - **Session folder (`~/.gemini/antigravity/brain/<conversation-id>/`, when in Antigravity):** user-created files, **excluding** `.system_generated/` and `browser_sandbox/`.
    - **Inline `generative_ui` HTML mockups:** interactive HTML/SVG widgets rendered inline in the chat that have not yet been saved under `docs/mockups/`.
    - **Project `scratch/` deliverables (`~/.gemini/projects/<project>/scratch/`):** deliverables created in `scratch/`, **excluding** `.gitkeep` and `*.backup` safety copies (`20_documents.md` §2).
@@ -35,11 +35,11 @@ Before modifying `docs/{project}_handoff.md` or overwriting `## Current State`, 
 3. **If any unpromoted session outputs exist:** stop immediately (`AGENTS.core.md` §2 — never build past a question) and ask via native Markdown listing each candidate and its proposed repo destination (`docs/{project}_{topic}_{type}.md` for Markdown artifacts, or `docs/mockups/{project}_{topic}_mockup.<html|svg|png>` preferring single-file `.html`/`.svg` per `30_artifacts.md` §1):
 
 ### [DECISION NEEDED] Which session outputs should be promoted to `docs/` before archiving this chat?
-- **A) (Recommended) Promote keepers & discard throwaways —** save approved keepers to `docs/` or `docs/mockups/`, add 1 row per keeper in `docs/{project}_artifacts_index.md` (`Type` = `mockup` for visual mockups; non-`.md` mockups skip §2–§3 frontmatter and revision tables), link settled UI mockups in `## Locked Decisions`, and leave throwaways unpromoted.
+- **A) (Recommended) Promote keepers & discard throwaways —** save approved keepers to `docs/` or `docs/mockups/`, add 1 row per keeper in `docs/{project}_artifacts_index.md` if the project maintains one (`Type` = `mockup` for visual mockups; non-`.md` mockups skip §2–§3 frontmatter and revision tables), link settled UI mockups in `## Locked Decisions`, and leave throwaways unpromoted.
 - **B) Discard all as throwaways —** leave session-only outputs unpromoted (never deleting files inside `antigravity/brain/<conversation-id>/` per `N3` / `40_workspace.md` §2) and finish updating `docs/{project}_handoff.md`.
 - **C) Other:** ________________________________________
 
-4. **Once resolved (or immediately when zero unpromoted session outputs exist):** promote any approved keepers into `docs/` + `docs/{project}_artifacts_index.md`, then proceed to Pass 3.
+4. **Once resolved (or immediately when zero unpromoted session outputs exist):** promote any approved keepers into `docs/` (and `docs/{project}_artifacts_index.md` if maintained), then proceed to Pass 3.
 
 ---
 

@@ -31,7 +31,7 @@ You are executing an **Engineering Review (`/eng_review`)**. Execute the passes 
 
 - Apply `rules/70_coding.md` (Ponytail 7-step minimization ladder, plain-English naming, loud-error defaults) before proposing new components, wrappers, or external dependencies.
 - Does something already exist that does this — a tool, a library, a feature of something the user already has?
-- In **Mid-Project Mode**, does this conflict with `Locked Decisions` or `Do not` in `docs/<project>_handoff.md`, overlap an item in `backlog.md`, or belong as an extension/flag on an existing script (`scripts/<project>_scripts_index.md`) or module instead of a new component?
+- In **Mid-Project Mode**, does this conflict with `Locked Decisions` or `Do not` in `docs/<project>_handoff.md`, overlap an item in `docs/<project>_tasks.md` (or legacy `backlog.md`), or belong as an extension/flag on an existing script (`scripts/`, or `scripts/<project>_scripts_index.md` if present) or module instead of a new component?
 - Is there a simpler approach than the one implied?
 - **Key Assumptions Check:** Which assumptions in the idea are weakest, and for each one, *what would prove this assumption wrong?*
 
@@ -60,7 +60,7 @@ Design for the scale given in Pass 0, not imagined scale. State what would have 
 
 ## Pass 3 — Not Building Now 🚫
 
-List what is deliberately left out of this version, and why (in **Mid-Project Mode**, park adjacent cleanup or out-of-scope findings in `backlog.md` per `N8`). This list is what keeps the work small.
+List what is deliberately left out of this version, and why (in **Mid-Project Mode**, park adjacent cleanup or out-of-scope findings in `docs/<project>_tasks.md` (`Parked Ideas`, or legacy `backlog.md`) per `N8`). This list is what keeps the work small.
 
 ---
 

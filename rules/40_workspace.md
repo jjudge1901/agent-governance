@@ -1,6 +1,6 @@
 # Workspace Rules
 
-Contract v8.4 · loads on projects, scripts, new locations · assumes `AGENTS.core.md`.
+Contract v8.4.1 · loads on projects, scripts, new locations · assumes `AGENTS.core.md`.
 
 ## 1. Project scaffold (REQUIRED)
 Every `projects/{name}/` needs `.git/` (N1), `.gitignore` (ignoring `scratch/*` except `.gitkeep`, `.env`, `*.backup`), `docs/{name}_handoff.md`, `docs/{name}_tasks.md`, and `scratch/`, `data/`, `src/`, `scripts/` (`.gitkeep`). Run `/create_project <name>` to scaffold or retrofit. (`_artifacts_index.md`, `_scripts_index.md`, and separate `backlog.md` are optional on existing repos.)

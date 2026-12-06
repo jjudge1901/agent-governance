@@ -1,6 +1,6 @@
 # Coding Rules
 
-Contract v8.4 · loads on code, scripts, design · assumes `AGENTS.core.md`.
+Contract v8.4.1 · loads on code, scripts, design · assumes `AGENTS.core.md`.
 
 ## 1. Minimization Ladder (REQUIRED)
 Before writing code or adding a dependency, stop at the first step that fits:

@@ -50,8 +50,8 @@ Apply only the upgrades chosen in Pass 2, **in this order**. Each one works on t
 
 **Depth — work like a field-leading expert**
 - What a top professional would do here that the request does not ask for — three items at most, each making the result deeper, not wider.
-- If the request rests on a belief ("churn is an onboarding problem"), ask for that belief to be tested against the raw material, not accepted.
-- The rawest material to start from. In **Cold / Kickoff Mode**, look in this order and stop at the first that exists: (1) project documents; (2) the code itself — README, entry points, `git log`, tests; (3) what only the user knows — say no written source exists and make gathering it the first step. In **Mid-Project Mode**, read both (1) `docs/*_handoff.md` + `backlog.md` and (2) the relevant code and data so Depth builds on what the repo already computes and stores.
+- If the request rests on a belief ("churn is an onboarding problem"), ask for that belief to be checked against the raw material, not accepted.
+- The rawest material to start from. In **Cold / Kickoff Mode**, look in this order and stop at the first that exists: (1) project documents; (2) the code itself — README, entry points, `git log`, tests; (3) what only the user knows — say no written source exists and make gathering it the first step. In **Mid-Project Mode**, read both (1) `docs/*_handoff.md` + `docs/*_tasks.md` (or legacy `backlog.md`) and (2) the relevant code and data so Depth builds on what the repo already computes and stores.
 - The methods and tools they would use. **Each must change what is done, not how it is described** — rewording dressed up as method is the failure to avoid.
 
 **Range — borrow from other fields**
@@ -62,7 +62,7 @@ Apply only the upgrades chosen in Pass 2, **in this order**. Each one works on t
 **Speed — make it reusable**
 - Name the steps that will repeat, and whether each should become a template, a script, or a skill.
 - Where the same facts are kept by hand in several places, name one as the source and say what should generate the others from it.
-- In **Mid-Project Mode**, look for **compound leverage** — existing data, parsers, modules, or scripts (`scripts/*_scripts_index.md`) already in the repo that unlock a stronger capability or automate manual work at low cost.
+- In **Mid-Project Mode**, look for **compound leverage** — existing data, parsers, modules, or scripts (`scripts/`) already in the repo that unlock a stronger capability or automate manual work at low cost.
 - If that is real project work, offer to add it to `docs/*_tasks.md` (`Parked Ideas`, or `backlog.md` on legacy repos). It does not go into this rewrite.
 
 ---

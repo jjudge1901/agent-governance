@@ -1,6 +1,6 @@
 # Multi-Agent and Multi-Machine Rules
 
-Contract v8.4 · loads always · assumes `AGENTS.core.md`. Antigravity & Claude Code share local disk; Cowork is cloud-only.
+Contract v8.4.1 · loads always · assumes `AGENTS.core.md`. Antigravity & Claude Code share local disk; Cowork is cloud-only.
 
 ## 1. Where work lives & Turn-1 (`R1`) intake (REQUIRED)
 Project work lives in `projects/<name>/`, never a session folder or workspace root (`agent-governance` is the rule library, never default).
@@ -16,11 +16,11 @@ Project work lives in `projects/<name>/`, never a session folder or workspace ro
 
 ## 3–4. Reviews & ownership (REQUIRED)
 - **Review = report, not edit:** Never edit, append flags, or drive-by fix files you do not own (exception: `@agent` replies under `@me:`, `20_documents.md` §5).
-- **Ownership:** Whoever started a file keeps editing it unless overridden; shared continuity files (`_handoff.md`, `_artifacts_index.md`, `backlog.md`) are updated by the active tool.
+- **Ownership:** Whoever started a file keeps editing it unless overridden; shared continuity files (`_handoff.md`, `*_tasks.md`, plus legacy `_artifacts_index.md` / `backlog.md` if present) are updated by the active tool.
 
 ## 5. Cowork & live rule deployment (REQUIRED)
 - **Cowork:** Writes only to `~/Documents/cowork_inbox/drafts/`; unauthoritative until verified by a shell-capable tool (`docs/governance_tool-workflow_spec.md` §7).
-- **5a · Live rules:** Run `build_agents.py`, `deploy_LLM_contract.py`, and `deploy_LLM_contract.py --check` until all installed copies match.
+- **5a · Live rules:** After any contract edit, audit and align `rules/`, `skills/`, `hooks/`, `scripts/`, `traps/`, and docs, then run `build_agents.py`, `deploy_LLM_contract.py`, and `deploy_LLM_contract.py --check` until all installed copies match.
 
 ## 6. Sessions & handoffs (REQUIRED)
 - **One task per session:** After truncation/summarisation, re-read `AGENTS.md` (or `AGENTS.core.md`) and `docs/<project>_handoff.md` before editing.

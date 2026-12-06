@@ -210,7 +210,7 @@ def main():
     print(f"{len(rows)} folder(s): {dirty} with uncommitted changes, "
           f"{unpushed} unpushed commit(s), {norepo} not under git.")
     if unpushed:
-        print("Unpushed work does not exist on any other machine (60_multi-agent.md rule 8).")
+        print("Unpushed work does not exist on any other machine (60_multi-agent.md §7).")
     return 0
 
 

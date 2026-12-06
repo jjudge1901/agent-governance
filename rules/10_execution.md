@@ -1,6 +1,6 @@
 # Execution Rules
 
-Contract v8.4 · loads always · assumes `AGENTS.core.md`.
+Contract v8.4.1 · loads always · assumes `AGENTS.core.md`.
 
 ## 1. Before execution (REQUIRED)
 - Name every file you will touch before editing.
@@ -14,7 +14,7 @@ Contract v8.4 · loads always · assumes `AGENTS.core.md`.
 - **Verify against disk first:** If lines shifted, match count differs, or text mismatches, **stop and quote actual bytes**. Match-count mismatch = stop (`20_documents.md` §4).
 
 ## 3. Scope & budgets (REQUIRED)
-- Only requested work (no unrequested refactors, drive-by fixes, or reformatting); log extras in `backlog.md`.
+- Only requested work (no unrequested refactors, drive-by fixes, or reformatting); log extras in `docs/{project}_tasks.md` (`Parked Ideas`, or legacy `backlog.md`).
 - **Wander budget:** Stop and report after 12 tool calls without a verified step.
 - **Three-strike cap:** After 3 failed targeted attempts, stop. Report attempts, exact errors, and last good commit hash; never try a 4th approach (user reverts, N3).
 
