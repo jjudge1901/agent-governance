@@ -23,3 +23,8 @@ scripts/export_to_word.py
 !.env.example
 *.pem
 *.key
+
+# Runtime & OS
+node_modules/
+.DS_Store
+Thumbs.db

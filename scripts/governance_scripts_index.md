@@ -5,9 +5,9 @@ type:    index
 status:  active
 version: "09"
 created: 2026-10-06
-updated: 2026-11-30
+updated: 2026-12-06
 tool:    antigravity
-r_id:    R39
+r_id:    R2
 ---
 
 # Scripts Index
@@ -26,7 +26,7 @@ respect to documents: they generate, copy, or report.
 | `deploy_LLM_contract.py` | Copies the v8.2 contract and all 9 canonical skills (`skills/*/SKILL.md`, including `ig_saved`) out to each tool — `~/.claude/rules/` (including `70_coding.md`) + `~/.claude/skills/` for Claude Code, a 1-line managed pointer in `~/.gemini/GEMINI.md` + single consolidated `trigger: always_on` plugin file (`~/.gemini/config/plugins/agent-governance/rules/AGENTS.md`) + `~/.gemini/config/skills/` for Antigravity, `AGENTS.md` for Codex — and prunes `RETIRED_SKILLS` (`kickoff_eng_review`, `deepen_project`) and retired split plugin rule files. Copies outward only, never reads back. `--check` detects drift and retired leftovers, `--doctor` reports machine state | installed copies | pre-R20, renamed from `install.py` at R22; skills at R3 (v8.0); plugin bundle at R5/R15 (v8.1); `RETIRED_SKILLS` at R5/R16; consolidated v8.2 plugin + 1-line `GEMINI.md` at R5 |
 | `validate_pass.py` | Post-pass damage check on changed documents and visual mockups plus security gates (pure Python stdlib): encoding, NUL bytes, mojibake, lost punctuation (`*_handoff.md`, `NO_CLAIM_LINT` rule files, and `.html`/`.svg` mockups exempt; checks 9-key handoff schema and `docs/mockups/{project}_{topic}_mockup.<html|svg|png>` naming + PNG header), dropped `[TODO]` / `[DECISION NEEDED]` and `@me:` comments (ignoring fenced/inline code), checklist items flipped to `[x]`, claims without evidence, secret/`.env`/`.gitignore` checks, and `--vet-skill <path>` static/AST security vetting | nothing | pre-R20; v8.0 handoff check at R24; mockup check at R1; code-stripped markers + `AGENTS.built.md` / `NO_CLAIM_LINT` `PUNCT` exemption at v8.2 (`R5`); secret scan + `--vet-skill` at R39 |
 | `what_changed.py` | One report of what moved across the whole workspace — uncommitted changes, unpushed commits, which tool committed last, and folders that are not git repositories at all. Answers "what did I leave behind" before switching machines | nothing | R28 |
-| `export_to_word.py` | Markdown to `.docx` export. **Parked and unreviewed** — see `governance_word-export_handoff.md`. Untracked by deliberate choice; not part of the contract tooling | `.docx` files | pre-R20, parked |
+| `export_to_word.py` | Markdown to `.docx` export. **Parked and unreviewed** — see `docs/archive/governance_word-export_handoff.md`. Untracked by deliberate choice; not part of the contract tooling | `.docx` files | pre-R20, parked |
 
 ## Which to reach for
 
