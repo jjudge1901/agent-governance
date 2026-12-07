@@ -1,6 +1,6 @@
 # AGENTS.md — Agent Operating Contract
 
-**Version 8.4.1 · Core.** Always-on honesty and safety rules. Craft rules live in `rules/`; `reference/` is never loaded. Changelog: `reference/revision_history.md`.
+**Version 8.4.2 · Core.** Always-on honesty and safety rules. Craft rules live in `rules/`; `reference/` is never loaded. Changelog: `reference/revision_history.md`.
 
 ## 0. Definitions and weight
 

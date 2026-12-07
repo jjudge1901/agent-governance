@@ -10,16 +10,16 @@ First, inspect the user's invocation to select **Mode 1 (`Launch Mode`)** or **M
 
 | Invocation | Mode | Behavior |
 |---|---|---|
-| `/aar` or `/aar <focus>` *(inside an active working chat, without `review`)* | **Mode 1 — Launch Mode** | Zero file writes, zero subagents, `<= 2` lines in chat. Auto-launches a new top-level AAR conversation via `agentapi new-conversation` (with copy-paste fallback for tools without `agentapi`), outputs `[Parent Chat](conversation://<id>)`, and stops so the active chat stays uncluttered. |
+| `/aar` or `/aar <focus>` *(inside an active working chat, without `review`)* | **Mode 1 — Launch Mode** | `<= 1` `run_command` (`< 15s`), zero diagnostic/skill pre-checks, zero file writes, zero subagents, Plan-Mode handoff `<= 5` lines, `<= 2` lines in chat. Auto-launches a new top-level AAR conversation via `agentapi new-conversation` (copy-paste fallback only if that call fails), outputs `[Parent Chat](conversation://<id>)`, and stops so the active chat stays uncluttered. |
 | `/aar review ...` *(auto-launched or pasted into a second chat window)* | **Mode 2 — Review Mode** | Opens immediately (`< 5s`) with a 1-line scope header and 3 open-ended intake questions (no session-spine dump), then runs a targeted forensic + recurrence scan (`read_file` on `transcript.jsonl`, `handoff.md`, `git log`) and an adaptive (`1..N`) `/grill-me` interview before routing approved actions into durable artifacts. |
 
 ---
 
 ## Mode 1 — Launch Mode (Active Working Chat · Auto-Launch New Window) 🚀
 
-When invoked without `review`, **do not run the review in this window, do not modify or create any files (`N1`/`N8`), and do not spawn background subagents** (which trigger reactive wakeups in the active chat).
+When invoked without `review`, launch in **`<= 1` `run_command` call (`< 15s`)**. **Do not run the review in this window, do not modify or create any files (`N1`/`N8`), and do not spawn background subagents** (which trigger reactive wakeups in the active chat). **Do not run diagnostics, git/network/TLS/`curl` probes, `Get-Command agentapi` pre-checks, or read other skills (such as `conversations/SKILL.md`) before calling `agentapi new-conversation`.** If running in Plan Mode, cap any handoff plan to **`<= 5` lines**.
 
-1. Identify from current context:
+1. Identify from current context (zero tool calls):
    - `<conversation-id>` and `<transcript-path>` (`<appDataDir>/brain/<conversation-id>/.system_generated/logs/transcript.jsonl` in Antigravity, or the active session log path in `Claude Code` / `Codex`).
    - `<project>` (active project folder under `~/.gemini/projects/<project>/`).
    - `<cutoff>` (the latest completed `R##` run ID in this chat).
@@ -27,13 +27,13 @@ When invoked without `review`, **do not run the review in this window, do not mo
    - `<mode>`: `checkpoint` (in-progress recovery), `standard` (default completed task or material issue), or `deep` (repeated failure or multi-actor task).
    - `<focus>`: any text the user typed after `/aar` (or `""` if none).
 2. **Auto-Launch the New Review Window (`Antigravity` — `agentapi new-conversation`):**
-   - In Antigravity (`agentapi` on `PATH`), start the new top-level review conversation automatically via `run_command` with **`BypassSandbox: true` on the first call** (`agentapi` dials Antigravity's localhost TCP socket, which the network-isolated sandbox always blocks). Keep the command free of backticks (`` ` ``), `$()`, and parentheses so Antigravity's **"Always allow `agentapi new-conversation`"** (or **Settings → Command Allowlist**) prefix-matches every launch without re-prompting:
+   - In Antigravity, invoke `agentapi new-conversation` as your **first and only `run_command`** with **`BypassSandbox: true` on the first call** (`agentapi` dials Antigravity's localhost TCP socket, which the network-isolated sandbox always blocks). Do not pre-check `Get-Command agentapi` or probe tools/network first. Keep the command free of backticks (`` ` ``), `$()`, and parentheses so Antigravity's **"Always allow `agentapi new-conversation`"** (or **Settings → Command Allowlist**) prefix-matches every launch without re-prompting:
      ```powershell
      agentapi new-conversation --model pro --title "AAR: <project> <cutoff>" "/aar review --project <project> --transcript '<transcript-path>' --cutoff <R##> --head <head> --mode <checkpoint|standard|deep> --focus '<focus>'"
      ```
    - Always wrap `'<transcript-path>'` and `'<focus>'` in literal single quotes (`'...'`) inside the outer double quotes (`--focus ''` when empty) — never use backtick-escaped double quotes (`` `"..."` ``).
    - Output **at most 2 lines** above your 1-line `R##` footer confirming the new AAR window was launched for `[Parent Chat](conversation://<conversation-id>)` (plus `[Open AAR Review](conversation://<new-id>)` if `agentapi` returns a conversation ID).
-   - **Fallback (`Claude Code` / `Codex`, or if `agentapi` is unavailable):** Output the 2-line copy-paste command:
+   - **Fallback (`Claude Code` / `Codex`, or only if the `agentapi new-conversation` call fails):** Output the 2-line copy-paste command:
      ```markdown
      AAR staged for [Parent Chat](conversation://<conversation-id>) at `--cutoff <R##>`. Open a new chat window and paste:
      `/aar review --project <project> --transcript '<transcript-path>' --cutoff <R##> --head <head> --mode <checkpoint|standard|deep> --focus '<focus>'`
@@ -143,7 +143,7 @@ When producing a written `review` artifact (or concise summary table in chat for
 
 ## Output Rules
 
-1. **Auto-Launch & Zero Clutter in Active Chat (`Mode 1`).** Auto-launch the second window via `agentapi new-conversation` when available, never exceed 2 lines, and never touch any file when invoked without `review`.
+1. **Fast Auto-Launch & Zero Clutter in Active Chat (`Mode 1`).** Launch in `<= 1` `run_command` (`< 15s`) with `agentapi new-conversation` as the first command (zero diagnostic/git/network/`Get-Command` probes or unrelated skill reads; copy-paste fallback only if that call fails), cap any Plan-Mode handoff to `<= 5` lines, never exceed 2 chat lines, never spawn subagents, and never touch any file when invoked without `review`.
 2. **Open-Ended Questions First, No Session Spine (`Mode 2`).** Never dump an `Observed Session Spine` summary; open Pass 1 immediately with the 3 open-ended intake questions, then run Pass 2's silent `read_file` + `git` scan after the user replies.
 3. **Never Overwrite `## Current State` in `docs/{project}_handoff.md` (`Pass 4`).** Only append to `## Locked Decisions` and `## Corrections`.
-4. **No Manufactured Introspection & Verify All Writes.** Cite an `OBSERVED`, `REPORTED`, `INFERRED`, or `UNKNOWN` tag and an `E#` locator (`N4`, `N7`) on every causal claim, run `python scripts/validate_pass.py` after any file write, and end every response with the 1-line `R##` footer (`AGENTS.core.md` §3b).
+4. **No Manufactured Introspection & Verify All Writes.** Cite an `OBSERVED`, `REPORTED`, `INFERRED`, or `UNKNOWN` tag and an `E#` locator (`N4`) on every causal claim, run `python scripts/validate_pass.py` after any file write, and end every response with the 1-line `R##` footer (`AGENTS.core.md` §3b).

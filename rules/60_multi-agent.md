@@ -1,6 +1,6 @@
 # Multi-Agent and Multi-Machine Rules
 
-Contract v8.4.1 · loads always · assumes `AGENTS.core.md`. Antigravity & Claude Code share local disk; Cowork is cloud-only.
+Contract v8.4.2 · loads always · assumes `AGENTS.core.md`. Antigravity & Claude Code share local disk; Cowork is cloud-only.
 
 ## 1. Where work lives & Turn-1 (`R1`) intake (REQUIRED)
 Project work lives in `projects/<name>/`, never a session folder or workspace root (`agent-governance` is the rule library, never default).
@@ -30,6 +30,7 @@ Project work lives in `projects/<name>/`, never a session folder or workspace ro
 Only committed **and** pushed work crosses machines (git remote required; no branches/PRs for single-operator work).
 - **Leave:** commit, `/handoff`, push. **Arrive:** `git fetch` + `git pull --rebase`, read `_handoff.md`, work. **New PC:** clone `agent-governance` + `python scripts/deploy_LLM_contract.py`.
 - **Windows `.git/index.lock` blocks:** Run unchained, prefix-matchable `git add <files>`, `git commit -m "..."`, `git push origin main` with `BypassSandbox: true` so zero half-staged dirty trees remain.
+- **Windows TLS proxy (`SEC_E_UNTRUSTED_ROOT`):** Antigravity's Windows runner (`exebox`) injects `GIT_SSL_CAINFO`, which Git's default `http.sslbackend=schannel` ignores unless `git config --global http.schannelUseSSLCAInfo true` is set (never use `http.sslVerify=false`).
 
 ---
 

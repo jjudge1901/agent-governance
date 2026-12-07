@@ -26,6 +26,7 @@ asana:   unlinked
 
 ## Approved Mid-Build Additions (A#)
 - [x] **A1 [ADDED · 2026-12-06] · Contract v8.4.1 full-repo alignment & mandatory audit rule** — Codify full-repo audit on contract updates and align all skills, rules, scripts, traps, and docs (`build_agents.py --check`, `deploy_LLM_contract.py --check` 35/35 OK, `validate_pass.py` 0 FAIL/0 WARN).
+- [x] **A2 [ADDED · 2026-12-06] · Contract v8.4.2 (`party_game` AAR `R28`, `c39d3cb`)** — Fast `/aar` Mode 1 launch (`<= 1` command / `< 15s`, zero pre-checks, Plan-Mode handoff `<= 5` lines), Windows `exebox` TLS proxy (`SEC_E_UNTRUSTED_ROOT` / `http.schannelUseSSLCAInfo true`) in `rules/60_multi-agent.md` §7, Trap `T15` (`15` traps), and `8.4.2` rebuild/deploy across all 35 targets.
 
 ## Parked Ideas
 - [2026-12-05] Build `/wayfinder` navigation skill (deferred until after 2-week freeze).
