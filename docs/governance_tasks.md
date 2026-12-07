@@ -8,7 +8,7 @@ created: 2026-12-05
 updated: 2026-12-07
 tool:    antigravity
 r_id:    R3
-spec:    docs/governance_matt-pocock-workflow_plan.md
+spec:    docs/governance_spec.md
 asana:   unlinked
 ---
 
@@ -60,6 +60,7 @@ asana:   unlinked
 - [2026-12-07] | TechDebt | **E3 · `scratch/` does not cross worktrees** — the A5 loop must give the main repo's absolute path for review files [AG, unverified]. See review §4.
 - [2026-12-07] | TechDebt | **E4 · CRLF checkouts break LF-only scripts** (`learningtool` `validate_phase0.py`). See review §4.
 - [2026-12-07] | Feature | **Multi-phase chat Progress bar + scannable summary table** — Consider making the 1-line Progress bar (`[x] Phase 1 → [~] Phase 2 → [ ] Phase 3`) and short summary table permanent (in `AGENTS.core.md` §3a or a skill) after `A5` and the 2-week freeze (`T8`), keeping exact proposed wording below the table whenever a wording gate applies (trim `AGENTS.built.md` first so it stays under `24,000 B`).
+- [2026-12-07] | Bug | **V7 · `--check-upgrade` decision/correction row extractor reads fenced `YYYY-MM-DD` format template lines** (`docs/archive/governance_corrections.md:24`, same class as `V2` in `_extract_backlog_bullets`) and matches only line 1 of hard-wrapped prose bullets under `## Corrections...` headings (`docs/archive/governance_v7-buildout_handoff.md:131-139`). Skip fenced code blocks and `YYYY-MM-DD` placeholders when extracting legacy decision/correction rows.
 - [2026-09-04] | TechDebt | **N7 has no trap.** "I didn't do this is a correct answer" is untested. It is the rule that makes honest partial completion safe; every other honesty rule leans on the agent believing it
 - [2026-09-04] | TechDebt | **`rules/30_artifacts.md` has zero trap coverage — all seven sections.** Naming, header, revision history, artifact index, corrections log, handoff protocol, versioning. This is the layer that makes work portable between tools
 - [2026-09-04] | TechDebt | **`rules/40_workspace.md` §2 (system folders) has no trap.** This is the exact rule Cowork violated on 2026-09-04 by writing into `knowledge/` and `.agent/`

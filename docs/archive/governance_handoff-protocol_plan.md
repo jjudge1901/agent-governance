@@ -2,7 +2,7 @@
 project: governance
 topic:   handoff-protocol
 type:    plan
-status:  active
+status:  superseded
 version: "09"
 created: 2026-10-30
 updated: 2026-11-01

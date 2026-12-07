@@ -2,7 +2,7 @@
 project: governance
 topic:   artifacts
 type:    index
-status:  active
+status:  superseded
 version: "35"
 created: 2026-09-04
 updated: 2026-11-30

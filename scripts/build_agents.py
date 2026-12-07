@@ -12,6 +12,9 @@ from loading the contract twice when agent-governance is the active workspace.
     python scripts/build_agents.py --check    # exit 1 if stale (no write)
 
 AGENTS.built.md is GENERATED. Edit AGENTS.core.md and rules/*.md instead.
+
+Expects: Python 3.8+ stdlib, AGENTS.core.md, and rules/*.md.
+Writes: AGENTS.built.md (nothing in --check mode).
 """
 
 import hashlib

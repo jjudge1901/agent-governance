@@ -2,7 +2,7 @@
 project: governance
 topic:   rules-scoping
 type:    handoff
-status:  active
+status:  superseded
 version: "02"
 created: 2026-09-10
 updated: 2026-09-28

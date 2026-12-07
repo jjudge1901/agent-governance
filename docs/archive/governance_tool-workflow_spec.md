@@ -2,7 +2,7 @@
 project: governance
 topic:   tool-workflow
 type:    spec
-status:  active
+status:  superseded
 version: "03"
 created: 2026-09-04
 updated: 2026-11-01

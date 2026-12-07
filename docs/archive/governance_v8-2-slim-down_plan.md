@@ -2,7 +2,7 @@
 project: governance
 topic:   v8-2-slim-down
 type:    plan
-status:  active
+status:  superseded
 version: "03"
 created: 2026-11-24
 updated: 2026-11-30

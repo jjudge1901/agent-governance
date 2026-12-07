@@ -2,7 +2,7 @@
 project: governance
 topic:   multi-agent-workflow
 type:    plan
-status:  draft
+status:  superseded
 version: "08"
 created: 2026-09-30
 updated: 2026-10-02

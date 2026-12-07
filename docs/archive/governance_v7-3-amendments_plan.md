@@ -2,7 +2,7 @@
 project: governance
 topic:   v7-3-amendments
 type:    plan
-status:  draft
+status:  superseded
 version: "01"
 created: 2026-09-11
 updated: 2026-09-11

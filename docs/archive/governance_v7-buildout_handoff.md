@@ -2,7 +2,7 @@
 project: governance
 topic:   v7-buildout
 type:    handoff
-status:  active
+status:  superseded
 version: "01"
 created: 2026-09-04
 updated: 2026-09-04

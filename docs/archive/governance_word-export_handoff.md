@@ -2,7 +2,7 @@
 project: governance
 topic:   word-export
 type:    handoff
-status:  active
+status:  superseded
 version: "02"
 created: 2026-09-04
 updated: 2026-09-04

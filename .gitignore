@@ -20,6 +20,7 @@ scripts/export_to_word.py
 # Secrets & credentials - 10_execution.md section 5
 .env
 .env.*
+*.env
 !.env.example
 *.pem
 *.key
