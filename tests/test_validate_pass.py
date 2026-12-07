@@ -720,6 +720,24 @@ class ValidatePassCheckProjectTests(unittest.TestCase):
         self.assertEqual(res_ok.returncode, 0, res_ok.stdout + res_ok.stderr)
         self.assertIn("0 FAIL, 0 WARN", res_ok.stdout)
 
+    def test_check_project_accepts_git_worktree_pointer_file(self):
+        repo, _ = self._init_compliant_repo("party_game", with_code=False)
+        wt = self.base / "worktrees" / "party_game" / "wt-check"
+        wt.parent.mkdir(parents=True, exist_ok=True)
+        run_git(repo, "worktree", "add", "-b", "wt-check", str(wt))
+        self.assertTrue((wt / ".git").is_file())
+        self.assertTrue((wt / ".git").read_text(encoding="utf-8").lstrip().startswith("gitdir:"))
+
+        res_wt = run_validator(self.base, "--check-project", str(wt))
+        self.assertEqual(res_wt.returncode, 0, res_wt.stdout + res_wt.stderr)
+        self.assertIn("0 FAIL, 0 WARN", res_wt.stdout)
+        self.assertNotIn(".git: stray root file", res_wt.stdout)
+
+        bogus = self.base / "bogus_dotgit"
+        bogus.mkdir()
+        (bogus / ".git").write_text("not-a-worktree-pointer\n", encoding="utf-8", newline="\n")
+        self.assertFalse(self.vp._is_allowed_root_file(".git", "partygame", {}, root=bogus))
+
 
 if __name__ == "__main__":
     unittest.main()

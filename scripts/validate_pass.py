@@ -1085,7 +1085,19 @@ def init_project(argv):
     return 0
 
 
-def _is_allowed_root_file(name, prefix, cfg):
+def _is_git_worktree_pointer_file(path):
+    """Return True when path is a root .git worktree pointer file starting with 'gitdir:'."""
+    if path is None or path.name != ".git" or not path.is_file():
+        return False
+    try:
+        return path.read_text(encoding="utf-8").lstrip().lower().startswith("gitdir:")
+    except (OSError, UnicodeDecodeError):
+        return False
+
+
+def _is_allowed_root_file(name, prefix, cfg, root=None):
+    if name == ".git" and root is not None and _is_git_worktree_pointer_file(pathlib.Path(root) / name):
+        return True
     if name in ALLOWED_ROOT_FILE_EXACT:
         return True
     if prefix == "governance" and name in GOVERNANCE_ROOT_FILES:
@@ -1499,7 +1511,7 @@ def check_project(argv):
                 continue
             if name.lower() == "backlog.md":
                 fails.append(f"backlog.md: legacy root backlog present - migrate open items to docs/{prefix}_tasks.md (Parked Ideas) and git mv to docs/archive/backlog.md")
-            elif not _is_allowed_root_file(name, prefix, cfg):
+            elif not _is_allowed_root_file(name, prefix, cfg, root=target):
                 fails.append(f"{name}: stray root file (belongs in docs/, scripts/, src/, data/, or docs/archive/)")
 
     # 4. docs/ continuity trio, naming, frontmatter, links, mockups, archive (Gaps #1, #2, #3, #8, #9)
@@ -1737,7 +1749,7 @@ def inventory_project(argv):
             if needs:
                 manifest.append((rel, "script-hygiene", " & ".join(needs)))
         elif len(parts) == 1:
-            if not _is_allowed_root_file(name, prefix, cfg) and not _is_git_ignored(target, name, git_ok, gi_rules):
+            if not _is_allowed_root_file(name, prefix, cfg, root=target) and not _is_git_ignored(target, name, git_ok, gi_rules):
                 manifest.append((rel, "stray-root-file", "move to docs/, scripts/, src/, data/, or docs/archive/"))
         elif top not in (set(ALLOWED_ROOT_DIRS) | set(cfg.get("allowed_root_dirs", [])) | (GOVERNANCE_ROOT_DIRS if prefix == "governance" else set())):
             if not _is_git_ignored(target, top, git_ok, gi_rules):
