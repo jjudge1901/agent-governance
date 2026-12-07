@@ -54,8 +54,19 @@ def infer_project_name(root):
     return root.name
 
 
-def normalize_prefix(project):
-    """Normalize folder/project names (spaces, capitals, underscores, hyphens) to artifact prefix."""
+def normalize_prefix(project, root=None):
+    """Normalize folder/project names (honoring optional validate_pass.json project_prefix)."""
+    if root is not None:
+        cfg_path = pathlib.Path(root) / "validate_pass.json"
+        if cfg_path.is_file():
+            try:
+                data = json.loads(cfg_path.read_text(encoding="utf-8"))
+                if isinstance(data, dict) and data.get("project_prefix"):
+                    pref = str(data["project_prefix"]).strip().lower()
+                    if re.fullmatch(r"[a-z0-9]+", pref):
+                        return pref
+            except (OSError, json.JSONDecodeError):
+                pass
     if project == "agent-governance":
         return "governance"
     return re.sub(r"[^a-z0-9]", "", (project or "").lower())
@@ -66,9 +77,9 @@ def find_docs_with_matches(root, project, suffix):
     docs = root / "docs"
     if not docs.is_dir():
         return None, []
-    prefix = normalize_prefix(project)
+    prefix = normalize_prefix(project, root=root)
     candidates = []
-    for pref in (project, prefix):
+    for pref in (prefix, project):
         if pref and pref not in candidates:
             candidates.append(pref)
     matches = sorted(docs.glob(f"*_{suffix}"))
@@ -90,27 +101,29 @@ def find_doc(root, project, suffix):
 
 
 def check_continuity_fast(root, project):
-    """Fast (<50 ms, zero subprocess) check of v8.4 continuity singletons and root backlog.md."""
+    """Fast (<50 ms, zero subprocess) check of v8.4.3 continuity singletons and root backlog.md."""
     docs = root / "docs"
-    prefix = normalize_prefix(project) or project.lower()
+    prefix = normalize_prefix(project, root=root) or project.lower()
+    existing_names = {p.name for p in docs.iterdir() if p.is_file()} if docs.is_dir() else set()
     issues = []
     missing = []
     for suffix in ("spec.md", "handoff.md", "tasks.md"):
-        found = (
-            (docs / f"{prefix}_{suffix}").is_file()
-            or (docs / f"{project}_{suffix}").is_file()
-        )
-        if not found:
-            missing.append(f"docs/{prefix}_{suffix}")
+        expected = f"{prefix}_{suffix}"
+        if expected not in existing_names:
+            missing.append(f"docs/{expected}")
     if missing:
-        issues.append("Missing continuity file(s): " + ", ".join(missing))
+        issues.append(
+            "Not on v8.4.3 standard (missing/misnamed: "
+            + ", ".join(missing)
+            + ") — run `/upgrade_project`."
+        )
     if (root / "backlog.md").is_file():
-        issues.append(f"Legacy root `backlog.md` present — migrate open items into `docs/{prefix}_tasks.md`.")
-    all_tasks = sorted(docs.glob("*_tasks.md")) if docs.is_dir() else []
+        issues.append(f"Legacy root `backlog.md` present — run `/upgrade_project` to migrate into `docs/{prefix}_tasks.md`.")
+    all_tasks = sorted(p for p in docs.glob("*_tasks.md") if p.is_file()) if docs.is_dir() else []
     if len(all_tasks) > 1:
         names = ", ".join(p.name for p in all_tasks)
         issues.append(
-            f"Multiple `*_tasks.md` boards detected in `docs/` ({names}) — merge into `docs/{prefix}_tasks.md`."
+            f"Multiple `*_tasks.md` boards detected in `docs/` ({names}) — run `/upgrade_project` to consolidate into `docs/{prefix}_tasks.md`."
         )
     return issues
 

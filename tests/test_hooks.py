@@ -127,6 +127,23 @@ class HooksTests(unittest.TestCase):
             self.assertIn("Active Ticket Board (`msoffice365_tasks.md`):", msg)
             self.assertIn("[Continuity Check]", msg)
             self.assertIn("docs/msoffice365_spec.md", msg)
+            self.assertIn("run `/upgrade_project`", msg)
+
+    def test_session_start_honors_validate_pass_json_prefix_and_case_sensitivity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = pathlib.Path(tmp) / "Custom App"
+            (repo / ".git").mkdir(parents=True)
+            (repo / "validate_pass.json").write_text('{"project_prefix": "myapp"}\n', encoding="utf-8")
+            docs = repo / "docs"
+            docs.mkdir()
+            (docs / "MYAPP_handoff.md").write_text(
+                "## Current State — R1 · 2026-12-06 10:00 · antigravity\nGoal: Test\nNext step: T1\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(session_start.normalize_prefix("Custom App", root=repo), "myapp")
+            issues = session_start.check_continuity_fast(repo, "Custom App")
+            self.assertTrue(any("docs/myapp_handoff.md" in i for i in issues), issues)
+            self.assertTrue(any("/upgrade_project" in i for i in issues), issues)
 
     def test_session_start_warns_on_multiple_tasks_boards_instead_of_returning_none(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -8,8 +8,8 @@ You are executing an **Engineering Review (`/eng_review`)**. Execute the passes 
 
 | Mode | When | Scope |
 |---|---|---|
-| **New Project Mode** | Brand-new project idea (`0 → 1`) with no existing codebase | Clarify greenfield problem, constraints, and scale; design components and first slice from scratch; deliver `docs/<project>_design_plan.md` (or offer `/create_project <project>`). |
-| **Mid-Project Mode** | Feature upgrade or architectural improvement in an existing repository (`1 → 2`) | Check `git status --short` first (`N1`), read project continuity and touched entry points before asking questions, protect existing behavior and `Locked Decisions`, and deliver `docs/<project>_<topic>_plan.md`. |
+| **New Project Mode** | Brand-new project idea (`0 → 1`) with no existing codebase | Clarify greenfield problem, constraints, and scale; design components and first slice from scratch; deliver `docs/<prefix>_spec.md` (or offer `/create_project <project>`). |
+| **Mid-Project Mode** | Feature upgrade or architectural improvement in an existing repository (`1 → 2`) | Check `git status --short -b` first (`N1`), read project continuity and touched entry points before asking questions, protect existing behavior and `Locked Decisions`, and deliver `docs/<prefix>_<topic>_plan.md`. |
 
 ---
 
@@ -82,9 +82,9 @@ List what is deliberately left out of this version, and why (in **Mid-Project Mo
 
 ## Pass 6 — Deliver 📄
 
-- **New Project Mode:** If `~/.gemini/projects/<project>/` exists and is a git repository, write the design to `docs/<project>_design_plan.md` (YAML header + milestone `## Changelog`, `30_artifacts.md` §2–§3). Otherwise deliver the design in chat and offer in your final `[DECISION NEEDED]` prompt to launch `/create_project <project>` to scaffold the project folder and save `docs/<project>_design_plan.md`.
-- **Mid-Project Mode:** Write the plan to `docs/<project>_<topic>_plan.md` (YAML header + milestone `## Changelog`, `30_artifacts.md` §2–§3). Update `docs/<project>_artifacts_index.md` only if the project maintains one.
-- **Ticket Board (`docs/<project>_tasks.md`):** Include a proposed slice breakdown (`T1..Tn`) with testable *Done When* checks. Once the user approves the design, write or append those tickets into `docs/<project>_tasks.md` (`30_artifacts.md` §5: `Original Spec Tickets`, `Approved Mid-Build Additions (A#)`, and `Parked Ideas`) so execution runs one slice per commit.
+- **New Project Mode:** If `~/.gemini/projects/<project>/` exists and is a git repository, write the specification to `docs/<prefix>_spec.md` (`type: spec`, normalized lowercase alphanumeric `<prefix>`, YAML header + `## Sources` + milestone `## Changelog`, `30_artifacts.md` §2–§3). Otherwise deliver the design in chat and offer in your final `[DECISION NEEDED]` prompt to launch `/create_project <project>` to scaffold the project folder and save `docs/<prefix>_spec.md`.
+- **Mid-Project Mode:** Write the plan to `docs/<prefix>_<topic>_plan.md` (`type: plan`, YAML header + milestone `## Changelog`, `30_artifacts.md` §2–§3). Update `docs/<prefix>_artifacts_index.md` only if the project maintains one.
+- **Ticket Board (`docs/<prefix>_tasks.md`):** Include a proposed slice breakdown (`T1..Tn`) with testable *Done When* checks. In **Mid-Project Mode**, include a final cleanup ticket (`Tn: Fold shipped changes from docs/<prefix>_<topic>_plan.md into docs/<prefix>_spec.md and git mv the plan into docs/archive/ with status: superseded`). Once the user approves the design, write or append those tickets into `docs/<prefix>_tasks.md` (`30_artifacts.md` §5) so execution runs one slice per commit.
 - **Stop for approval.** Building starts only when the user says so, one slice at a time, with tests.
 
 ---

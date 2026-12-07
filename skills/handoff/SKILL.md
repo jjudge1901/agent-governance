@@ -19,7 +19,11 @@ You are executing a **Project Handoff**. Update or create the project's single c
 1. Identify the active project root (`~/.gemini/projects/<project>/`) and target `docs/{project}_handoff.md`.
 2. Run a system clock command (`date +"%F %H:%M"` or `Get-Date -Format "yyyy-MM-dd HH:mm"`) to get the real timestamp — never guess the date or time from memory.
 3. If `docs/{project}_handoff.md` already exists, read the entire file first (`20_documents.md` §1) so existing `## Locked Decisions` and `## Corrections` are preserved verbatim, and read `docs/{project}_tasks.md` if present (read `docs/{project}_artifacts_index.md` only if the project maintains one).
-4. If `docs/{project}_handoff.md`, `docs/{project}_tasks.md`, `.git/`, or the 5 standard folders do not exist yet, run `/create_project <project>` (`skills/create_project/SKILL.md`) in Retrofit Mode to initialize the missing scaffold (updating `docs/{project}_artifacts_index.md` only if the project maintains one, `30_artifacts.md` §4).
+4. **Missing git or continuity files (no passive retrofit):**
+   - If the folder is **not yet a git repository** (or lacks `docs/<prefix>_handoff.md`), run the secrets-safe minimal checkpoint:
+     `python ~/.gemini/scripts/validate_pass.py --init <project-path> --minimal-handoff`
+     This writes/updates `.gitignore`, runs `git init -b main` if needed, creates `docs/<prefix>_handoff.md`, and stages **ONLY** `.gitignore` and `docs/<prefix>_handoff.md` (never `git add .`). Set `Next step:` to `/upgrade_project`.
+   - If the folder **is already a git repository** with legacy docs but lacks `docs/<prefix>_spec.md` or `docs/<prefix>_tasks.md`, update `docs/<prefix>_handoff.md` only and point `Next step:` to `/upgrade_project` — never drop blank starter templates next to legacy files.
 
 ---
 
@@ -80,12 +84,12 @@ Do not:     <anything the next agent must not touch, and why>
 
 ## Pass 5 — Check & Output Resume Prompt ✅
 
-1. Run `python scripts/validate_pass.py` (if present in the repo) and `git status --short -b`, and paste both outputs verbatim.
+1. Run `python ~/.gemini/scripts/validate_pass.py` and `git status --short -b`, and paste both outputs verbatim (`N4`).
 2. Output a ready-to-paste **Resume Prompt** in a fenced code block so the user can start the next chat or switch tools in one copy-paste:
 
 ```text
 Work on the project at ~/.gemini/projects/<project>/.
-If .git/ or docs/<project>_handoff.md is missing, launch /create_project <project> first; otherwise check git status --short -b and read docs/<project>_handoff.md (governance_handoff.md in agent-governance) + docs/<project>_tasks.md (if present), then execute Next step (or run /build_slice <T#> for the next queued ticket).
+Check git status --short -b and read docs/<prefix>_handoff.md (governance_handoff.md in agent-governance) + docs/<prefix>_tasks.md (if present), then execute Next step (or run /upgrade_project if not yet on Contract v8.4.3, or /build_slice <T#> for the next queued ticket).
 ```
 
 ---

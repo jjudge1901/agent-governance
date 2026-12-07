@@ -50,8 +50,8 @@ AG_MANIFEST = (
     '{\n'
     '  "name": "agent-governance",\n'
     '  "displayName": "Agent Governance",\n'
-    '  "version": "8.4.2",\n'
-    '  "description": "Agent Operating Contract v8.4.2 rules preloaded globally across workspaces."\n'
+    '  "version": "8.4.3",\n'
+    '  "description": "Agent Operating Contract v8.4.3 rules preloaded globally across workspaces."\n'
     '}\n'
 )
 AG_RULE_HEADER = "---\ntrigger: always_on\n---\n\n"
@@ -67,7 +67,7 @@ CLAUDE_IMPORT = "@~/.claude/rules/AGENTS.core.md\n"
 def gemini_block():
     return (
         f"{BEGIN}\n"
-        f"Agent Operating Contract v8.4.2 loads via plugin `agent-governance` (`{AG_RULES / 'AGENTS.md'}`).\n"
+        f"Agent Operating Contract v8.4.3 loads via plugin `agent-governance` (`{AG_RULES / 'AGENTS.md'}`).\n"
         f"{END}\n"
     )
 

@@ -29,8 +29,8 @@ points at anything superseded. Run it first on any machine you're unsure about.
 
 | Tool | Location | Form |
 |---|---|---|
-| **Antigravity** | `~/.gemini/GEMINI.md` + `~/.gemini/config/plugins/agent-governance/rules/AGENTS.md` + `~/.gemini/config/plugins/agent-governance/hooks.json` + `~/.gemini/config/skills/*/SKILL.md` | 1-line pointer + consolidated `trigger: always_on` plugin rule (`<= 24 KB`) + hooks + 10 skills |
-| **Claude Code** | `~/.claude/rules/*.md` + `~/.claude/skills/*/SKILL.md` + `~/.claude/CLAUDE.md` | 8 rule files + 10 skills, plus an import line |
+| **Antigravity** | `~/.gemini/GEMINI.md` + `~/.gemini/config/plugins/agent-governance/rules/AGENTS.md` + `~/.gemini/config/plugins/agent-governance/hooks.json` + `~/.gemini/scripts/validate_pass.py` + `~/.gemini/config/skills/*/SKILL.md` | 1-line pointer + consolidated `trigger: always_on` plugin rule (`<= 24 KB`) + hooks + global validator + 11 skills |
+| **Claude Code** | `~/.claude/rules/*.md` + `~/.claude/skills/*/SKILL.md` + `~/.claude/CLAUDE.md` | 8 rule files + 11 skills, plus an import line |
 | **Codex** | `~/.codex/AGENTS.md` | one merged file |
 
 Antigravity ignores `~/.gemini/.agent/rules/` globally — instead, `deploy_LLM_contract.py`

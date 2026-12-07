@@ -3,11 +3,11 @@ project: governance
 topic:   skills-router
 type:    notes
 status:  active
-version: "09"
+version: "10"
 created: 2026-11-13
 updated: 2026-12-06
 tool:    antigravity
-r_id:    R7
+r_id:    R3
 ---
 
 # Antigravity Skills & Capabilities Cheat Sheet
@@ -15,7 +15,7 @@ r_id:    R7
 Use this router to pick the right capability in under 10 seconds and decide what is worth building as a custom skill. Keep it open beside chat (or open the interactive HTML explorer at [governance_skills-router_mockup.html](mockups/governance_skills-router_mockup.html)) and ask follow-up questions any time.
 
 > [!IMPORTANT]
-> **Testing your starting assumption ("there are lots of native skills I don't know about"):** Disk inspection found **96 `SKILL.md` files (`85` unique skill names)** plus **9 UI slash commands**, **but only 7 built-in skills are general user workflows**. The rest are your **10** custom skills (including `/build_slice` and `/ig_saved`), **70** domain plugin files (`59` unique plugin skills across `7` bundles, with `60` files / `49` unique across `5` split science plugins), **3** unmounted app skills, and **6** migration/swarm helpers you rarely or never call directly.
+> **Testing your starting assumption ("there are lots of native skills I don't know about"):** Disk inspection found **97 `SKILL.md` files (`86` unique skill names)** plus **9 UI slash commands**, **but only 7 built-in skills are general user workflows**. The rest are your **11** custom skills (including `/build_slice`, `/upgrade_project`, and `/ig_saved`), **70** domain plugin files (`59` unique plugin skills across `7` bundles, with `60` files / `49` unique across `5` split science plugins), **3** unmounted app skills, and **6** migration/swarm helpers you rarely or never call directly.
 
 ---
 
@@ -28,7 +28,7 @@ flowchart LR
     Prompt["Your Prompt or Goal"] --> Explicit{"Need hard UI gate or mode?"}
     Explicit -->|"Yes: type /command"| Slash["Layer 1: 9 UI Slash Commands"]
     Explicit -->|"No: describe task"| Auto["Progressive Disclosure Matcher"]
-    Auto --> Custom["Layer 3: 10 Custom Skills (config/skills)"]
+    Auto --> Custom["Layer 3: 11 Custom Skills (config/skills)"]
     Auto --> Builtin["Layer 2: 13 Mounted Built-in Skills"]
     Auto --> Plugins["Layer 4: 70 Plugin Files (7 bundles)"]
 ```
@@ -37,7 +37,7 @@ flowchart LR
 |:---|:---|:---|:---|:---|
 | **1. Native UI Slash Commands** | `9` platform modes (not `SKILL.md` files) | **Manual only** — you must type `/plan`, `/grill-me`, `/boost`, etc. The agent can recommend them, never execute them for you. | **No** (Antigravity UI only; Claude Code has its own plan mode) | Reach for these when you want a **UI behavior change** (Proceed gate, interview mode, long unattended loop, browser mode). |
 | **2. Built-in Skills** (`~/.gemini/antigravity/builtin/skills`) | `16` total (`13` mounted, `3` unmounted) | **Auto-triggered** when your prompt matches `description` (`automation` and `plugin` also expose `/automation` and `/plugin`). | **No** (bundled inside Antigravity) | **7** are everyday workflows (`conversations` added); **3** (`swarm_monitor`, `swarm_narrator`, `swarm_pane`) are internal `/swarm` plumbing — **never invoke them manually**. |
-| **3. Your Custom Global Skills** (`~/.gemini/config/skills`) | `10` canonical skills | **Both** — type `/<name>` explicitly **or** let the agent auto-load `SKILL.md` when your task matches (`build_slice` & `fix_code` are manual-only). | **Yes** — deployed 1:1 to `~/.claude/skills/` via [deploy_LLM_contract.py](../scripts/deploy_LLM_contract.py) | Put reusable, cross-tool engineering procedures here (`agent-governance/skills/` — including `build_slice` and `ig_saved`). |
+| **3. Your Custom Global Skills** (`~/.gemini/config/skills`) | `11` canonical skills | **Both** — type `/<name>` explicitly **or** let the agent auto-load `SKILL.md` when your task matches (`build_slice`, `fix_code`, & `upgrade_project` are manual-only). | **Yes** — deployed 1:1 to `~/.claude/skills/` via [deploy_LLM_contract.py](../scripts/deploy_LLM_contract.py) | Put reusable, cross-tool engineering procedures here (`agent-governance/skills/` — including `build_slice`, `upgrade_project`, and `ig_saved`). |
 | **4. Installed Plugin Skills** (`~/.gemini/config/plugins`) | `70` files (`59` unique) across `7` skill plugins (+ `agent-governance` rules plugin) | **Auto-triggered** on matching domain prompts (`chrome-devtools-plugin` = `6`, `mobbin` = `4`, plus `5` split science bundles = `60` files / `49` unique). | **No** (unless migrated/copied) | The science plugins bundle **3 non-bio gems** you already own: `workflow-skill-creator`, `credentials`, and `uv`. |
 
 *Note on **Native Subagents (`4`)**:* For a **single delegated task**, Antigravity uses built-in subagents (`research` for read-only codebase/doc sweeps, `browser` for live web UI flows, `image-generator` for media, `self` for isolated context) — you do not need `run-workflow` or `swarm` for single-agent delegation.
@@ -93,7 +93,8 @@ flowchart TD
 | **Resolve ambiguous design choices interactively** | `/grill-me` | Type `/grill-me` | Native Slash | Use for rapid 1-by-1 design alignment on *any* feature or doc. |
 | **Architect & stress-test a new project or mid-project upgrade** | `/eng_review` | Type `/eng_review` | Custom | Runs `New Project` or `Mid-Project` mode with Facts vs. Decisions, Prototype-before-Spec, CIA Key Assumptions (`#05`), `steel_and_straw_men` subagent review, and `docs/<project>_tasks.md` slice generation. |
 | **Execute one ticket from `docs/<project>_tasks.md`** | `/build_slice <T#\|A#\|next>` | Type `/build_slice` | Custom | Manual-only (`disable-model-invocation: true`); builds 1 vertical slice per focused chat with scope-creep capture, 2-axis fresh-context review (spec + quality), atomic commit, and auto-saved Locked Decisions. |
-| **Initialize or retrofit a project folder** | `/create_project <name>` | Type `/create_project` | Custom | Creates `.git/`, all 5 standard folders, `_handoff.md`, and `_tasks.md` (preserving optional legacy files if present). |
+| **Initialize a brand-new empty project folder (`0 → 1`)** | `/create_project <name>` | Type `/create_project` | Custom | Calls `~/.gemini/scripts/validate_pass.py --init` to create `.git/`, 5 standard folders, `_spec.md`, `_handoff.md`, and `_tasks.md`, verifies `--check-project`, and offers `gh repo create`. |
+| **Upgrade an existing legacy repo to Contract `v8.4.3`** | `/upgrade_project [path]` | Type `/upgrade_project` | Custom | Manual-only (`disable-model-invocation: true`, `0` startup tokens); runs `--check-project` + `--inventory`, reads all legacy docs, gets one batched approval plan, consolidates `_spec.md`/`_handoff.md`/`_tasks.md`, and proves zero loss via `--check-upgrade <baseline>`. |
 | **Plan a multi-file(>20-line) code/doc change** | `/plan` | Type `/plan` | Native Slash | Generates a side-pane plan artifact with a **Proceed** approval gate before touching workspace code. |
 | **Hard reasoning / architecture / gnarly bug** | `/boost` | Type `/boost` | Native Slash | Turns on deep multi-perspective thinking and stricter verification on complex engineering/research tasks. |
 | **Adversarial critique of a specific proposal** | `/steel_and_straw_men` | Type or Auto | Custom | Runs strict 3-pass Steel-Man → Straw-Man (`#05` Key Assumptions Check) → Synthesis on any plan or decision. |
@@ -146,15 +147,15 @@ Context (Pass 0):
 
 - **Slice-1 Execution Starter (`Step 2` after Pass 6 approval & `/create_project`):** When Slice 1 touches `2+` files or `~20+` lines, hand off directly into `/plan`:
   ```text
-  /plan Implement Slice 1 from docs/<project>_design_plan.md
+  /plan Implement Slice 1 from docs/<prefix>_spec.md
   ```
 - **Parent-Repo Watchout (`Pass 6`):** `/eng_review` checks `~/.gemini/projects/<project>/`. If a sub-app (such as `Switchboard`) lives inside a differently named parent repo (such as `avtools`), open that parent workspace or state the repo folder name up front so Pass 6 finds `.git/` instead of scaffolding a duplicate folder.
 
 ---
 
-## 3. Overlap & Collision Audit (Your 10 Custom Skills vs. Native)
+## 3. Overlap & Collision Audit (Your 11 Custom Skills vs. Native)
 
-Your custom toolkit has zero internal overlap — **all 10 custom skills complement native commands rather than duplicating them**, with **1 watch item**.
+Your custom toolkit has zero internal overlap — **all 11 custom skills complement native commands rather than duplicating them**, with **1 watch item**.
 
 | Custom Skill(s) | Closest Native Capability | Verdict | How to Use Them Together |
 |:---|:---|:---|:---|
@@ -164,7 +165,7 @@ Your custom toolkit has zero internal overlap — **all 10 custom skills complem
 | `steel_and_straw_men` | `/boost` | **Complementary** | `/boost` upgrades the model's live reasoning budget during execution; `steel_and_straw_men` forces a structured 3-pass adversarial critique (`#05` Key Assumptions Check) on a proposal. |
 | `build_slice` | `/plan` + `/goal` | **Guarded Vertical-Slice Executor** | Manual-only (`disable-model-invocation: true`) ticket runner off `docs/<project>_tasks.md`: 1 slice per chat, scope-creep capture to `A#`, 2-axis fresh-context review, atomic commit, and auto-saved Locked Decisions. |
 | `audit_code` + `fix_code` | `chrome-devtools` (web pair) | **Unique High-Value Pair** | Lens-ranked read-only auditor (incl. Martin Fowler's 10 smells) + 1-commit-per-test-proven-fix loop (pair `perf`/`crash`/`a11y` with `chrome-devtools-plugin` MCP). `fix_code` carries `disable-model-invocation: true` (`R21`), so invoke it explicitly via `/fix_code`. |
-| `create_project` + `handoff` | *(No native equivalent)* | **Essential Contract Spine** | Enforces your N1 git/5-folder scaffold and unified `docs/{project}_handoff.md` protocol across Antigravity + Claude Code + Machine #2. |
+| `create_project` + `upgrade_project` + `handoff` | *(No native equivalent)* | **Essential Contract Spine** | Splits `0 -> 1` new-repo scaffolding (`/create_project` via `--init`) from manual-only legacy repo upgrades (`/upgrade_project` via `--check-project`, `--inventory`, `--check-upgrade`) and unified `docs/<prefix>_handoff.md` checkpoints across Antigravity + Claude Code + Machine #2. |
 | `ig_saved` | `browser` subagent + `/browser` | **Orchestrated Pipeline** | Wraps the built-in `browser` subagent in two-pass scroll capture, `yt-dlp`, `faster-whisper`, contact sheets, `N4` persistence gate, and `X1`–`X6` cleanup. |
 
 ### 3a. Custom Toolkit CLI Signatures & Repo-Write Impact (`N1`)
@@ -175,8 +176,9 @@ Check the right-hand column before invoking a custom skill so you know whether `
 |:---|:---|:---|
 | `/ambition_upgrade <task>` | **No** (chat only) | Outputs upgraded prompt + skipped passes in chat; touches zero files. |
 | `/steel_and_straw_men <proposal>` | **No** (chat only) | Outputs 3-pass Steel-Man → Straw-Man → Synthesis in chat; touches zero files. |
-| `/eng_review <idea>` | **Design doc only** | Writes `docs/<project>_design_plan.md` (`New Project Mode`) or `docs/<project>_<topic>_plan.md` (`Mid-Project Mode`) + `docs/<project>_tasks.md` (`T1..Tn`) after Pass 6 approval (updates `_artifacts_index.md` only if maintained); writes zero app code. |
-| `/create_project <name> [goal]` | **Yes (+ initial commit)** | Runs `git init`, creates 5 folders (`docs/`, `scripts/`, `scratch/`, `data/`, `src/`), starter `.md` files, and initial commit. |
+| `/eng_review <idea>` | **Spec/Plan doc only** | Writes `docs/<prefix>_spec.md` (`New Project Mode`) or `docs/<prefix>_<topic>_plan.md` (`Mid-Project Mode`) + `docs/<prefix>_tasks.md` (`T1..Tn`, incl. fold-into-spec cleanup) after Pass 6 approval; writes zero app code. |
+| `/create_project <name> [goal]` | **Yes (+ initial commit)** | New/empty folders only (`0 -> 1`); runs `~/.gemini/scripts/validate_pass.py --init`, fills `docs/<prefix>_spec.md`, commits locally, and checks `--check-project --allow-no-remote`. |
+| `/upgrade_project [path]` | **Yes (batched commits)** | Manual-only (`disable-model-invocation: true`); audits existing repo (`--check-project`, `--inventory`), consolidates legacy docs into `_spec.md`/`_handoff.md`/`_tasks.md` after batched approval, and proves parity + zero loss (`--check-upgrade`). |
 | `/audit_code [path] [lens \| all]` | **Report only** | Read-only scan (`general`, `crash`, `perf`, `structure`, `security`, `all`); writes `docs/<project>_<lens>-audit_review.md`. |
 | `/build_slice <T# \| A# \| next>` | **Yes (+ 1 `git commit`/slice)** | Executes 1 ticket from `docs/{project}_tasks.md`, runs 2-axis fresh-context review, updates `_tasks.md` + `_handoff.md`, and creates 1 local commit *(never pushes)*. |
 | `/fix_code <ID \| bug \| all>` | **Yes (+ 1 `git commit`/fix)** | Edits code + tests and creates 1 atomic local commit per `N4`-verified fix *(never pushes)*. |
@@ -210,18 +212,18 @@ Whenever you wonder *"Should I make a skill for X?"*, run it through these **4 g
 | **Skills Cheat Sheet Auto-Refresher** | None | **Build as Script (Not Skill)** | Deterministic YAML frontmatter scan → `scripts/sync_skills_router.py` (`N3`-safe `--check` / `--out`). Planned for [backlog.md](../backlog.md). |
 | **Paged `.docx` Reader (`backlog.md` L76)** | `0` matches (`docx`/`office`) | **Build as Script (Not Skill)** | Deterministic `python-docx` → paged `.txt`/`.md` extractor in `~/.gemini/scripts/` so `read_file` never truncates long Word specs. |
 | **1. Skill Eval & Head-to-Head Runner (`eval_skill`)** | `0` matches (`skill` evals) | **Build Global Skill #1** | High leverage ([backlog.md](../backlog.md#L126)): runs 3 structured prompt evals + rubric + pass/fail check before shipping/editing any skill in `agent-governance/skills/`. |
-| **2. Legacy Project Onboarding Mode** | `0` matches | **Extend `/create_project` (Revise)** | 9 existing folders under `~/.gemini/projects/` lack `.git/` ([backlog.md](../backlog.md#L101)). Add an interactive audit-and-onboard mode to `/create_project` rather than creating a 10th skill. |
+| **2. Legacy Project Upgrade Mode** | `0` matches | **Shipped as `/upgrade_project` (`v8.4.3`)** | Split out of `/create_project` as a manual-only (`disable-model-invocation: true`, `0` startup tokens) skill powered by `~/.gemini/scripts/validate_pass.py` (`--check-project`, `--inventory`, `--check-upgrade`). |
 | **3. Asana / Smartsheet / Artifax / MS Office 365 Runbooks** | `0` matches (`asana`, `smartsheet`, `microsoft`) | **Build Workspace Skills (`.agents/skills/`)** | Because external writes carry **N11 / `50_external.md` X1–X6** risk (announce, dry-run, 1-object test), package repeatable API workflows inside each project's `.agents/skills/` folder (replacing the retired `~/.gemini/.agent/workflows/` copies noted in [backlog.md](../backlog.md#L121)). |
 
 ---
 
-## 5. Full Disk-Verified `SKILL.md` Inventory (`96` Files; `85` Unique)
+## 5. Full Disk-Verified `SKILL.md` Inventory (`97` Files; `86` Unique)
 
 > [!TIP]
 > **Single Source of Truth:** Everything between `<!-- BEGIN AUTO-INVENTORY -->` and `<!-- END AUTO-INVENTORY -->` is generated directly from `SKILL.md` YAML frontmatter across `builtin/skills/`, `config/skills/`, and `config/plugins/*/skills/`. Re-running the scanner refreshes this block without touching Sections 1–4.
 
 <!-- BEGIN AUTO-INVENTORY -->
-**Disk Scan Summary (`2026-12-06`):** `96` total `SKILL.md` files (`85` unique skill names) — `16` Built-in (`13` mounted, `3` unmounted) · `10` Custom Global · `70` Installed Plugin files (`6` `chrome-devtools-plugin`, `4` `mobbin`, `60` across `5` split science plugins = `49` unique science skills).
+**Disk Scan Summary (`2026-12-06`):** `97` total `SKILL.md` files (`86` unique skill names) — `16` Built-in (`13` mounted, `3` unmounted) · `11` Custom Global · `70` Installed Plugin files (`6` `chrome-devtools-plugin`, `4` `mobbin`, `60` across `5` split science plugins = `49` unique science skills).
 
 ### A. Built-in Skills (`16` files in `builtin/skills/`)
 
@@ -244,7 +246,7 @@ Whenever you wonder *"Should I make a skill for X?"*, run it through these **4 g
 | `swarm_pane` | Mounted · Coordinator-only (active `/swarm`) | ONLY for the coordinator of an active /swarm session. What the coordinator writes so the Swarm UI's Overview can show the… | `~/.gemini/antigravity/builtin/skills/swarm_pane/SKILL.md` |
 | `ui-plugin-navigation` | Mounted · Auto | Discover UI plugin panels relevant to the current task and surface a one-click pill in chat to open (toggle) them in the side… | `~/.gemini/antigravity/builtin/skills/ui-plugin-navigation/SKILL.md` |
 
-### B. Custom Global Skills (`10` files in `config/skills/` ↔ `agent-governance/skills/`)
+### B. Custom Global Skills (`11` files in `config/skills/` ↔ `agent-governance/skills/`)
 
 | Skill (`name`) | Invocation | Summary (from `SKILL.md` frontmatter) | Source |
 |:---|:---|:---|:---|
@@ -252,12 +254,13 @@ Whenever you wonder *"Should I make a skill for X?"*, run it through these **4 g
 | `ambition_upgrade` | `/ambition_upgrade` or Auto | Upgrades a prompt, new idea, or mid-project feature/improvement along four kinds of ambition — altitude, depth, range, speed (with optional `grill` mode)… | `~/.gemini/config/skills/ambition_upgrade/SKILL.md` |
 | `audit_code` | `/audit_code` or Auto | Read-only audit of an existing codebase through one lens — general, crash, perf, structure (incl. Fowler 10 smells), security, or all… | `~/.gemini/config/skills/audit_code/SKILL.md` |
 | `build_slice` | `/build_slice` *(manual only)* | Executes one vertical slice ticket (`T#` or `A#`) from `docs/{project}_tasks.md` in a single focused run with 2-axis fresh-context review and atomic commit… | `~/.gemini/config/skills/build_slice/SKILL.md` |
-| `create_project` | `/create_project` or Auto | Scaffolds or retrofits ~/.gemini/projects/<project>/ with git init, 5 folders, and continuity files. Use when… | `~/.gemini/config/skills/create_project/SKILL.md` |
+| `create_project` | `/create_project` or Auto | Scaffolds a brand-new empty project at ~/.gemini/projects/<project>/ using ~/.gemini/scripts/validate_pass.py --init… | `~/.gemini/config/skills/create_project/SKILL.md` |
 | `eng_review` | `/eng_review` or Auto | Designs a new project or a mid-project feature/architectural upgrade before any code is written. Clarifies context, challenges… | `~/.gemini/config/skills/eng_review/SKILL.md` |
 | `fix_code` | `/fix_code` *(manual only)* | Fixes problems one at a time, each proven by a test and committed on its own. Takes an audit finding ID, a bug description, or… | `~/.gemini/config/skills/fix_code/SKILL.md` |
 | `handoff` | `/handoff` or Auto | Packages current project state, settled decisions, user corrections, and promoted session artifacts/mockups into… | `~/.gemini/config/skills/handoff/SKILL.md` |
 | `ig_saved` | `/ig_saved` or Auto | Extracts, downloads, transcribes, and catalogs Instagram Saved collections using incremental browser scroll-accumulation,… | `~/.gemini/config/skills/ig_saved/SKILL.md` |
 | `steel_and_straw_men` | `/steel_and_straw_men` or Auto | Runs a three-pass sequential adversarial review on any proposal, plan, or decision — Steel-Man, Straw-Man, then Synthesis. Use… | `~/.gemini/config/skills/steel_and_straw_men/SKILL.md` |
+| `upgrade_project` | `/upgrade_project` *(manual only)* | Upgrades any existing pre-v8.4 or legacy repository to full Contract v8.4.3 parity using ~/.gemini/scripts/validate_pass.py (--check-project, --inventory, --check-upgrade)… | `~/.gemini/config/skills/upgrade_project/SKILL.md` |
 
 ### C. Plugin Skills — Web & Design (`10` files across `chrome-devtools-plugin` & `mobbin`)
 
@@ -360,3 +363,4 @@ Whenever you wonder *"Should I make a skill for X?"*, run it through these **4 g
 | 07 | 2026-11-30 | antigravity | R39 | Added Gate 5 (Pre-Install Security & Work-PC Stdlib Gate: `validate_pass.py --vet-skill` + zero-leak `.env` presence checks) to §4 |
 | 08 | 2026-12-06 | antigravity | R5 | Added `/build_slice` (`10` custom global skills, `96` total / `85` unique) across Sections 1, 2, 2a, 3, 3a, and 5B, and updated `/audit_code` (Fowler 10 smells), `/ambition_upgrade` (`grill` mode), and `/eng_review` (Facts vs. Decisions, Prototype-before-Spec, `*_tasks.md`) |
 | 09 | 2026-12-06 | antigravity | R7 | Aligned `/create_project`, `/eng_review`, `/aar`, and `N3` wording with Contract `v8.4.1` |
+| 10 | 2026-12-06 | antigravity | R3 | Added manual-only `/upgrade_project` (`11` custom skills, `97` total / `86` unique), split `/create_project` to new-only (`--init`), and aligned `/eng_review` to `docs/<prefix>_spec.md` (`v8.4.3`) |

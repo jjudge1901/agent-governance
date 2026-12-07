@@ -1,13 +1,13 @@
 # Multi-Agent and Multi-Machine Rules
 
-Contract v8.4.2 · loads always · assumes `AGENTS.core.md`. Antigravity & Claude Code share local disk; Cowork is cloud-only.
+Contract v8.4.3 · loads always · assumes `AGENTS.core.md`. Antigravity & Claude Code share local disk; Cowork is cloud-only.
 
 ## 1. Where work lives & Turn-1 (`R1`) intake (REQUIRED)
 Project work lives in `projects/<name>/`, never a session folder or workspace root (`agent-governance` is the rule library, never default).
 - **Inside a project folder (detected by `SessionStart` hook or open workspace):** Never ask *"which project?"* — show the detected project name and ask **"Quick chat, or continue working in `<name>`?"** (or enter directly if `R1` already names the project or a slash command). Check `git status --short -b`, `Current State`, active `docs/<name>_tasks.md`, and the last 10 active (non-`[SUPERSEDED]`) decisions/corrections (stop via `[DECISION NEEDED]` if dirty per N1 or `[behind N]`).
 - **Outside any project folder:** Make zero file reads and ask via `[DECISION NEEDED]` (§2):
   - **A) Quick/General Chat** (direct answer; no repo writes, handoff reads, or `R##`).
-  - **B) Existing Project (`<name>`)** (`/create_project <name>` only if `.git/` or `_handoff.md` missing).
+  - **B) Existing Project (`<name>`)** (`/upgrade_project` if `.git/` or continuity trio missing).
   - **C) New Project (`<name>`)** (`/create_project <name>`).
 
 ## 2. Single-writer concurrency & tool switches (REQUIRED)
@@ -39,7 +39,7 @@ Only committed **and** pushed work crosses machines (git remote required; no bra
 
 These stay in `rules/60_multi-agent.md` for reference and are stripped from `AGENTS.built.md` by `build_agents.py`.
 
-- **Start on an existing project (from `~/.gemini`):** *"Work on `~/.gemini/projects/<name>/`. Read `docs/<name>_handoff.md` and run `git status --short -b` first."*
+- **Start on an existing project (from `~/.gemini`):** *"Work on `~/.gemini/projects/<name>/`. Read `docs/<prefix>_handoff.md` and run `git status --short -b` first."* (If not yet on v8.4.3 standard, run `/upgrade_project`.)
 - **Start a new project:** *"Run `/create_project <name>` to scaffold `~/.gemini/projects/<name>/` (`40_workspace.md` §1)."* Then add a remote: `gh repo create <name> --private --source=. --remote=origin --push`.
 - **Fresh session:** Start a new chat when switching tasks or when a tool forgets a rule (context compacted).
 - **Rule change:** *"Rebuild and deploy, then show `--check` output."*

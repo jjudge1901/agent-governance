@@ -6,17 +6,18 @@ paths:
 
 # Artifact and Continuity Rules
 
-Contract v8.4.2 · loads on markdown & mockups · assumes `AGENTS.core.md`.
+Contract v8.4.3 · loads on markdown & mockups · assumes `AGENTS.core.md`.
 
-## 1. Naming (REQUIRED)
-- Format inside project `docs/`: `project_topic_type.md` (underscore separates fields; hyphen inside fields; e.g., `switchboard_sqlite-migration_plan.md`). `topic` is optional on per-project singletons (`{project}_handoff.md`, `{project}_tasks.md`).
-- Types (11): `plan`, `tasks`, `log`, `notes`, `handoff`, `index`, `corrections`, `review`, `spec`, `decisions`, `tests`.
-- Regex: `^[a-z0-9]+(_[a-z0-9-]+)?_(plan|tasks|log|notes|handoff|index|corrections|review|spec|decisions|tests)\.md$`
-- **Visual mockups:** `docs/mockups/{project}_{topic}_mockup.<html|svg|png>` (prefer `.html`/`.svg`; regex `^docs/mockups/[a-z0-9]+_[a-z0-9-]+_mockup\.(html|svg|png)$`); skip §2–§3.
-- **No version/status in filename** (frozen snapshot exception: `_v02`, logged). **Banned in project `docs/`:** `implementation_plan.md`, `task.md`, `walkthrough.md`, `notes.md`, `session_log.md` *(temporary session folders and `scratch/` are exempt so native Antigravity filenames work freely)*. Code/scripts use `snake_case`. Exports: `[Project]-[Type]-v[##]-[Status].docx`.
+## 1. Naming & Lifecycle (REQUIRED)
+- Inside project `docs/`: `project_topic_type.md` (underscore splits fields; hyphen inside fields; e.g., `switchboard_sqlite-migration_plan.md`). `topic` is optional on singletons (`{project}_spec.md`, `_handoff.md`, `_tasks.md`).
+- Types (9): `plan`, `tasks`, `log`, `notes`, `handoff`, `index`, `review`, `spec`, `tests` *(retired `corrections`/`decisions` merge into `_handoff.md` and archive)*.
+- Regex: `^[a-z0-9]+(_[a-z0-9-]+)?_(plan|tasks|log|notes|handoff|index|review|spec|tests)\.md$`
+- **Subfolders:** `docs/mockups/{project}_{topic}_mockup.<html|svg|png>` (skip §2–§3), `docs/assets/` (evidence/images), `docs/archive/` (`git mv` retired docs, `status: superseded`).
+- **Lifecycle:** `_spec.md` = current truth (`## Sources`, `## Changelog`); `_plan.md` = proposed change folded into `_spec.md` when shipped, then `git mv` to `docs/archive/`.
+- **No version/status in filename** (frozen snapshot `_v02`, logged). **Banned in `docs/`:** `README.md`, `implementation_plan.md`, `task.md`, `walkthrough.md`, `notes.md`, `session_log.md` *(session folders/`scratch/` exempt)*. Scripts: `snake_case`. Exports: `[Project]-[Type]-v[##]-[Status].docx`.
 
 ## 2–3. YAML Header & Deliverables Changelog (REQUIRED)
-- **YAML header (kept):** Every `.md` artifact in `docs/` opens with YAML frontmatter (`project`, `topic`, `type`, `status: draft|active|superseded`, `version: "01"`, `created`, `updated`, `tool: antigravity|claude-code|codex`, `r_id: R#`, plus optional `spec`/`asana` links on `*_tasks.md`).
+- **YAML header (kept):** Every `.md` artifact in `docs/` opens with YAML frontmatter (`project`, `topic`, `type`, `status: draft|active|superseded`, `version: "01"`, `created`, `updated`, `tool: antigravity|claude-code|codex`, `r_id: R#`, plus required `spec:` and optional `asana:` on `*_tasks.md`).
 - **Deliverables-only, milestones-only `## Changelog`:** On deliverables (`*_spec.md`, `*_plan.md`, and Word/PDF drafts), keep a short bullet `## Changelog` for milestone changes only. Skip changelogs on living boards (`_handoff.md`, `*_tasks.md`) and typo fixes — `git log` tracks routine edits.
 
 ## 4. Artifact Index (OPTIONAL)

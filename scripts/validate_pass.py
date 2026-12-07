@@ -21,7 +21,9 @@ rules inside the target directory (never overwrites existing prose documents).
     python validate_pass.py docs/roles.md            # specific files
     python validate_pass.py --terms Asana,Codex      # protected term counts
     python validate_pass.py --vet-skill path         # vet a staged skill file/dir
-    python validate_pass.py --check-project [path]   # whole-repo v8.4 conformance
+    python validate_pass.py --check-project [path]   # whole-repo v8.4.3 conformance
+    python validate_pass.py --inventory [path]       # read-only legacy upgrade manifest
+    python validate_pass.py --check-upgrade <ref>    # verify zero-loss upgrade from baseline commit
     python validate_pass.py --print-template <kind>  # print canonical starter template
     python validate_pass.py --init [path]            # initialize missing scaffold files
 
@@ -148,6 +150,11 @@ ALLOWED_ROOT_FILE_GLOBS = (
 GOVERNANCE_ROOT_FILES = {"AGENTS.core.md", "AGENTS.built.md", "SETUP.md"}
 CODE_ROOT_FILES = {"package.json", "pyproject.toml", "requirements.txt", "Pipfile", "Cargo.toml", "go.mod"}
 CODE_DIRS = ("src", "server", "client", "hooks", "tests", "test")
+CODE_FILE_SUFFIXES = {
+    ".py", ".js", ".ts", ".jsx", ".tsx", ".mjs", ".cjs", ".go", ".rs",
+    ".java", ".kt", ".cs", ".cpp", ".c", ".h", ".hpp", ".rb", ".php",
+    ".sh", ".ps1", ".sql", ".html", ".css", ".vue", ".svelte",
+}
 TEXT_SKIP_SUFFIXES = IMAGE_SKIP_SUFFIXES | BINARY_EXEC_SUFFIXES | {
     ".docx", ".xlsx", ".pptx", ".pdf", ".zip", ".gz", ".tar", ".7z",
     ".mp4", ".mov", ".wav", ".mp3", ".webm", ".pyc", ".sqlite", ".db",
@@ -606,12 +613,39 @@ def render_spec(project, prefix, date_s, tool="antigravity", goal=None):
         "- <describe supported platforms, CLIs/APIs, security boundaries, and hard limits>\n\n"
         "## 4. Non-Goals (Out of Scope)\n"
         "- <describe what this project deliberately does not do>\n\n"
+        "## Sources\n"
+        "- <list code entry points and consolidated/archived docs backing this spec>\n\n"
         "## Changelog\n"
         f"- **{date_s} (`v01`):** Initial project specification.\n"
     )
 
 
-def render_handoff(project, prefix, date_s, dt_s, tool="antigravity", goal=None):
+def render_handoff(project, prefix, date_s, dt_s, tool="antigravity", goal=None, minimal=False):
+    if minimal:
+        goal_text = goal or f"Checkpoint {project} continuity before running /upgrade_project."
+        return (
+            "---\n"
+            f"project: {prefix}\n"
+            "type:    handoff\n"
+            "status:  active\n"
+            'version: "01"\n'
+            f"created: {date_s}\n"
+            f"updated: {date_s}\n"
+            f"tool:    {tool}\n"
+            "r_id:    R1\n"
+            "---\n\n"
+            f"# {project} — Handoff\n\n"
+            f"## Current State — R1 · {dt_s} · {tool}\n"
+            f"Goal:       {goal_text}\n"
+            f"State:      Minimal secrets-safe handoff checkpoint initialized with `.git/`, `.gitignore`, and `docs/{prefix}_handoff.md` (not yet upgraded to full v8.4.3 standard).\n"
+            f"Files:      `docs/{prefix}_handoff.md`\n"
+            "Next step:  Run `/upgrade_project` to audit, consolidate legacy docs, and bring this repo to full Contract v8.4.3 parity.\n"
+            "Blocked by: none\n"
+            "Do not:     Do not stage unvetted legacy files with `git add .` before `/upgrade_project` safety checks pass.\n\n"
+            "## Locked Decisions\n"
+            f"- [{date_s}] | R1 | Create minimal secrets-safe handoff checkpoint (`.gitignore` + `docs/{prefix}_handoff.md`) before upgrading `{project}` | Ruled out staging unvetted legacy files or dropping blank starter templates next to legacy docs.\n\n"
+            "## Corrections\n"
+        )
     goal_text = goal or f"Initialize {project} scaffold and define first milestone."
     return (
         "---\n"
@@ -727,16 +761,20 @@ def print_templates(argv):
     return 0
 
 
-def parse_gitignore_rules(root):
+def parse_gitignore_rules(root, strict=False):
     """Return ordered list of (negated, pattern) rules from root/.gitignore."""
     gi = root / ".gitignore"
     if not gi.is_file():
         return []
-    rules = []
     try:
-        lines = gi.read_text(encoding="utf-8", errors="replace").splitlines()
+        lines = gi.read_bytes().decode("utf-8").splitlines()
+    except UnicodeDecodeError as e:
+        if strict:
+            fails.append(f".gitignore: not valid UTF-8 -> {e}")
+        return []
     except OSError:
         return []
+    rules = []
     for raw in lines:
         s = raw.strip()
         if not s or s.startswith("#"):
@@ -745,6 +783,14 @@ def parse_gitignore_rules(root):
         pat = s[1:] if neg else s
         rules.append((neg, pat))
     return rules
+
+
+def _required_gitignore_rule_tuples():
+    out = []
+    for pat in REQUIRED_GITIGNORE_ENTRIES:
+        neg = pat.startswith("!")
+        out.append((neg, pat[1:] if neg else pat))
+    return out
 
 
 def matches_gitignore_rules(rel_posix, rules):
@@ -813,9 +859,9 @@ def probe_git_access(root):
     return "ok", git_dir
 
 
-def list_unignored_files(root, git_ok):
+def list_unignored_files(root, git_ok, extra_rules=None):
     """Return sorted relative POSIX paths of tracked + unignored files under root."""
-    if git_ok:
+    if git_ok and not extra_rules:
         rc, out, err = run_git_checked(root, "ls-files", "-z", "--cached", "--others", "--exclude-standard")
         if rc == 0:
             items = [p for p in out.split("\x00") if p]
@@ -823,7 +869,7 @@ def list_unignored_files(root, git_ok):
         fails.append(f"{root}: git ls-files failed -> {err.strip()}")
         return []
 
-    rules = parse_gitignore_rules(root)
+    rules = parse_gitignore_rules(root, strict=True) + list(extra_rules or ())
     skip_dirs = {".git", "__pycache__", "node_modules", ".venv", "venv"}
     found = []
     for item in root.rglob("*"):
@@ -910,32 +956,44 @@ def init_project(argv):
         return 1
 
     target = pathlib.Path(args[0]).resolve() if args else pathlib.Path.cwd().resolve()
-    try:
-        target.mkdir(parents=True, exist_ok=True)
-    except OSError as e:
-        print(f"FAIL: cannot create directory {target} -> {e}")
+    target_existed = target.exists()
+    if target_existed and not target.is_dir():
+        print(f"FAIL: target path is not a directory: {target}")
         return 1
 
     project = infer_project_name(target)
-    cfg = load_project_config(target)
+    cfg = load_project_config(target) if target_existed else {}
     try:
         prefix = normalize_prefix(project, cfg=cfg, override=prefix_arg)
     except ValueError as e:
         print(f"FAIL: {e}")
         return 1
 
-    try:
-        gi_state, gi_added = ensure_gitignore(target)
-    except (OSError, ValueError) as e:
-        print(f"FAIL: {e}")
-        return 1
+    # Check git access, N1 clean tree (existing repos), and safety BEFORE any write (M4).
+    if target_existed:
+        gi_existing = target / ".gitignore"
+        if gi_existing.is_file():
+            _, gi_err = read_now(gi_existing)
+            if gi_err:
+                fails.append(f".gitignore: not valid UTF-8 -> {gi_err}")
+        git_status, git_detail = probe_git_access(target)
+        if git_status == "blocked":
+            print(f"FAIL: {target}: git repository inaccessible -> {git_detail}")
+            return 1
+        if git_status == "ok" and not minimal_handoff:
+            rc_st, out_st, _ = run_git_checked(target, "status", "--porcelain")
+            if rc_st == 0 and out_st.strip():
+                n_dirty = len(out_st.strip().splitlines())
+                fails.append(f"{target.name}: working tree has {n_dirty} uncommitted change(s) - commit or stash before --init (N1)")
+        rel_files = list_unignored_files(
+            target,
+            git_ok=(git_status == "ok"),
+            extra_rules=_required_gitignore_rule_tuples(),
+        )
+    else:
+        git_status = "missing"
+        rel_files = []
 
-    git_status, git_detail = probe_git_access(target)
-    if git_status == "blocked":
-        print(f"FAIL: {target}: git repository inaccessible -> {git_detail}")
-        return 1
-
-    rel_files = list_unignored_files(target, git_ok=(git_status == "ok"))
     handoff_rel = f"docs/{prefix}_handoff.md"
     if minimal_handoff:
         # Strictly scan .gitignore + handoff; warn (do not block) on other unvetted files since we only stage those 2.
@@ -947,12 +1005,19 @@ def init_project(argv):
         scan_repo_safety(target, rel_files, as_warn=False)
 
     if fails:
-        print(f"Init aborted for {project} (prefix: {prefix}) before git init/staging:")
+        print(f"Init aborted for {project} (prefix: {prefix}) before writing any files:")
         for w in warns:
             print(f"  WARN  {w}")
         for f in fails:
             print(f"  FAIL  {f}")
         print(f"\n{len(fails)} FAIL, {len(warns)} WARN")
+        return 1
+
+    try:
+        target.mkdir(parents=True, exist_ok=True)
+        gi_state, gi_added = ensure_gitignore(target)
+    except (OSError, ValueError) as e:
+        print(f"FAIL: {e}")
         return 1
 
     created = []
@@ -977,7 +1042,11 @@ def init_project(argv):
         (target / "docs").mkdir(exist_ok=True)
         h_path = target / handoff_rel
         if not h_path.exists():
-            h_path.write_text(render_handoff(project, prefix, date_s, dt_s, tool_arg, goal_arg), encoding="utf-8", newline="\n")
+            h_path.write_text(
+                render_handoff(project, prefix, date_s, dt_s, tool_arg, goal_arg, minimal=True),
+                encoding="utf-8",
+                newline="\n",
+            )
             created.append(handoff_rel)
         rc, _, err = run_git_checked(target, "add", ".gitignore", handoff_rel)
         if rc != 0:
@@ -1044,7 +1113,12 @@ def _detect_repo_profile(root, cfg):
         dp = root / d
         if dp.is_dir():
             for child in dp.rglob("*"):
-                if child.is_file() and child.name != ".gitkeep" and "__pycache__" not in child.parts:
+                if (
+                    child.is_file()
+                    and child.name != ".gitkeep"
+                    and "__pycache__" not in child.parts
+                    and child.suffix.lower() in CODE_FILE_SUFFIXES
+                ):
                     return "code"
     return "doc-ops"
 
@@ -1101,8 +1175,8 @@ def _check_docs_tree(root, prefix, cfg):
 
     for child in sorted(docs.iterdir()):
         if child.is_dir():
-            if child.name not in ("mockups", "archive"):
-                fails.append(f"docs/{child.name}/: unexpected subdirectory inside docs/ (only docs/mockups/ and docs/archive/ allowed)")
+            if child.name not in ("mockups", "assets", "archive"):
+                fails.append(f"docs/{child.name}/: unexpected subdirectory inside docs/ (only docs/mockups/, docs/assets/, and docs/archive/ allowed)")
             continue
         if child.name == ".gitkeep":
             continue
@@ -1455,9 +1529,327 @@ def check_project(argv):
                         fails.append(f"smoke test failed ({' '.join(cmd_parts)}): {detail[0]}")
                 except (OSError, subprocess.SubprocessError) as e:
                     fails.append(f"smoke test error ({' '.join(cmd_parts)}): {e}")
+            else:
+                warns.append(
+                    f"smoke test not auto-run for '{smoke_cmd}' - run manually or configure validate_pass.json 'smoke_test'"
+                )
 
     smoke_note = f", smoke: {smoke_cmd}" if (profile == "code" and smoke_cmd) else ""
     print(f"Project check: {project} (prefix: {prefix}, profile: {profile}{smoke_note})")
+    for w in warns:
+        print(f"  WARN  {w}")
+    for f in fails:
+        print(f"  FAIL  {f}")
+    print(f"\n{len(fails)} FAIL, {len(warns)} WARN")
+    return 1 if fails else 0
+
+
+def _normalize_ws(text):
+    return " ".join(text.split())
+
+
+def _extract_backlog_bullets(text):
+    items = []
+    for ln in text.splitlines():
+        s = ln.strip()
+        if re.match(r"^[-*]\s+\S", s):
+            body = re.sub(r"^[-*]\s+", "", s).strip()
+            if body and not body.startswith("*("):
+                items.append(body)
+    return items
+
+
+def _extract_decision_rows(text, filename):
+    """Extract bullet entries from Locked Decisions / Corrections sections (or full retired corrections/decisions docs)."""
+    rows = []
+    low = filename.lower()
+    whole_doc = low.endswith("_corrections.md") or low.endswith("_decisions.md")
+    section = "all" if whole_doc else None
+    for ln in text.splitlines():
+        s = ln.strip()
+        if not whole_doc:
+            if s.startswith("## Locked Decisions"):
+                section = "decisions"
+                continue
+            if s.startswith("## Corrections"):
+                section = "corrections"
+                continue
+            if s.startswith("## "):
+                section = None
+                continue
+        if section and re.match(r"^[-*]\s+\S", s):
+            body = re.sub(r"^[-*]\s+", "", s).strip()
+            if body and not body.startswith("*("):
+                rows.append(body)
+    return rows
+
+
+def _strip_superseded_tag(row_text):
+    return _normalize_ws(SUPERSEDED_TAG_RE.sub("", row_text))
+
+
+def _extract_section_text(text, heading):
+    lines = text.splitlines()
+    start = None
+    for idx, ln in enumerate(lines):
+        if ln.strip().lower() == heading.lower():
+            start = idx + 1
+            break
+    if start is None:
+        return None
+    out = []
+    for ln in lines[start:]:
+        if ln.strip().startswith("## "):
+            break
+        out.append(ln)
+    return "\n".join(out)
+
+
+def inventory_project(argv):
+    """CLI handler for --inventory [path] [--prefix ...] (read-only upgrade manifest)."""
+    args = list(argv)
+    try:
+        prefix_arg = _pop_opt(args, "--prefix")
+    except ValueError as e:
+        print(f"FAIL: {e}")
+        return 1
+
+    target = pathlib.Path(args[0]).resolve() if args else pathlib.Path.cwd().resolve()
+    if not target.is_dir():
+        print(f"FAIL: target path is not a directory: {target}")
+        return 1
+
+    project = infer_project_name(target)
+    cfg = load_project_config(target)
+    try:
+        prefix = normalize_prefix(project, cfg=cfg, override=prefix_arg)
+    except ValueError as e:
+        print(f"FAIL: {e}")
+        return 1
+
+    git_status, git_detail = probe_git_access(target)
+    if git_status == "blocked":
+        print(f"FAIL: {target}: git repository inaccessible or blocked -> {git_detail}")
+        return 1
+
+    git_ok = git_status == "ok"
+    head_hash = "(no git)"
+    remote_url = "(none)"
+    if git_ok:
+        rc_h, out_h, _ = run_git_checked(target, "rev-parse", "--short", "HEAD")
+        head_hash = out_h.strip() if rc_h == 0 and out_h.strip() else "(no commits)"
+        rc_r, out_r, _ = run_git_checked(target, "remote", "get-url", "origin")
+        remote_url = out_r.strip() if rc_r == 0 and out_r.strip() else "(none)"
+
+    profile = _detect_repo_profile(target, cfg)
+    smoke_cmd = _detect_smoke_test(target, cfg) or "(none)"
+    gi_rules = parse_gitignore_rules(target)
+    unignored = list_unignored_files(target, git_ok=git_ok)
+
+    backlog_items = 0
+    decision_rows = 0
+    manifest = []
+    artifact_re = re.compile(rf"^{re.escape(prefix)}(?:_([a-z0-9-]+))?_({'|'.join(ARTIFACT_TYPES)})\.md$")
+
+    for rel in unignored:
+        p = target / rel
+        if not p.is_file():
+            continue
+        parts = pathlib.PurePosixPath(rel).parts
+        top = parts[0]
+        name = parts[-1]
+        low = name.lower()
+
+        if rel.lower() == "backlog.md":
+            text, _ = read_now(p)
+            cnt = len(_extract_backlog_bullets(text))
+            backlog_items += cnt
+            manifest.append((rel, f"legacy-backlog ({cnt} items)", f"migrate into docs/{prefix}_tasks.md (Parked Ideas) & git mv to docs/archive/backlog.md"))
+        elif top == "docs" and len(parts) == 2 and name.endswith(".md"):
+            text, _ = read_now(p)
+            if low.endswith(("_handoff.md", "_corrections.md", "_decisions.md")):
+                cnt = len(_extract_decision_rows(text, name))
+                decision_rows += cnt
+            m = artifact_re.match(name)
+            if low in BANNED_DOC_NAMES or not m:
+                manifest.append((rel, "non-conforming-doc", f"read & rename/normalize under docs/{prefix}_<topic>_<type>.md or archive"))
+            else:
+                topic, dtype = m.group(1), m.group(2)
+                if dtype in ("corrections", "decisions"):
+                    manifest.append((rel, "retired-v7-continuity", f"merge rows into docs/{prefix}_handoff.md & git mv to docs/archive/"))
+                elif dtype == "handoff" and name != f"{prefix}_handoff.md":
+                    manifest.append((rel, "extra-handoff", f"merge decisions into docs/{prefix}_handoff.md & git mv to docs/archive/"))
+                elif dtype == "tasks" and name != f"{prefix}_tasks.md":
+                    manifest.append((rel, "extra-tasks", f"merge board tickets into docs/{prefix}_tasks.md or reclassify checklist to _notes.md"))
+                elif dtype == "spec" and name != f"{prefix}_spec.md":
+                    cat = "phase-spec" if (topic and PHASE_SPEC_TOPIC_RE.search(topic)) else "topic-spec"
+                    manifest.append((rel, cat, f"fold into docs/{prefix}_spec.md (## Sources) & git mv to docs/archive/ (or keep active subsystem)"))
+                else:
+                    fm = parse_yaml_frontmatter(text)
+                    if fm is None:
+                        manifest.append((rel, "missing-yaml", "add v8.4.3 YAML frontmatter"))
+                    elif fm.get("status") == "superseded":
+                        manifest.append((rel, "superseded-doc", "confirm folded into spec/handoff & git mv to docs/archive/"))
+        elif top == "docs" and len(parts) == 2 and name != ".gitkeep":
+            manifest.append((rel, "non-md-in-docs", "move to docs/mockups/, docs/assets/, docs/archive/, or ~/.gemini/documents/"))
+        elif top == "scripts" and len(parts) == 2 and p.suffix.lower() in (".py", ".ps1", ".sh"):
+            text, _ = read_now(p)
+            head = "\n".join(text.splitlines()[:50])
+            needs = []
+            if name != "deploy_LLM_contract.py" and not SCRIPT_NAME_RE.match(name):
+                needs.append("rename snake_case")
+            if not EXPECTS_HEADER_RE.search(head) or not WRITES_HEADER_RE.search(head):
+                needs.append("add Expects:/Writes: header")
+            if needs:
+                manifest.append((rel, "script-hygiene", " & ".join(needs)))
+        elif len(parts) == 1:
+            if not _is_allowed_root_file(name, prefix, cfg) and not _is_git_ignored(target, name, git_ok, gi_rules):
+                manifest.append((rel, "stray-root-file", "move to docs/, scripts/, src/, data/, or docs/archive/"))
+        elif top not in (set(ALLOWED_ROOT_DIRS) | set(cfg.get("allowed_root_dirs", [])) | (GOVERNANCE_ROOT_DIRS if prefix == "governance" else set())):
+            if not _is_git_ignored(target, top, git_ok, gi_rules):
+                manifest.append((rel, "stray-root-dir-file", f"relocate from {top}/ into docs/, src/, scripts/, data/, or docs/archive/"))
+
+    print(f"Upgrade inventory: {project} (prefix: {prefix}, profile: {profile}, head: {head_hash}, remote: {remote_url}, smoke: {smoke_cmd})")
+    print(f"Totals: {len(unignored)} unignored file(s) | {backlog_items} backlog item(s) | {decision_rows} decision/correction row(s) | {len(manifest)} action item(s)")
+    if manifest:
+        print("\nPath | Category | Proposed Action")
+        print("--- | --- | ---")
+        for rel, cat, act in manifest:
+            print(f"{rel} | {cat} | {act}")
+    else:
+        print("No legacy action items detected.")
+    return 0
+
+
+def check_upgrade(argv):
+    """CLI handler for --check-upgrade <baseline-commit> [path] [--prefix ...] (zero-loss upgrade proof)."""
+    args = list(argv)
+    try:
+        prefix_arg = _pop_opt(args, "--prefix")
+    except ValueError as e:
+        print(f"FAIL: {e}")
+        return 1
+
+    if not args:
+        print("FAIL: --check-upgrade requires <baseline-commit> [path]")
+        return 1
+    baseline_ref = args[0]
+    target = pathlib.Path(args[1]).resolve() if len(args) > 1 else pathlib.Path.cwd().resolve()
+    if not target.is_dir():
+        print(f"FAIL: target path is not a directory: {target}")
+        return 1
+
+    project = infer_project_name(target)
+    cfg = load_project_config(target)
+    try:
+        prefix = normalize_prefix(project, cfg=cfg, override=prefix_arg)
+    except ValueError as e:
+        print(f"FAIL: {e}")
+        return 1
+
+    git_status, git_detail = probe_git_access(target)
+    if git_status != "ok":
+        print(f"FAIL: {target}: git repository required for --check-upgrade ({git_detail or 'missing .git'})")
+        return 1
+
+    rc_ref, out_ref, err_ref = run_git_checked(target, "rev-parse", "--verify", f"{baseline_ref}^{{commit}}")
+    if rc_ref != 0:
+        print(f"FAIL: invalid baseline commit {baseline_ref!r} -> {err_ref.strip()}")
+        return 1
+    baseline_sha = out_ref.strip()[:7]
+
+    # 1. Spec & ## Sources check
+    spec_path = target / "docs" / f"{prefix}_spec.md"
+    sources_text = ""
+    if not spec_path.is_file():
+        fails.append(f"docs/{prefix}_spec.md: missing master Project Spec")
+    else:
+        stext, _ = read_now(spec_path)
+        sec = _extract_section_text(stext, "## Sources")
+        if sec is None or not any(re.match(r"^\s*[-*]\s+\S", ln) for ln in sec.splitlines()):
+            fails.append(f"docs/{prefix}_spec.md: missing '## Sources' section with bullet citations")
+        else:
+            sources_text = sec
+
+    handoff_path = target / "docs" / f"{prefix}_handoff.md"
+    handoff_norm = ""
+    handoff_raw = ""
+    if handoff_path.is_file():
+        handoff_raw, _ = read_now(handoff_path)
+        handoff_norm = _strip_superseded_tag(handoff_raw)
+
+    tasks_path = target / "docs" / f"{prefix}_tasks.md"
+    tasks_norm = ""
+    if tasks_path.is_file():
+        ttext, _ = read_now(tasks_path)
+        tasks_norm = _normalize_ws(ttext)
+
+    # 2. Baseline file accountability & archive provenance
+    rc_ls, out_ls, err_ls = run_git_checked(target, "ls-tree", "-r", "-z", "--name-only", baseline_ref)
+    if rc_ls != 0:
+        print(f"FAIL: git ls-tree failed -> {err_ls.strip()}")
+        return 1
+    base_files = [p for p in out_ls.split("\x00") if p]
+
+    rc_mv, out_mv, _ = run_git_checked(target, "diff", "--find-renames", "-M", "--name-status", baseline_ref)
+    renamed_map = {}
+    if rc_mv == 0:
+        for ln in out_mv.splitlines():
+            cols = ln.split("\t")
+            if len(cols) >= 3 and cols[0].startswith("R"):
+                renamed_map[cols[1]] = cols[2]
+
+    for rel in base_files:
+        name = pathlib.PurePosixPath(rel).name
+        if (target / rel).exists():
+            continue
+        moved_to = renamed_map.get(rel)
+        if not moved_to and (target / "docs" / "archive" / name).exists():
+            moved_to = f"docs/archive/{name}"
+        cited = (rel in sources_text) or (name in sources_text) or (rel in handoff_raw) or (name in handoff_raw)
+        if moved_to:
+            is_newly_archived_md = (
+                moved_to.startswith("docs/archive/")
+                and not rel.startswith("docs/archive/")
+                and rel.lower().endswith(".md")
+            )
+            if is_newly_archived_md and not cited:
+                fails.append(
+                    f"{rel}: archived to {moved_to} without citation in docs/{prefix}_spec.md (## Sources) or docs/{prefix}_handoff.md"
+                )
+        elif not cited:
+            fails.append(
+                f"{rel}: baseline file disappeared (not present, not renamed/archived, and not cited in docs/{prefix}_spec.md ## Sources)"
+            )
+
+    # 3. Backlog zero-loss check
+    backlog_checked = 0
+    for rel in base_files:
+        if rel.lower() == "backlog.md":
+            rc_b, out_b, _ = run_git_checked(target, "show", f"{baseline_ref}:{rel}")
+            if rc_b == 0:
+                for item in _extract_backlog_bullets(out_b):
+                    backlog_checked += 1
+                    if _normalize_ws(item) not in tasks_norm:
+                        fails.append(f"backlog item missing from docs/{prefix}_tasks.md -> {item[:80]}")
+
+    # 4. Decisions & corrections zero-loss check
+    rows_checked = 0
+    for rel in base_files:
+        low = rel.lower()
+        if low.startswith("docs/") and low.endswith(("_handoff.md", "_corrections.md", "_decisions.md")):
+            rc_d, out_d, _ = run_git_checked(target, "show", f"{baseline_ref}:{rel}")
+            if rc_d == 0:
+                for row in _extract_decision_rows(out_d, pathlib.PurePosixPath(rel).name):
+                    rows_checked += 1
+                    core = _strip_superseded_tag(row)
+                    if core and core not in handoff_norm:
+                        fails.append(f"decision/correction row from {rel} missing in docs/{prefix}_handoff.md -> {row[:80]}")
+
+    print(
+        f"Upgrade proof ({project}, baseline {baseline_sha}): "
+        f"{len(base_files)} baseline file(s), {backlog_checked} backlog item(s), {rows_checked} decision/correction row(s)."
+    )
     for w in warns:
         print(f"  WARN  {w}")
     for f in fails:
@@ -1492,6 +1884,12 @@ def main():
     if "--check-project" in argv:
         idx = argv.index("--check-project")
         return check_project(argv[:idx] + argv[idx + 1:])
+    if "--inventory" in argv:
+        idx = argv.index("--inventory")
+        return inventory_project(argv[:idx] + argv[idx + 1:])
+    if "--check-upgrade" in argv:
+        idx = argv.index("--check-upgrade")
+        return check_upgrade(argv[:idx] + argv[idx + 1:])
 
     terms = []
     if "--terms" in argv:

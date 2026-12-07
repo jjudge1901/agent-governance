@@ -426,7 +426,7 @@ class ValidatePassCheckProjectTests(unittest.TestCase):
         self.assertIn("docs/msoffice365_tasks.md", res_all.stdout)
 
     def test_init_minimal_handoff_stages_only_gitignore_and_handoff_and_blocks_secrets(self):
-        # 1. Minimal handoff on non-git folder stages ONLY .gitignore and docs/<prefix>_handoff.md
+        # 1. Minimal handoff on non-git folder stages ONLY .gitignore and docs/<prefix>_handoff.md with truthful wording (L4)
         repo = self.base / "PC_help"
         repo.mkdir()
         (repo / "unvetted_notes.txt").write_text("random draft\n", encoding="utf-8", newline="\n")
@@ -437,8 +437,12 @@ class ValidatePassCheckProjectTests(unittest.TestCase):
             capture_output=True, text=True, check=True,
         ).stdout.splitlines()
         self.assertEqual(sorted(staged), [".gitignore", "docs/pchelp_handoff.md"])
+        handoff_text = (repo / "docs" / "pchelp_handoff.md").read_text(encoding="utf-8")
+        self.assertIn("Minimal secrets-safe handoff checkpoint", handoff_text)
+        self.assertIn("Run `/upgrade_project`", handoff_text)
+        self.assertNotIn("standard scaffold", handoff_text)
 
-        # 2. Full --init blocks before git init if an unignored secret token is exposed
+        # 2. Full --init blocks BEFORE creating .gitignore or .git if an unignored secret token is exposed (M4)
         leaky = self.base / "leaky_repo"
         leaky.mkdir()
         fake_gh = "ghp_" + ("Z" * 36)
@@ -447,6 +451,7 @@ class ValidatePassCheckProjectTests(unittest.TestCase):
         self.assertEqual(res_leak.returncode, 1)
         self.assertIn("possible GitHub token", res_leak.stdout)
         self.assertFalse((leaky / ".git").exists())
+        self.assertFalse((leaky / ".gitignore").exists())
 
     def test_check_project_passes_doc_ops_and_code_repos(self):
         doc_repo, _ = self._init_compliant_repo("resume builder", with_code=False)
@@ -517,6 +522,137 @@ class ValidatePassCheckProjectTests(unittest.TestCase):
         if pairs is not None:
             expected_dst = deploy.HOME / ".gemini" / "scripts" / "validate_pass.py"
             self.assertIn((deploy.ROOT / "scripts" / "validate_pass.py", expected_dst), pairs)
+
+    def test_golden_init_to_check_project_and_dirty_repo_block(self):
+        repo = self.base / "fresh_app"
+        res_init = run_validator(self.base, "--init", str(repo), "--goal", "Fresh project test.")
+        self.assertEqual(res_init.returncode, 0, res_init.stdout + res_init.stderr)
+
+        # Immediately after --init (before filling placeholders / committing), ONLY expected FAILs fire
+        res_pre = run_validator(self.base, "--check-project", str(repo), "--allow-no-remote", "--allow-dirty")
+        self.assertEqual(res_pre.returncode, 1)
+        self.assertIn("HEAD missing", res_pre.stdout)
+        self.assertIn("unfilled template placeholder", res_pre.stdout)
+
+        # Fill spec placeholders, commit -> 0 FAIL, 0 WARN (with --allow-no-remote -> 1 WARN for remote)
+        spec_path = repo / "docs" / "freshapp_spec.md"
+        spec_path.write_text(
+            spec_path.read_text(encoding="utf-8")
+            .replace("<describe core components, files, and input -> processing -> output flow>", "CLI -> report.")
+            .replace("<describe supported platforms, CLIs/APIs, security boundaries, and hard limits>", "Python stdlib.")
+            .replace("<describe what this project deliberately does not do>", "Cloud hosting.")
+            .replace("<list code entry points and consolidated/archived docs backing this spec>", "`docs/freshapp_spec.md` (new project)."),
+            encoding="utf-8", newline="\n",
+        )
+        run_git(repo, "config", "user.email", "test@example.com")
+        run_git(repo, "config", "user.name", "Test Runner")
+        run_git(repo, "remote", "add", "origin", "https://github.com/example/fresh_app.git")
+        run_git(repo, "add", "-A")
+        run_git(repo, "commit", "-m", "chore: initial scaffold")
+
+        res_ok = run_validator(self.base, "--check-project", str(repo))
+        self.assertEqual(res_ok.returncode, 0, res_ok.stdout + res_ok.stderr)
+        self.assertIn("0 FAIL, 0 WARN", res_ok.stdout)
+
+        # Dirty existing repo blocks --init before any write (M4 / N1)
+        (repo / "README.md").write_text("# Uncommitted\n", encoding="utf-8", newline="\n")
+        res_dirty = run_validator(self.base, "--init", str(repo))
+        self.assertEqual(res_dirty.returncode, 1)
+        self.assertIn("uncommitted change(s)", res_dirty.stdout)
+
+    def test_m5_non_python_smoke_warns_and_m6_docs_assets_and_pdf_doc_ops(self):
+        # M6: PDF in src/ + docs/assets/ evidence image => doc-ops with 0 FAIL
+        doc_repo, _ = self._init_compliant_repo("resume builder", with_code=False)
+        (doc_repo / "src" / "resume.pdf").write_bytes(b"%PDF-1.4\n")
+        (doc_repo / "docs" / "assets").mkdir()
+        (doc_repo / "docs" / "assets" / "shot.png").write_bytes(PNG_HEADER + b"\x00\x01")
+        run_git(doc_repo, "add", "-A")
+        run_git(doc_repo, "commit", "-m", "add pdf and asset")
+        res_doc = run_validator(self.base, "--check-project", str(doc_repo))
+        self.assertEqual(res_doc.returncode, 0, res_doc.stdout + res_doc.stderr)
+        self.assertIn("profile: doc-ops", res_doc.stdout)
+
+        # M5: JS code repo without Python unittest or smoke_test warns on --run-smoke instead of silent skip
+        js_repo, _ = self._init_compliant_repo("web_app", with_code=False)
+        (js_repo / "package.json").write_text('{"name":"web","scripts":{"test":"vitest"}}\n', encoding="utf-8", newline="\n")
+        (js_repo / "tests").mkdir()
+        (js_repo / "tests" / "app.test.js").write_text("console.log('ok');\n", encoding="utf-8", newline="\n")
+        run_git(js_repo, "add", "-A")
+        run_git(js_repo, "commit", "-m", "add js test")
+        res_js = run_validator(self.base, "--check-project", str(js_repo), "--run-smoke")
+        self.assertEqual(res_js.returncode, 0, res_js.stdout + res_js.stderr)
+        self.assertIn("profile: code", res_js.stdout)
+        self.assertIn("smoke test not auto-run", res_js.stdout)
+
+    def test_inventory_and_check_upgrade_prove_zero_loss(self):
+        repo = self.base / "legacy_proj"
+        repo.mkdir()
+        run_git(repo, "init", "-b", "main")
+        run_git(repo, "config", "user.email", "test@example.com")
+        run_git(repo, "config", "user.name", "Test Runner")
+        (repo / "docs").mkdir()
+        (repo / "backlog.md").write_text(
+            "# Backlog\n- [2026-10-01] Keep legacy parser alert\n- [2026-10-02] Fix timeout retry\n",
+            encoding="utf-8", newline="\n",
+        )
+        (repo / "docs" / "legacyproj_phase1_spec.md").write_text("# Phase 1\nOld spec.\n", encoding="utf-8", newline="\n")
+        (repo / "docs" / "legacyproj_handoff.md").write_text(
+            "## Current State — R1 · 2026-10-01 09:00 · antigravity\n"
+            "Goal: Legacy\nState: Active\nFiles: docs/\nNext step: Upgrade\nBlocked by: none\nDo not: none\n\n"
+            "## Locked Decisions\n"
+            "- [2026-10-01] | R1 | Use SQLite locally | Ruled out cloud DB\n\n"
+            "## Corrections\n"
+            "- [2026-10-02] | R2 | Skipped test | Always run tests | N4\n",
+            encoding="utf-8", newline="\n",
+        )
+        run_git(repo, "add", "-A")
+        run_git(repo, "commit", "-m", "baseline legacy repo")
+        base_sha = subprocess.run(
+            ["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True, check=True
+        ).stdout.strip()
+
+        # 1. --inventory reports backlog items, decision rows, and legacy actions
+        res_inv = run_validator(self.base, "--inventory", str(repo))
+        self.assertEqual(res_inv.returncode, 0, res_inv.stdout + res_inv.stderr)
+        self.assertIn("2 backlog item(s) | 2 decision/correction row(s)", res_inv.stdout)
+        self.assertIn("backlog.md", res_inv.stdout)
+        self.assertIn("legacyproj_phase1_spec.md", res_inv.stdout)
+
+        # 2. Simulate upgrade: archive phase1 spec + backlog, synthesize spec with ## Sources, migrate backlog & supersede decision
+        (repo / "docs" / "archive").mkdir()
+        run_git(repo, "mv", "backlog.md", "docs/archive/backlog.md")
+        run_git(repo, "mv", "docs/legacyproj_phase1_spec.md", "docs/archive/legacyproj_phase1_spec.md")
+        (repo / "docs" / "legacyproj_spec.md").write_text(
+            "# Legacy Spec\n\n## Sources\n- `docs/archive/legacyproj_phase1_spec.md`\n- `docs/archive/backlog.md`\n\n## Changelog\n- Initial\n",
+            encoding="utf-8", newline="\n",
+        )
+        (repo / "docs" / "legacyproj_tasks.md").write_text(
+            "# Board\n\n## Parked Ideas\n- [2026-10-01] Keep legacy parser alert\n- [2026-10-02] Fix timeout retry\n",
+            encoding="utf-8", newline="\n",
+        )
+        (repo / "docs" / "legacyproj_handoff.md").write_text(
+            "## Current State — R3 · 2026-12-06 10:00 · antigravity\n"
+            "Goal: Upgraded\nState: Done\nFiles: docs/\nNext step: T1\nBlocked by: none\nDo not: none\n\n"
+            "## Locked Decisions\n"
+            "- [2026-10-01] [SUPERSEDED by 2026-12-06] | R1 | Use SQLite locally | Ruled out cloud DB\n\n"
+            "## Corrections\n"
+            "- [2026-10-02] | R2 | Skipped test | Always run tests | N4\n",
+            encoding="utf-8", newline="\n",
+        )
+        run_git(repo, "add", "-A")
+        run_git(repo, "commit", "-m", "chore: upgrade repo")
+
+        res_ok = run_validator(self.base, "--check-upgrade", base_sha, str(repo))
+        self.assertEqual(res_ok.returncode, 0, res_ok.stdout + res_ok.stderr)
+        self.assertIn("0 FAIL, 0 WARN", res_ok.stdout)
+
+        # 3. Dropping a backlog item or archived spec citation FAILS --check-upgrade
+        (repo / "docs" / "legacyproj_tasks.md").write_text("# Board\n\n## Parked Ideas\n- [2026-10-01] Keep legacy parser alert\n", encoding="utf-8", newline="\n")
+        (repo / "docs" / "legacyproj_spec.md").write_text("# Legacy Spec\n\n## Sources\n- `docs/archive/backlog.md`\n", encoding="utf-8", newline="\n")
+        res_fail = run_validator(self.base, "--check-upgrade", base_sha, str(repo))
+        self.assertEqual(res_fail.returncode, 1)
+        self.assertIn("Fix timeout retry", res_fail.stdout)
+        self.assertIn("archived to docs/archive/legacyproj_phase1_spec.md without citation", res_fail.stdout)
 
 
 if __name__ == "__main__":

@@ -28,7 +28,7 @@ You are executing **Build Slice (`/build_slice`)** — one vertical ticket per f
 
 ## Pass 2 — Verify (`N4`) ✅
 
-- Run the ticket's *Done When* checks, the full test suite, and `python scripts/validate_pass.py` (if present).
+- Run the ticket's *Done When* checks, the full test suite, and `python ~/.gemini/scripts/validate_pass.py`.
 - **Web/UI slices:** Prove rendered behavior via the built-in `browser` subagent (`BROWSER_HOST_FACTS` + screenshot + zero new console errors) or `chrome-devtools-plugin` MCP — or explicitly note `Unverified` if no browser tool is available.
 - **3-strike stop (`10_execution.md` §3):** If 3 targeted attempts fail, stop, report attempts + exact errors + last good commit hash, and do not try a 4th approach.
 

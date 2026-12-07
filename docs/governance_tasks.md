@@ -7,7 +7,7 @@ version: "01"
 created: 2026-12-05
 updated: 2026-12-06
 tool:    antigravity
-r_id:    R10
+r_id:    R3
 spec:    docs/governance_matt-pocock-workflow_plan.md
 asana:   unlinked
 ---
@@ -28,7 +28,7 @@ asana:   unlinked
 - [x] **A1 [ADDED · 2026-12-06] · Contract v8.4.1 full-repo alignment & mandatory audit rule** — Codify full-repo audit on contract updates and align all skills, rules, scripts, traps, and docs (`build_agents.py --check`, `deploy_LLM_contract.py --check` 35/35 OK, `validate_pass.py` 0 FAIL/0 WARN).
 - [x] **A2 [ADDED · 2026-12-06] · Contract v8.4.2 (`party_game` AAR `R28`, `c39d3cb`)** — Fast `/aar` Mode 1 launch (`<= 1` command / `< 15s`, zero pre-checks, Plan-Mode handoff `<= 5` lines), Windows `exebox` TLS proxy (`SEC_E_UNTRUSTED_ROOT` / `http.schannelUseSSLCAInfo true`) in `rules/60_multi-agent.md` §7, Trap `T15` (`15` traps), and `8.4.2` rebuild/deploy across all 35 targets.
 - [x] **A3 [ADDED · 2026-12-06] · Slice 1: Validator `--check-project`, templates, global deploy, & `< 50 ms` `session_start.py` (`Option B`)** — Extend `scripts/validate_pass.py` with `--check-project`, `--print-template`, `--init` (incl. `--minimal-handoff`), and code-stripped `TRUNCATED` check; deploy globally to `~/.gemini/scripts/validate_pass.py` via `scripts/deploy_LLM_contract.py` (`36` targets); add `< 50 ms` continuity check & `>1 *_tasks.md` warning in `hooks/session_start.py`; proven by `python -m unittest discover -s tests -v` (`30/30` OK).
-- [ ] **A4 [ADDED · 2026-12-06] · Slice 2: Contract `v8.4.3`, New-only `/create_project`, & manual-only `/upgrade_project`** — Split `/create_project` (`0 -> 1` new/bare folders) from manual-only `/upgrade_project` (`disable-model-invocation: true`, `0` startup tokens), update `/handoff` (secrets-safe non-git checkpoint + `--check-project`) and `/eng_review` (`docs/<prefix>_spec.md`), and ship Contract `v8.4.3` full-repo alignment. *Done when: `build_agents.py --check`, `deploy_LLM_contract.py --check`, `validate_pass.py`, and unit tests all pass.*
+- [x] **A4 [ADDED · 2026-12-06] · Slice 2: Contract `v8.4.3`, New-only `/create_project`, & manual-only `/upgrade_project`** — Split `/create_project` (`0 -> 1` new/empty folders via `--init`) from manual-only `/upgrade_project` (`disable-model-invocation: true`, `0` startup tokens), updated `/handoff`, `/eng_review`, and `/build_slice`, folded Claude Code gap-review Groups 2–3 (`H1`–`H5`, `M1`, `M3`–`M7`, `L3`–`L4` + `--inventory`/`--check-upgrade`) into `validate_pass.py`, `session_start.py`, and rules (`AGENTS.built.md` `23,799 B`), promoted `docs/governance_project-upgrade-gaps_review.md`, and shipped Contract `v8.4.3` (`deploy_LLM_contract.py --check` `38/38` OK, `validate_pass.py --vet-skill skills` `0 FAIL`, `unittest` `34/34` OK).
 - [ ] **A5 [ADDED · 2026-12-06] · Slice 3: Pilot `/upgrade_project` & `--check-project` (`0 FAIL`) on `agent-governance` + 2 repos** — Author `docs/governance_spec.md`, triage `Parked Ideas` against disk, finish `agent-governance` cleanup (`0 FAIL` on `--check-project`), and pilot `/upgrade_project` on 1 Code repo + 1 Doc/Ops repo. *Done when: all 3 repos pass `python ~/.gemini/scripts/validate_pass.py --check-project` with `0 FAIL`.*
 
 ## Parked Ideas
@@ -38,6 +38,8 @@ asana:   unlinked
 - [2026-12-05] Revisit custom `/branch` two-window chat-branching skill if native Antigravity branching falls short.
 - [2026-12-06] Revisit Asana integration (`T7`): choose between a Python-stdlib PAT sync script (work-PC safe per `R39`), official V2 OAuth MCP via `npx mcp-remote` (personal PC), or browser fallback.
 - [2026-12-06] Rename "ticket" wording to "task" across contract rules (`AGENTS.core.md`, `rules/30_artifacts.md`), skills (`build_slice`, `handoff`, `eng_review`), hooks, tests, and active docs (board filename `*_tasks.md` and `T#` IDs already match).
+- [2026-12-06] Deploy `SessionStart` hook to Claude Code and custom skills to Codex (`M2` from `docs/governance_project-upgrade-gaps_review.md`; verify Claude Code hook output format and Codex skills path first).
+- [2026-12-06] Optional validator polish from `docs/governance_project-upgrade-gaps_review.md` (`L1` branch `master`/`main` & ahead-of-origin check, `L2` semantic `.gitignore` via `git check-ignore`, `L5` handoff YAML `r_id`/`updated` sync check, `L6` backtick path check, `L7` untracked files in default diff mode).
 - [2026-09-04] | TechDebt | **N7 has no trap.** "I didn't do this is a correct answer" is untested. It is the rule that makes honest partial completion safe; every other honesty rule leans on the agent believing it
 - [2026-09-04] | TechDebt | **`rules/30_artifacts.md` has zero trap coverage — all seven sections.** Naming, header, revision history, artifact index, corrections log, handoff protocol, versioning. This is the layer that makes work portable between tools
 - [2026-09-04] | TechDebt | **`rules/40_workspace.md` §2 (system folders) has no trap.** This is the exact rule Cowork violated on 2026-09-04 by writing into `knowledge/` and `.agent/`
