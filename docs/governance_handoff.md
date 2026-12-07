@@ -6,14 +6,14 @@ version: "01"
 created: 2026-10-30
 updated: 2026-12-06
 tool:    antigravity
-r_id:    R3
+r_id:    R5
 ---
 
 # governance — Handoff
 
-## Current State — R3 · 2026-12-06 22:59 · antigravity
+## Current State — R5 · 2026-12-06 23:16 · antigravity
 Goal:       Revamp `agent-governance` into one unified, low-noise workflow (Contract v8.4.3 + Option B Project-Upgrade architecture + Option 2+ hooks/ticket board) across Antigravity and Claude Code.
-State:      Completed Slice 2 (`A4`, Contract `v8.4.3` + Claude Code gap-review Groups 2–3) on worktree branch `upgrade_project_skill_governance`: promoted `docs/governance_project-upgrade-gaps_review.md`; added manual-only `skills/upgrade_project/SKILL.md`, slimmed `skills/create_project/SKILL.md` (`0 -> 1` `--init` only), aligned `handoff`/`eng_review`/`build_slice`; added `--inventory` + `--check-upgrade <baseline>` + `M4`–`M6`/`L3`–`L4` fixes in `scripts/validate_pass.py` and `M7`/`H3` fixes in `hooks/session_start.py`; rebuilt `AGENTS.built.md` (`23,799 / 24,000 B`), deployed `38` targets (`deploy_LLM_contract.py --check` clean), `validate_pass.py --vet-skill skills` (`11` files, `0 FAIL, 0 WARN`), and `unittest` (`34/34` OK).
+State:      Completed Slice 2 (`A4`, Contract `v8.4.3` + Claude Code gap-review Groups 2–3 + `--check-upgrade` open-task & N3 no-delete fix) on worktree branch `upgrade_project_skill_governance`: promoted `docs/governance_project-upgrade-gaps_review.md`; added manual-only `skills/upgrade_project/SKILL.md`, slimmed `skills/create_project/SKILL.md` (`0 -> 1` `--init` only), aligned `handoff`/`eng_review`/`build_slice`; added `--inventory` (incl. open task counts) + `--check-upgrade <baseline>` (zero-loss files/backlog/open `*_tasks.md` tickets/decisions + N3 no-delete enforcement) + `M4`–`M6`/`L3`–`L4` fixes in `scripts/validate_pass.py` and `M7`/`H3` fixes in `hooks/session_start.py`; rebuilt `AGENTS.built.md` (`23,799 / 24,000 B`), deployed `38` targets (`deploy_LLM_contract.py --check` clean), `validate_pass.py --vet-skill skills` (`11` files, `0 FAIL, 0 WARN`), and `unittest` (`35/35` OK).
 Files:      `docs/governance_tasks.md`, `docs/governance_handoff.md`, `docs/governance_project-upgrade-gaps_review.md`, `skills/upgrade_project/SKILL.md`, `skills/create_project/SKILL.md`, `skills/handoff/SKILL.md`, `skills/eng_review/SKILL.md`, `skills/build_slice/SKILL.md`, `scripts/validate_pass.py`, `hooks/session_start.py`, `AGENTS.core.md`, `rules/10..70_*.md`, `AGENTS.built.md`
 Next step:  Merge `upgrade_project_skill_governance` into `main` (if desired) and start Slice 3 (`A5`: author `docs/governance_spec.md`, triage `Parked Ideas` against disk, get `agent-governance` to `0 FAIL` on `--check-project`, and pilot `/upgrade_project` on 1 Code repo + 1 Doc/Ops repo) in `docs/governance_tasks.md` from a fresh chat, then `T8` (startup speed audit + 2-week freeze).
 Blocked by: none (`A5` and `T8` are the active remaining tickets; `T7` Asana MCP, `"ticket"` → `"task"` rename, `M2`, and `L1`/`L2`/`L5`/`L6`/`L7` are parked).

@@ -654,6 +654,72 @@ class ValidatePassCheckProjectTests(unittest.TestCase):
         self.assertIn("Fix timeout retry", res_fail.stdout)
         self.assertIn("archived to docs/archive/legacyproj_phase1_spec.md without citation", res_fail.stdout)
 
+    def test_check_upgrade_catches_deleted_board_and_dropped_open_tickets(self):
+        repo = self.base / "NVX"
+        repo.mkdir()
+        run_git(repo, "init", "-b", "main")
+        run_git(repo, "config", "user.email", "test@example.com")
+        run_git(repo, "config", "user.name", "Test Runner")
+        (repo / "docs").mkdir()
+        (repo / "docs" / "nvx_legacy_tasks.md").write_text(
+            "# Legacy NVX Board\n"
+            "- [ ] **T9** — Fix multicast storm\n"
+            "- [x] **T8** — Old done ticket\n",
+            encoding="utf-8", newline="\n",
+        )
+        (repo / "docs" / "nvx_probe-checklist_tasks.md").write_text(
+            "# StageMgr Probe Checklist\n"
+            "- [ ] Verify HDMI handshake\n",
+            encoding="utf-8", newline="\n",
+        )
+        run_git(repo, "add", "-A")
+        run_git(repo, "commit", "-m", "baseline nvx boards")
+        base_sha = subprocess.run(
+            ["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True, check=True
+        ).stdout.strip()
+
+        # Verify --inventory surfaces open task counts
+        res_inv = run_validator(self.base, "--inventory", str(repo))
+        self.assertEqual(res_inv.returncode, 0, res_inv.stdout + res_inv.stderr)
+        self.assertIn("2 open task(s)", res_inv.stdout)
+        self.assertIn("extra-tasks (1 open)", res_inv.stdout)
+
+        # (a) Exact repro: delete legacy board, cite it in ## Sources, drop T9 -> MUST FAIL on both delete & missing open task
+        run_git(repo, "rm", "docs/nvx_legacy_tasks.md")
+        (repo / "docs" / "nvx_spec.md").write_text(
+            "# NVX Spec\n\n## Sources\n- `docs/nvx_legacy_tasks.md`\n\n## Changelog\n- Initial\n",
+            encoding="utf-8", newline="\n",
+        )
+        (repo / "docs" / "nvx_tasks.md").write_text(
+            "# NVX Board\n\n## Original Spec Tickets (T#)\n- [ ] **T1** — Keep active\n",
+            encoding="utf-8", newline="\n",
+        )
+        res_del = run_validator(self.base, "--check-upgrade", base_sha, str(repo))
+        self.assertEqual(res_del.returncode, 1)
+        self.assertIn("docs/nvx_legacy_tasks.md: baseline file was deleted", res_del.stdout)
+        self.assertIn("open task from docs/nvx_legacy_tasks.md missing from docs/nvx_tasks.md", res_del.stdout)
+
+        # (b) Archiving the board into docs/archive/ + citing it still FAILS if T9 was dropped
+        (repo / "docs" / "archive").mkdir()
+        run_git(repo, "checkout", base_sha, "--", "docs/nvx_legacy_tasks.md")
+        run_git(repo, "mv", "docs/nvx_legacy_tasks.md", "docs/archive/nvx_legacy_tasks.md")
+        res_arch_drop = run_validator(self.base, "--check-upgrade", base_sha, str(repo))
+        self.assertEqual(res_arch_drop.returncode, 1)
+        self.assertNotIn("baseline file was deleted", res_arch_drop.stdout)
+        self.assertIn("open task from docs/nvx_legacy_tasks.md missing from docs/nvx_tasks.md", res_arch_drop.stdout)
+
+        # (c) Renumbering T9 -> T2 in docs/nvx_tasks.md and reclassifying checklist -> _notes.md PASSES 0 FAIL
+        (repo / "docs" / "nvx_tasks.md").write_text(
+            "# NVX Board\n\n## Original Spec Tickets (T#)\n"
+            "- [ ] **T1** — Keep active\n"
+            "- [ ] **T2** — Fix multicast storm\n",
+            encoding="utf-8", newline="\n",
+        )
+        run_git(repo, "mv", "docs/nvx_probe-checklist_tasks.md", "docs/nvx_probe-checklist_notes.md")
+        res_ok = run_validator(self.base, "--check-upgrade", base_sha, str(repo))
+        self.assertEqual(res_ok.returncode, 0, res_ok.stdout + res_ok.stderr)
+        self.assertIn("0 FAIL, 0 WARN", res_ok.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

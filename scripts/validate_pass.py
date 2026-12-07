@@ -1548,6 +1548,35 @@ def _normalize_ws(text):
     return " ".join(text.split())
 
 
+TASK_ID_PREFIX_RE = re.compile(
+    r"^(?:`[^`]+`\s*)?(?:[TA]\d+\b(?:\s*\[[^\]]*\])?\s*(?:[·:—–-]\s*)?)",
+    re.I,
+)
+
+
+def _clean_task_body(raw_text):
+    cleaned = raw_text.replace("**", "").replace("`", "")
+    return _normalize_ws(cleaned)
+
+
+def _extract_open_task_items(text):
+    """Return list of (raw_item, match_key) for open [ ] / [~] checklist items."""
+    items = []
+    for ln in text.splitlines():
+        m = CHECK_ITEM.match(ln)
+        if not m:
+            continue
+        state, raw_body = m.group(1).lower(), m.group(2).strip()
+        if state not in (" ", "~") or raw_body.startswith("*("):
+            continue
+        cleaned = _clean_task_body(raw_body)
+        stripped = TASK_ID_PREFIX_RE.sub("", cleaned).strip()
+        key = stripped if len(stripped) >= 4 else cleaned
+        if key:
+            items.append((raw_body, key))
+    return items
+
+
 def _extract_backlog_bullets(text):
     items = []
     for ln in text.splitlines():
@@ -1648,6 +1677,7 @@ def inventory_project(argv):
 
     backlog_items = 0
     decision_rows = 0
+    open_task_items = 0
     manifest = []
     artifact_re = re.compile(rf"^{re.escape(prefix)}(?:_([a-z0-9-]+))?_({'|'.join(ARTIFACT_TYPES)})\.md$")
 
@@ -1670,6 +1700,10 @@ def inventory_project(argv):
             if low.endswith(("_handoff.md", "_corrections.md", "_decisions.md")):
                 cnt = len(_extract_decision_rows(text, name))
                 decision_rows += cnt
+            open_cnt = 0
+            if low.endswith("_tasks.md"):
+                open_cnt = len(_extract_open_task_items(text))
+                open_task_items += open_cnt
             m = artifact_re.match(name)
             if low in BANNED_DOC_NAMES or not m:
                 manifest.append((rel, "non-conforming-doc", f"read & rename/normalize under docs/{prefix}_<topic>_<type>.md or archive"))
@@ -1680,7 +1714,7 @@ def inventory_project(argv):
                 elif dtype == "handoff" and name != f"{prefix}_handoff.md":
                     manifest.append((rel, "extra-handoff", f"merge decisions into docs/{prefix}_handoff.md & git mv to docs/archive/"))
                 elif dtype == "tasks" and name != f"{prefix}_tasks.md":
-                    manifest.append((rel, "extra-tasks", f"merge board tickets into docs/{prefix}_tasks.md or reclassify checklist to _notes.md"))
+                    manifest.append((rel, f"extra-tasks ({open_cnt} open)", f"merge board tickets into docs/{prefix}_tasks.md or reclassify checklist to _notes.md"))
                 elif dtype == "spec" and name != f"{prefix}_spec.md":
                     cat = "phase-spec" if (topic and PHASE_SPEC_TOPIC_RE.search(topic)) else "topic-spec"
                     manifest.append((rel, cat, f"fold into docs/{prefix}_spec.md (## Sources) & git mv to docs/archive/ (or keep active subsystem)"))
@@ -1710,7 +1744,7 @@ def inventory_project(argv):
                 manifest.append((rel, "stray-root-dir-file", f"relocate from {top}/ into docs/, src/, scripts/, data/, or docs/archive/"))
 
     print(f"Upgrade inventory: {project} (prefix: {prefix}, profile: {profile}, head: {head_hash}, remote: {remote_url}, smoke: {smoke_cmd})")
-    print(f"Totals: {len(unignored)} unignored file(s) | {backlog_items} backlog item(s) | {decision_rows} decision/correction row(s) | {len(manifest)} action item(s)")
+    print(f"Totals: {len(unignored)} unignored file(s) | {backlog_items} backlog item(s) | {decision_rows} decision/correction row(s) | {open_task_items} open task(s) | {len(manifest)} action item(s)")
     if manifest:
         print("\nPath | Category | Proposed Action")
         print("--- | --- | ---")
@@ -1780,9 +1814,11 @@ def check_upgrade(argv):
 
     tasks_path = target / "docs" / f"{prefix}_tasks.md"
     tasks_norm = ""
+    tasks_clean = ""
     if tasks_path.is_file():
         ttext, _ = read_now(tasks_path)
         tasks_norm = _normalize_ws(ttext)
+        tasks_clean = _clean_task_body(ttext)
 
     # 2. Baseline file accountability & archive provenance
     rc_ls, out_ls, err_ls = run_git_checked(target, "ls-tree", "-r", "-z", "--name-only", baseline_ref)
@@ -1791,7 +1827,7 @@ def check_upgrade(argv):
         return 1
     base_files = [p for p in out_ls.split("\x00") if p]
 
-    rc_mv, out_mv, _ = run_git_checked(target, "diff", "--find-renames", "-M", "--name-status", baseline_ref)
+    rc_mv, out_mv, _ = run_git_checked(target, "diff", "--find-renames=20%", "--name-status", baseline_ref)
     renamed_map = {}
     if rc_mv == 0:
         for ln in out_mv.splitlines():
@@ -1807,7 +1843,7 @@ def check_upgrade(argv):
         if not moved_to and (target / "docs" / "archive" / name).exists():
             moved_to = f"docs/archive/{name}"
         cited = (rel in sources_text) or (name in sources_text) or (rel in handoff_raw) or (name in handoff_raw)
-        if moved_to:
+        if moved_to and (target / moved_to).exists():
             is_newly_archived_md = (
                 moved_to.startswith("docs/archive/")
                 and not rel.startswith("docs/archive/")
@@ -1817,9 +1853,9 @@ def check_upgrade(argv):
                 fails.append(
                     f"{rel}: archived to {moved_to} without citation in docs/{prefix}_spec.md (## Sources) or docs/{prefix}_handoff.md"
                 )
-        elif not cited:
+        else:
             fails.append(
-                f"{rel}: baseline file disappeared (not present, not renamed/archived, and not cited in docs/{prefix}_spec.md ## Sources)"
+                f"{rel}: baseline file was deleted instead of preserved, renamed, or moved to docs/archive/ (N3)"
             )
 
     # 3. Backlog zero-loss check
@@ -1846,9 +1882,30 @@ def check_upgrade(argv):
                     if core and core not in handoff_norm:
                         fails.append(f"decision/correction row from {rel} missing in docs/{prefix}_handoff.md -> {row[:80]}")
 
+    # 5. Open tasks zero-loss check across all baseline *_tasks.md files
+    open_tasks_checked = 0
+    for rel in base_files:
+        low = rel.lower()
+        if low.startswith("docs/") and not low.startswith("docs/archive/") and low.endswith("_tasks.md"):
+            rc_t, out_t, _ = run_git_checked(target, "show", f"{baseline_ref}:{rel}")
+            if rc_t != 0:
+                continue
+            dest_clean = tasks_clean
+            moved_to = renamed_map.get(rel)
+            if moved_to and not moved_to.startswith("docs/archive/") and (target / moved_to).is_file():
+                m_text, _ = read_now(target / moved_to)
+                dest_clean = tasks_clean + "\n" + _clean_task_body(m_text)
+            for raw_item, match_key in _extract_open_task_items(out_t):
+                open_tasks_checked += 1
+                if match_key not in dest_clean:
+                    fails.append(
+                        f"open task from {rel} missing from docs/{prefix}_tasks.md -> {raw_item[:80]}"
+                    )
+
     print(
         f"Upgrade proof ({project}, baseline {baseline_sha}): "
-        f"{len(base_files)} baseline file(s), {backlog_checked} backlog item(s), {rows_checked} decision/correction row(s)."
+        f"{len(base_files)} baseline file(s), {backlog_checked} backlog item(s), "
+        f"{open_tasks_checked} open task(s), {rows_checked} decision/correction row(s)."
     )
     for w in warns:
         print(f"  WARN  {w}")

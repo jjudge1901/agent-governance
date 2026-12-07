@@ -67,7 +67,7 @@ Execute the approved plan in clean, single-concern commits (`N8`; never run a pr
    - Re-run the baseline smoke test (`code` repos) and confirm zero regressions (`N4`).
 2. **Prove pre-commit conformance & zero loss:**
    - `python ~/.gemini/scripts/validate_pass.py --check-project <path> --allow-dirty` → must exit `0 FAIL`.
-   - `python ~/.gemini/scripts/validate_pass.py --check-upgrade <baseline-sha> <path>` → must exit `0 FAIL` (proves every baseline file is accounted for, every archived `.md` doc is cited in `## Sources` or `_handoff.md`, and zero backlog items or decision/correction rows were lost).
+   - `python ~/.gemini/scripts/validate_pass.py --check-upgrade <baseline-sha> <path>` → must exit `0 FAIL` (proves zero baseline files were deleted, every archived `.md` doc is cited in `## Sources` or `_handoff.md`, and zero backlog items, open `*_tasks.md` tickets, or decision/correction rows were lost).
 3. **Commit locally:**
    - Stage and commit locally (`chore: upgrade <project> to Contract v8.4.3 parity`) using prefix-matchable git commands (`60_multi-agent.md` §7). Never push unannounced.
 4. **Remote check (`N11`):**
