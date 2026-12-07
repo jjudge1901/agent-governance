@@ -16,9 +16,12 @@ survive file-sync tools.
 Antigravity gets two things: (1) a local plugin bundle at
 ~/.gemini/config/plugins/agent-governance/ (plugin.json + one consolidated
 trigger: always_on rules/AGENTS.md built from AGENTS.built.md, <= 24 KB, with
-retired split rule files pruned) plus all skills in ~/.gemini/config/skills/,
-and (2) a 1-line managed pointer block inside ~/.gemini/GEMINI.md. Everything
-outside the markers is left as it was.
+retired split rule files pruned) plus hooks, global ~/.gemini/scripts/validate_pass.py,
+and all skills in ~/.gemini/config/skills/, and (2) a 1-line managed pointer
+block inside ~/.gemini/GEMINI.md. Everything outside the markers is left as it was.
+
+Expects: Python 3.8+ stdlib, AGENTS.core.md, AGENTS.built.md, rules/*.md, skills/*/SKILL.md, hooks/*, scripts/validate_pass.py.
+Writes: installed copies under ~/.gemini/, ~/.claude/, and ~/.codex/ (nothing in --check, --doctor, or --dry-run modes).
 """
 
 import argparse
@@ -34,11 +37,13 @@ RULES = sorted((ROOT / "rules").glob("*.md"))
 SKILLS = sorted((ROOT / "skills").glob("*/SKILL.md"))
 HOOKS_JSON = ROOT / "hooks" / "hooks.json"
 HOOK_SCRIPTS = sorted((ROOT / "hooks").glob("*.py"))
+VALIDATOR = ROOT / "scripts" / "validate_pass.py"
 RETIRED_SKILLS = ("kickoff_eng_review", "deepen_project")
 MERGED = ROOT / "AGENTS.built.md"
 HOME = pathlib.Path.home()
 
 GEMINI = HOME / ".gemini" / "GEMINI.md"
+GLOBAL_SCRIPTS = HOME / ".gemini" / "scripts"
 AG_PLUGIN = HOME / ".gemini" / "config" / "plugins" / "agent-governance"
 AG_RULES = AG_PLUGIN / "rules"
 AG_MANIFEST = (
@@ -115,9 +120,10 @@ def plan(tool, workspace):
         if HOOKS_JSON.is_file():
             hooks.append((HOOKS_JSON, AG_PLUGIN / "hooks.json"))
             hooks.extend((h, AG_PLUGIN / "hooks" / h.name) for h in HOOK_SCRIPTS)
+        scripts = [(VALIDATOR, GLOBAL_SCRIPTS / "validate_pass.py")] if VALIDATOR.is_file() else []
         skills = [(s, HOME / ".gemini" / "config" / "skills" / s.parent.name / "SKILL.md")
                   for s in SKILLS]
-        return manifest + rules + hooks + skills
+        return manifest + rules + hooks + scripts + skills
     if tool == "claude":
         base = pathlib.Path(workspace) / ".claude" if workspace else HOME / ".claude"
         if not workspace and not base.is_dir():
@@ -201,7 +207,7 @@ def doctor():
         bad_ag = [d for s, d in ag_files if want_text(s) != read(d)]
         ret_ag = [d for d in retired_files("antigravity", None) if d.exists()]
         total_bad_ag = len(bad_ag) + len(ret_ag)
-        print(f"              {len(ag_files)} file(s) (plugin + rules + skills) · "
+        print(f"              {len(ag_files)} file(s) (plugin + rules + hooks + scripts + skills) · "
               f"{'all match the repo' if not total_bad_ag else str(total_bad_ag) + ' MISSING, DRIFTED, or RETIRED'}")
 
     for tool in ("claude", "codex"):

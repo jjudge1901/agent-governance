@@ -7,6 +7,7 @@ binary PNG handling, HTML/SVG prose-check exemptions, preserved UTF-8/NUL/N5
 safety checks on text mockups, and unchanged Markdown prose checks.
 """
 
+import importlib.util
 import pathlib
 import subprocess
 import sys
@@ -15,7 +16,15 @@ import unittest
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 VALIDATE_SCRIPT = REPO_ROOT / "scripts" / "validate_pass.py"
+DEPLOY_SCRIPT = REPO_ROOT / "scripts" / "deploy_LLM_contract.py"
 PNG_HEADER = b"\x89PNG\r\n\x1a\n"
+
+
+def load_module(name, path):
+    spec = importlib.util.spec_from_file_location(name, str(path))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def run_git(cwd, *args):
@@ -309,6 +318,205 @@ class ValidatePassMockupTests(unittest.TestCase):
         res_ok = run_validator(self.repo)
         self.assertEqual(res_ok.returncode, 0, res_ok.stdout + res_ok.stderr)
         self.assertIn("0 FAIL, 0 WARN", res_ok.stdout)
+
+    def test_diff_mode_strips_code_before_truncated_mojibake(self):
+        trunc = "\u00e2\u20ac"
+        rel = "docs/switchboard_mojibake_notes.md"
+        target = self._commit_file(rel, "# Notes\n")
+        target.write_text(
+            f"# Notes\nInline `{trunc}` and fenced:\n```\n{trunc}\n```\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        res_ok = run_validator(self.repo)
+        self.assertEqual(res_ok.returncode, 0, res_ok.stdout + res_ok.stderr)
+        self.assertIn("0 FAIL, 0 WARN", res_ok.stdout)
+
+        target.write_text(f"# Notes\nBroken {trunc}smart quote.\n", encoding="utf-8", newline="\n")
+        res_fail = run_validator(self.repo)
+        self.assertEqual(res_fail.returncode, 1)
+        self.assertIn("truncated mojibake", res_fail.stdout)
+
+
+class ValidatePassCheckProjectTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.base = pathlib.Path(self._tmp.name)
+        self.vp = load_module("validate_pass_mod", VALIDATE_SCRIPT)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def _init_compliant_repo(self, folder_name, with_code=False):
+        repo = self.base / folder_name
+        res = run_validator(self.base, "--init", str(repo), "--goal", f"Deliver {folder_name} cleanly.")
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        prefix = self.vp.normalize_prefix(folder_name)
+        spec_path = repo / "docs" / f"{prefix}_spec.md"
+        spec_path.write_text(
+            "---\n"
+            f"project: {prefix}\n"
+            "type:    spec\n"
+            "status:  active\n"
+            'version: "01"\n'
+            "created: 2026-12-06\n"
+            "updated: 2026-12-06\n"
+            "tool:    antigravity\n"
+            "r_id:    R1\n"
+            "---\n\n"
+            f"# {folder_name} — Project Specification\n\n"
+            "## 1. Purpose & Users\n- Internal tool.\n\n"
+            "## 2. Components & Data Flow\n- CLI -> output.\n\n"
+            "## 3. Interfaces & Hard Constraints\n- Python stdlib.\n\n"
+            "## 4. Non-Goals (Out of Scope)\n- External SaaS.\n\n"
+            "## Changelog\n- **2026-12-06 (`v01`):** Initial spec.\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        (repo / "scripts" / "helper_tool.py").write_text(
+            '"""Helper tool.\n\nExpects: Python 3.8+.\nWrites: nothing.\n"""\nprint("ok")\n',
+            encoding="utf-8",
+            newline="\n",
+        )
+        if with_code:
+            (repo / "src" / "app.py").write_text("def add(a, b):\n    return a + b\n", encoding="utf-8", newline="\n")
+            (repo / "public").mkdir()
+            (repo / "public" / "index.html").write_text("<h1>App</h1>\n", encoding="utf-8", newline="\n")
+            (repo / "server").mkdir()
+            (repo / "server" / "api.py").write_text("STATUS = 'ok'\n", encoding="utf-8", newline="\n")
+            (repo / "package.json").write_text('{"name":"demo","scripts":{"test":"echo ok"}}\n', encoding="utf-8", newline="\n")
+            (repo / "tests").mkdir()
+            (repo / "tests" / "test_app.py").write_text(
+                "import unittest\nfrom src.app import add\n\n"
+                "class T(unittest.TestCase):\n"
+                "    def test_add(self): self.assertEqual(add(1, 2), 3)\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+        run_git(repo, "config", "user.email", "test@example.com")
+        run_git(repo, "config", "user.name", "Test Runner")
+        run_git(repo, "remote", "add", "origin", f"https://github.com/example/{prefix}.git")
+        run_git(repo, "add", "-A")
+        run_git(repo, "commit", "-m", "chore: initial compliant scaffold")
+        return repo, prefix
+
+    def test_prefix_normalization_and_worktree_inference(self):
+        self.assertEqual(self.vp.normalize_prefix("MS Office 365"), "msoffice365")
+        self.assertEqual(self.vp.normalize_prefix("NVX"), "nvx")
+        self.assertEqual(self.vp.normalize_prefix("party_game"), "partygame")
+        self.assertEqual(self.vp.normalize_prefix("resume builder"), "resumebuilder")
+        self.assertEqual(self.vp.normalize_prefix("PC_help"), "pchelp")
+        self.assertEqual(self.vp.normalize_prefix("agent-governance"), "governance")
+        wt = pathlib.Path("C:/Users/example/.gemini/antigravity/worktrees/party_game/slice-1")
+        self.assertEqual(self.vp.infer_project_name(wt), "party_game")
+
+    def test_print_template_emits_canonical_starters(self):
+        res_spec = run_validator(self.base, "--print-template", "spec", "--project", "resume builder")
+        self.assertEqual(res_spec.returncode, 0, res_spec.stdout + res_spec.stderr)
+        self.assertIn("project: resumebuilder", res_spec.stdout)
+        self.assertIn("type:    spec", res_spec.stdout)
+        self.assertIn("## Changelog", res_spec.stdout)
+
+        res_all = run_validator(self.base, "--print-template", "all", "--project", "MS Office 365")
+        self.assertEqual(res_all.returncode, 0, res_all.stdout + res_all.stderr)
+        self.assertIn("*.env", res_all.stdout)
+        self.assertIn("!.env.example", res_all.stdout)
+        self.assertIn("docs/msoffice365_spec.md", res_all.stdout)
+        self.assertIn("docs/msoffice365_handoff.md", res_all.stdout)
+        self.assertIn("docs/msoffice365_tasks.md", res_all.stdout)
+
+    def test_init_minimal_handoff_stages_only_gitignore_and_handoff_and_blocks_secrets(self):
+        # 1. Minimal handoff on non-git folder stages ONLY .gitignore and docs/<prefix>_handoff.md
+        repo = self.base / "PC_help"
+        repo.mkdir()
+        (repo / "unvetted_notes.txt").write_text("random draft\n", encoding="utf-8", newline="\n")
+        res = run_validator(self.base, "--init", str(repo), "--minimal-handoff")
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        staged = subprocess.run(
+            ["git", "-C", str(repo), "diff", "--cached", "--name-only"],
+            capture_output=True, text=True, check=True,
+        ).stdout.splitlines()
+        self.assertEqual(sorted(staged), [".gitignore", "docs/pchelp_handoff.md"])
+
+        # 2. Full --init blocks before git init if an unignored secret token is exposed
+        leaky = self.base / "leaky_repo"
+        leaky.mkdir()
+        fake_gh = "ghp_" + ("Z" * 36)
+        (leaky / "notes.txt").write_text(f"token={fake_gh}\n", encoding="utf-8", newline="\n")
+        res_leak = run_validator(self.base, "--init", str(leaky))
+        self.assertEqual(res_leak.returncode, 1)
+        self.assertIn("possible GitHub token", res_leak.stdout)
+        self.assertFalse((leaky / ".git").exists())
+
+    def test_check_project_passes_doc_ops_and_code_repos(self):
+        doc_repo, _ = self._init_compliant_repo("resume builder", with_code=False)
+        res_doc = run_validator(self.base, "--check-project", str(doc_repo))
+        self.assertEqual(res_doc.returncode, 0, res_doc.stdout + res_doc.stderr)
+        self.assertIn("profile: doc-ops", res_doc.stdout)
+        self.assertIn("0 FAIL, 0 WARN", res_doc.stdout)
+
+        code_repo, _ = self._init_compliant_repo("party_game", with_code=True)
+        res_code = run_validator(self.base, "--check-project", str(code_repo), "--run-smoke")
+        self.assertEqual(res_code.returncode, 0, res_code.stdout + res_code.stderr)
+        self.assertIn("profile: code", res_code.stdout)
+        self.assertIn("0 FAIL, 0 WARN", res_code.stdout)
+
+    def test_check_project_catches_all_structural_and_hygiene_violations(self):
+        repo, prefix = self._init_compliant_repo("NVX", with_code=False)
+        (repo / "backlog.md").write_text("# Old backlog\n", encoding="utf-8", newline="\n")
+        (repo / "02_governance").mkdir()
+        (repo / "02_governance" / "item.txt").write_text("x\n", encoding="utf-8", newline="\n")
+        (repo / "docs" / "README.md").write_text("# Bad\n", encoding="utf-8", newline="\n")
+        (repo / "docs" / "export.docx").write_bytes(b"PK\x03\x04fake")
+        (repo / "docs" / f"{prefix}_phase1_tasks.md").write_text(
+            "---\nproject: nvx\ntopic: phase1\ntype: tasks\nstatus: active\nversion: \"01\"\n"
+            "created: 2026-12-06\nupdated: 2026-12-06\ntool: antigravity\nr_id: R1\n---\n# T\n",
+            encoding="utf-8", newline="\n",
+        )
+        (repo / "docs" / f"{prefix}_phase1_spec.md").write_text(
+            "---\nproject: nvx\ntopic: phase1\ntype: spec\nstatus: active\nversion: \"01\"\n"
+            "created: 2026-12-06\nupdated: 2026-12-06\ntool: antigravity\nr_id: R1\n---\n"
+            "# Phase 1\nSee [broken](../missing_file.md).\n",
+            encoding="utf-8", newline="\n",
+        )
+        (repo / "scripts" / "BadScript.py").write_text("def broken(:\n    pass\n", encoding="utf-8", newline="\n")
+        (repo / ".gitignore").write_text(".env\nscratch/*\n!scratch/.gitkeep\n", encoding="utf-8", newline="\n")
+        (repo / "docs" / "archive").mkdir()
+        (repo / "docs" / "archive" / "old_unformatted_notes.md").write_text("Old archive note.\n", encoding="utf-8", newline="\n")
+
+        res = run_validator(self.base, "--check-project", str(repo), "--allow-dirty")
+        self.assertEqual(res.returncode, 1)
+        for expected in (
+            "missing required pattern(s)",
+            "backlog.md: legacy root backlog",
+            "02_governance/: stray root directory",
+            "docs/README.md: banned filename",
+            "docs/export.docx: non-Markdown file",
+            "multiple or misnamed *_tasks.md",
+            "phase/version spec in docs/",
+            "broken relative link -> ../missing_file.md",
+            "scripts/BadScript.py: script filename must be snake_case",
+            "header must document 'Expects:' and 'Writes:'",
+            "Python syntax error",
+        ):
+            self.assertIn(expected, res.stdout, res.stdout)
+        self.assertNotIn("old_unformatted_notes.md", res.stdout)
+
+    def test_check_project_fails_loudly_on_inaccessible_git_metadata(self):
+        repo = self.base / "blocked_git"
+        repo.mkdir()
+        (repo / ".git").write_text("gitdir: /nonexistent/sandbox/blocked_dir\n", encoding="utf-8", newline="\n")
+        res = run_validator(self.base, "--check-project", str(repo))
+        self.assertEqual(res.returncode, 1)
+        self.assertIn("git repository inaccessible or blocked", res.stdout)
+        self.assertNotIn("no commits", res.stdout)
+
+    def test_deploy_plan_includes_global_validator(self):
+        deploy = load_module("deploy_mod", DEPLOY_SCRIPT)
+        pairs = deploy.plan("antigravity", None)
+        if pairs is not None:
+            expected_dst = deploy.HOME / ".gemini" / "scripts" / "validate_pass.py"
+            self.assertIn((deploy.ROOT / "scripts" / "validate_pass.py", expected_dst), pairs)
 
 
 if __name__ == "__main__":

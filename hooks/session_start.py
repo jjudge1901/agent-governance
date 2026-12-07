@@ -54,20 +54,65 @@ def infer_project_name(root):
     return root.name
 
 
-def find_doc(root, project, suffix):
-    """Locate docs/<project>_<suffix> (or docs/governance_<suffix> for agent-governance)."""
+def normalize_prefix(project):
+    """Normalize folder/project names (spaces, capitals, underscores, hyphens) to artifact prefix."""
+    if project == "agent-governance":
+        return "governance"
+    return re.sub(r"[^a-z0-9]", "", (project or "").lower())
+
+
+def find_docs_with_matches(root, project, suffix):
+    """Return (selected_path_or_none, all_matches) for docs/*_<suffix>."""
     docs = root / "docs"
     if not docs.is_dir():
-        return None
-    prefixes = [project]
-    if project == "agent-governance":
-        prefixes.append("governance")
-    for pref in prefixes:
+        return None, []
+    prefix = normalize_prefix(project)
+    candidates = []
+    for pref in (project, prefix):
+        if pref and pref not in candidates:
+            candidates.append(pref)
+    matches = sorted(docs.glob(f"*_{suffix}"))
+    for pref in candidates:
         candidate = docs / f"{pref}_{suffix}"
         if candidate.is_file():
-            return candidate
-    matches = sorted(docs.glob(f"*_{suffix}"))
-    return matches[0] if len(matches) == 1 else None
+            return candidate, matches
+    if len(matches) == 1:
+        return matches[0], matches
+    if len(matches) > 1 and suffix == "tasks.md":
+        return matches[0], matches
+    return None, matches
+
+
+def find_doc(root, project, suffix):
+    """Locate docs/<project>_<suffix> or docs/<normalized_prefix>_<suffix>."""
+    selected, _ = find_docs_with_matches(root, project, suffix)
+    return selected
+
+
+def check_continuity_fast(root, project):
+    """Fast (<50 ms, zero subprocess) check of v8.4 continuity singletons and root backlog.md."""
+    docs = root / "docs"
+    prefix = normalize_prefix(project) or project.lower()
+    issues = []
+    missing = []
+    for suffix in ("spec.md", "handoff.md", "tasks.md"):
+        found = (
+            (docs / f"{prefix}_{suffix}").is_file()
+            or (docs / f"{project}_{suffix}").is_file()
+        )
+        if not found:
+            missing.append(f"docs/{prefix}_{suffix}")
+    if missing:
+        issues.append("Missing continuity file(s): " + ", ".join(missing))
+    if (root / "backlog.md").is_file():
+        issues.append(f"Legacy root `backlog.md` present — migrate open items into `docs/{prefix}_tasks.md`.")
+    all_tasks = sorted(docs.glob("*_tasks.md")) if docs.is_dir() else []
+    if len(all_tasks) > 1:
+        names = ", ".join(p.name for p in all_tasks)
+        issues.append(
+            f"Multiple `*_tasks.md` boards detected in `docs/` ({names}) — merge into `docs/{prefix}_tasks.md`."
+        )
+    return issues
 
 
 def git_status_summary(root):
@@ -166,8 +211,9 @@ def build_message(payload):
         )
 
     status = git_status_summary(root)
-    handoff_path = find_doc(root, project, "handoff.md")
-    tasks_path = find_doc(root, project, "tasks.md")
+    handoff_path, _ = find_docs_with_matches(root, project, "handoff.md")
+    tasks_path, _ = find_docs_with_matches(root, project, "tasks.md")
+    continuity_issues = check_continuity_fast(root, project)
 
     parts = [
         f"[SessionStart] Active project detected: `{project}` (`{root}`).",
@@ -176,6 +222,9 @@ def build_message(payload):
         f"already names the project or a slash command; stop via [DECISION NEEDED] if git is dirty or behind).",
         f"Git status (`git status --short -b`):\n{status}",
     ]
+
+    if continuity_issues:
+        parts.append("[Continuity Check]\n" + "\n".join(f"- {item}" for item in continuity_issues))
 
     if handoff_path:
         state, decisions, corrections = parse_handoff(handoff_path)

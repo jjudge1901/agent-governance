@@ -7,7 +7,7 @@ version: "09"
 created: 2026-10-06
 updated: 2026-12-06
 tool:    antigravity
-r_id:    R2
+r_id:    R10
 ---
 
 # Scripts Index
@@ -17,14 +17,14 @@ script.** If one here does the job, or does it with a flag, extend that one inst
 extending is a Revise under the Document Change Protocol. A new script is justified
 only when nothing here fits, and the run report must say which were checked and why.
 
-No script may modify a source document (N2). Every script below is read-only with
+No script may modify a source document (N3). Every script below is read-only with
 respect to documents: they generate, copy, or report.
 
 | Script | Does | Writes | Created |
 |---|---|---|---|
 | `build_agents.py` | Merges `AGENTS.core.md` + `rules/*.md` into `AGENTS.built.md` (non-root filename prevents Antigravity double-loading). Strips `<!-- operator-only -->` sections and enforces Antigravity's 24,000-byte and Codex's 32,768-byte caps | `AGENTS.built.md` | pre-R20; updated to `AGENTS.built.md` + 24,000 B cap at v8.2 (`R5`) |
-| `deploy_LLM_contract.py` | Copies the v8.2 contract and all 9 canonical skills (`skills/*/SKILL.md`, including `ig_saved`) out to each tool — `~/.claude/rules/` (including `70_coding.md`) + `~/.claude/skills/` for Claude Code, a 1-line managed pointer in `~/.gemini/GEMINI.md` + single consolidated `trigger: always_on` plugin file (`~/.gemini/config/plugins/agent-governance/rules/AGENTS.md`) + `~/.gemini/config/skills/` for Antigravity, `AGENTS.md` for Codex — and prunes `RETIRED_SKILLS` (`kickoff_eng_review`, `deepen_project`) and retired split plugin rule files. Copies outward only, never reads back. `--check` detects drift and retired leftovers, `--doctor` reports machine state | installed copies | pre-R20, renamed from `install.py` at R22; skills at R3 (v8.0); plugin bundle at R5/R15 (v8.1); `RETIRED_SKILLS` at R5/R16; consolidated v8.2 plugin + 1-line `GEMINI.md` at R5 |
-| `validate_pass.py` | Post-pass damage check on changed documents and visual mockups plus security gates (pure Python stdlib): encoding, NUL bytes, mojibake, lost punctuation (`*_handoff.md`, `NO_CLAIM_LINT` rule files, and `.html`/`.svg` mockups exempt; checks 9-key handoff schema and `docs/mockups/{project}_{topic}_mockup.<html|svg|png>` naming + PNG header), dropped `[TODO]` / `[DECISION NEEDED]` and `@me:` comments (ignoring fenced/inline code), checklist items flipped to `[x]`, claims without evidence, secret/`.env`/`.gitignore` checks, and `--vet-skill <path>` static/AST security vetting | nothing | pre-R20; v8.0 handoff check at R24; mockup check at R1; code-stripped markers + `AGENTS.built.md` / `NO_CLAIM_LINT` `PUNCT` exemption at v8.2 (`R5`); secret scan + `--vet-skill` at R39 |
+| `deploy_LLM_contract.py` | Copies the contract, hooks, global `~/.gemini/scripts/validate_pass.py`, and all 10 canonical skills (`skills/*/SKILL.md`, 36 total targets) out to each tool — `~/.claude/rules/` (including `70_coding.md`) + `~/.claude/skills/` for Claude Code, a 1-line managed pointer in `~/.gemini/GEMINI.md` + single consolidated `trigger: always_on` plugin file (`~/.gemini/config/plugins/agent-governance/rules/AGENTS.md`) + `hooks.json`/`hooks/*.py` + `~/.gemini/scripts/validate_pass.py` + `~/.gemini/config/skills/` for Antigravity, `AGENTS.md` for Codex — and prunes `RETIRED_SKILLS` (`kickoff_eng_review`, `deepen_project`) and retired split plugin rule files. Copies outward only, never reads back. `--check` detects drift and retired leftovers, `--doctor` reports machine state | installed copies | pre-R20, renamed from `install.py` at R22; skills at R3 (v8.0); plugin bundle at R5/R15 (v8.1); `RETIRED_SKILLS` at R5/R16; consolidated v8.2 plugin + 1-line `GEMINI.md` at R5; hooks at T3; global `validate_pass.py` at A3 (`R10`) |
+| `validate_pass.py` | Post-pass damage check on changed documents and visual mockups, whole-repo v8.4 conformance audit (`--check-project`), canonical starter templates & non-destructive scaffold helper (`--print-template` / `--init`, including `--minimal-handoff`), plus security gates (pure Python stdlib, deployed globally to `~/.gemini/scripts/validate_pass.py`): encoding, NUL bytes, mojibake (code-stripped `TRUNCATED`), lost punctuation (`*_handoff.md`, `NO_CLAIM_LINT` rule files, and `.html`/`.svg` mockups exempt; checks 9-key handoff schema and `docs/mockups/{project}_{topic}_mockup.<html|svg|png>` naming + PNG header), dropped `[TODO]` / `[DECISION NEEDED]` and `@me:` comments (ignoring fenced/inline code), checklist items flipped to `[x]`, claims without evidence, secret/`.env`/`.gitignore` checks, and `--vet-skill <path>` static/AST security vetting | nothing (`--init` writes only missing scaffold/template files and missing `.gitignore` rules) | pre-R20; v8.0 handoff check at R24; mockup check at R1; code-stripped markers + `AGENTS.built.md` / `NO_CLAIM_LINT` `PUNCT` exemption at v8.2 (`R5`); secret scan + `--vet-skill` at R39; `--check-project`, `--print-template`, `--init`, and code-stripped `TRUNCATED` at A3 (`R10`) |
 | `what_changed.py` | One report of what moved across the whole workspace — uncommitted changes, unpushed commits, which tool committed last, and folders that are not git repositories at all. Answers "what did I leave behind" before switching machines | nothing | R28 |
 | `export_to_word.py` | Markdown to `.docx` export. **Parked and unreviewed** — see `docs/archive/governance_word-export_handoff.md`. Untracked by deliberate choice; not part of the contract tooling | `.docx` files | pre-R20, parked |
 
@@ -36,6 +36,7 @@ respect to documents: they generate, copy, or report.
 - **Staging a third-party skill?** `python scripts/validate_pass.py --vet-skill <path>` before copying into `skills/` or global skill folders.
 - **Changed a document or pre-push check?** `validate_pass.py` (checks prose + secrets/`.env`/`.gitignore`), and paste the output
   (`rules/10_execution.md` §4).
+- **Auditing or initializing any project repo?** `python ~/.gemini/scripts/validate_pass.py --check-project [path]` (whole-repo v8.4 conformance) or `--print-template` / `--init`.
 - **Leaving a machine, or starting the day?** `what_changed.py`.
 - **A rule seems not to be applying?** `deploy_LLM_contract.py --check` first — the
   usual cause is an edit that was never deployed.

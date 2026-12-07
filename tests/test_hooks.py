@@ -3,6 +3,7 @@ import pathlib
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -91,6 +92,56 @@ class HooksTests(unittest.TestCase):
         data = json.loads((ROOT / "hooks" / "hooks.json").read_text(encoding="utf-8"))
         self.assertIn("agent-governance-session-start", data)
         self.assertIn("agent-governance-compaction-guard", data)
+
+    def test_session_start_normalizes_prefixes_and_runs_fast_continuity_check(self):
+        self.assertEqual(session_start.normalize_prefix("MS Office 365"), "msoffice365")
+        self.assertEqual(session_start.normalize_prefix("NVX"), "nvx")
+        self.assertEqual(session_start.normalize_prefix("party_game"), "partygame")
+        self.assertEqual(session_start.normalize_prefix("resume builder"), "resumebuilder")
+        self.assertEqual(session_start.normalize_prefix("agent-governance"), "governance")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = pathlib.Path(tmp) / "MS Office 365"
+            (repo / ".git").mkdir(parents=True)
+            docs = repo / "docs"
+            docs.mkdir()
+            (docs / "msoffice365_handoff.md").write_text(
+                "## Current State — R1 · 2026-12-06 10:00 · antigravity\nGoal: Docs\nNext step: T1\n",
+                encoding="utf-8",
+            )
+            (docs / "msoffice365_tasks.md").write_text(
+                "---\nproject: msoffice365\ntype: tasks\n---\n\n# Board\n- [ ] **T1** — Draft\n",
+                encoding="utf-8",
+            )
+            (repo / "backlog.md").write_text("# Legacy Backlog\n", encoding="utf-8")
+
+            t0 = time.perf_counter()
+            issues = session_start.check_continuity_fast(repo, "MS Office 365")
+            elapsed = time.perf_counter() - t0
+            self.assertLess(elapsed, 0.050, f"check_continuity_fast took {elapsed*1000:.1f} ms")
+            self.assertTrue(any("docs/msoffice365_spec.md" in i for i in issues), issues)
+            self.assertTrue(any("backlog.md" in i for i in issues), issues)
+
+            msg = session_start.build_message({"workspacePaths": [str(repo)]})
+            self.assertIn("From `msoffice365_handoff.md`:", msg)
+            self.assertIn("Active Ticket Board (`msoffice365_tasks.md`):", msg)
+            self.assertIn("[Continuity Check]", msg)
+            self.assertIn("docs/msoffice365_spec.md", msg)
+
+    def test_session_start_warns_on_multiple_tasks_boards_instead_of_returning_none(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = pathlib.Path(tmp) / "NVX"
+            (repo / ".git").mkdir(parents=True)
+            docs = repo / "docs"
+            docs.mkdir()
+            (docs / "nvx_phase1_tasks.md").write_text("# Phase 1\n- [ ] T1\n", encoding="utf-8")
+            (docs / "nvx_phase2_tasks.md").write_text("# Phase 2\n- [ ] T2\n", encoding="utf-8")
+
+            msg = session_start.build_message({"workspacePaths": [str(repo)]})
+            self.assertIn("Multiple `*_tasks.md` boards detected", msg)
+            self.assertIn("nvx_phase1_tasks.md", msg)
+            self.assertIn("nvx_phase2_tasks.md", msg)
+            self.assertIn("Active Ticket Board (`nvx_phase1_tasks.md`):", msg)
 
 
 if __name__ == "__main__":
