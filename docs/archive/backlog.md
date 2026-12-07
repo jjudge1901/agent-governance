@@ -1,3 +1,14 @@
+---
+project: governance
+type:    notes
+status:  superseded
+version: "01"
+created: 2026-09-04
+updated: 2026-12-06
+tool:    antigravity
+r_id:    R2
+---
+
 # Backlog
 
 Out-of-scope findings, tech debt and bugs found during execution. Per
