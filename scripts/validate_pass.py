@@ -43,6 +43,7 @@ import re
 import shlex
 import subprocess
 import sys
+import urllib.parse
 
 MOJIBAKE = ["â€™", "â€œ", "â€\x9d", "â€“", "â€”", "Ã©", "Ã¨", "Ã¡", "Ã­", "Ãº",
             "Â ", "Â·", "Â«", "ï¿½", "�", "ð\x9f"]
@@ -1169,8 +1170,8 @@ def _check_relative_links(doc_path, root, text):
             clean = raw_target.split("#", 1)[0].split("?", 1)[0]
             if not clean:
                 continue
-            resolved = doc_path.parent / clean
-            if not resolved.exists():
+            decoded = urllib.parse.unquote(clean)
+            if not (doc_path.parent / clean).exists() and not (doc_path.parent / decoded).exists():
                 fails.append(f"{rel_doc}:{line_no}: broken relative link -> {raw_target}")
 
 
@@ -1358,6 +1359,10 @@ def _check_docs_tree(root, prefix, cfg):
                 fails.append(f"{rel}: not valid UTF-8 -> {derr}")
             if "\x00" in atext:
                 fails.append(f"{rel}: contains NUL byte(s)")
+            if not derr and item.suffix.lower() == ".md":
+                afm = parse_yaml_frontmatter(atext)
+                if afm and afm.get("status") and afm.get("status") != "superseded":
+                    warns.append(f"{rel}: archived doc has status {afm['status']!r} (expected 'superseded')")
 
 
 def _check_scripts_and_python(root, prefix, cfg, git_ok, gi_rules):
@@ -1589,15 +1594,47 @@ def _extract_open_task_items(text):
     return items
 
 
+def _strip_fenced(text):
+    """Strip fenced code blocks while keeping inline code intact."""
+    out = []
+    fenced = False
+    for ln in text.splitlines():
+        if ln.lstrip().startswith("```"):
+            fenced = not fenced
+            continue
+        if not fenced:
+            out.append(ln)
+    return "\n".join(out)
+
+
 def _extract_backlog_bullets(text):
     items = []
-    for ln in text.splitlines():
+    for ln in _strip_fenced(text).splitlines():
         s = ln.strip()
         if re.match(r"^[-*]\s+\S", s):
             body = re.sub(r"^[-*]\s+", "", s).strip()
-            if body and not body.startswith("*("):
+            if body and not body.startswith("*(") and not body.startswith("[YYYY-MM-DD]"):
                 items.append(body)
     return items
+
+
+def _extract_archived_open_items(text):
+    """Return (open_table_rows, bare_checkboxes) outside fenced code blocks."""
+    open_rows = []
+    checkboxes = []
+    unfenced = _strip_fenced(text)
+    for ln in unfenced.splitlines():
+        s = ln.strip()
+        if s.startswith("|") and s.endswith("|"):
+            cells = [c.strip() for c in s.strip("|").split("|")]
+            if len(cells) >= 2 and not all(re.match(r"^:?-+:?$", c) for c in cells if c):
+                if any(c.lower() == "open" for c in cells[1:]):
+                    row_id = cells[0].strip("*` ").strip()
+                    if row_id:
+                        open_rows.append(row_id)
+    for raw_item, match_key in _extract_open_task_items(unfenced):
+        checkboxes.append((raw_item, match_key))
+    return open_rows, checkboxes
 
 
 def _extract_decision_rows(text, filename):
@@ -1825,6 +1862,7 @@ def check_upgrade(argv):
         handoff_norm = _strip_superseded_tag(handoff_raw)
 
     tasks_path = target / "docs" / f"{prefix}_tasks.md"
+    ttext = ""
     tasks_norm = ""
     tasks_clean = ""
     if tasks_path.is_file():
@@ -1912,6 +1950,27 @@ def check_upgrade(argv):
                 if match_key not in dest_clean:
                     fails.append(
                         f"open task from {rel} missing from docs/{prefix}_tasks.md -> {raw_item[:80]}"
+                    )
+
+    # 6. Open items inside docs/archive/*.md (including pre-baseline archived docs)
+    archive_dir = target / "docs" / "archive"
+    if archive_dir.is_dir():
+        for arch_doc in sorted(archive_dir.glob("*.md")):
+            atext, derr = read_now(arch_doc)
+            if derr:
+                continue
+            arch_rel = arch_doc.relative_to(target).as_posix()
+            open_rows, checkboxes = _extract_archived_open_items(atext)
+            for row_id in open_rows:
+                open_tasks_checked += 1
+                if not re.search(rf"(?<![A-Za-z0-9_]){re.escape(row_id)}(?![A-Za-z0-9_])", ttext, re.I):
+                    fails.append(
+                        f"archived open row {row_id!r} from {arch_rel} missing from docs/{prefix}_tasks.md"
+                    )
+            for raw_item, match_key in checkboxes:
+                if match_key not in tasks_clean:
+                    warns.append(
+                        f"archived unchecked item in {arch_rel} not found in docs/{prefix}_tasks.md -> {raw_item[:80]}"
                     )
 
     print(

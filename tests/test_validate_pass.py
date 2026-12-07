@@ -738,6 +738,149 @@ class ValidatePassCheckProjectTests(unittest.TestCase):
         (bogus / ".git").write_text("not-a-worktree-pointer\n", encoding="utf-8", newline="\n")
         self.assertFalse(self.vp._is_allowed_root_file(".git", "partygame", {}, root=bogus))
 
+    def test_v1_check_upgrade_scans_archived_docs_for_open_rows_and_checkboxes(self):
+        repo = self.base / "party_game"
+        repo.mkdir()
+        run_git(repo, "init", "-b", "main")
+        run_git(repo, "config", "user.email", "test@example.com")
+        run_git(repo, "config", "user.name", "Test Runner")
+        (repo / "docs" / "archive").mkdir(parents=True)
+        (repo / "docs" / "archive" / "x_review.md").write_text(
+            "# Archived Review\n\n"
+            "| ID | Issue | Status |\n"
+            "|---|---|---|\n"
+            "| SEC-01 | Missing CSRF check | Open |\n"
+            "| SEC-02 | Fixed header | Closed |\n\n"
+            "- [ ] Bare unchecked checklist note\n\n"
+            "```markdown\n"
+            "| FAKE-99 | Example fenced row | Open |\n"
+            "- [ ] Example fenced checkbox\n"
+            "```\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        run_git(repo, "add", "-A")
+        run_git(repo, "commit", "-m", "baseline with pre-archived review")
+        base_sha = subprocess.run(
+            ["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True, check=True
+        ).stdout.strip()
+
+        (repo / "docs" / "partygame_spec.md").write_text(
+            "# Spec\n\n## Sources\n- `docs/archive/x_review.md`\n\n## Changelog\n- Initial\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        (repo / "docs" / "partygame_tasks.md").write_text(
+            "# Board\n\n## Original Spec Tickets\n- [ ] **T1** — Active work\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        run_git(repo, "add", "-A")
+        run_git(repo, "commit", "-m", "upgrade without carrying SEC-01")
+
+        # 1. Missing SEC-01 | Open | row FAILS naming SEC-01; bare - [ ] only WARNs; fenced rows ignored
+        res_fail = run_validator(self.base, "--check-upgrade", base_sha, str(repo))
+        self.assertEqual(res_fail.returncode, 1, res_fail.stdout + res_fail.stderr)
+        self.assertIn("FAIL", res_fail.stdout)
+        self.assertIn("SEC-01", res_fail.stdout)
+        self.assertIn("WARN", res_fail.stdout)
+        self.assertIn("Bare unchecked checklist note", res_fail.stdout)
+        self.assertNotIn("SEC-02", res_fail.stdout)
+        self.assertNotIn("FAKE-99", res_fail.stdout)
+        self.assertNotIn("Example fenced checkbox", res_fail.stdout)
+
+        # 2. Carrying SEC-01 into *_tasks.md clears the FAIL (bare - [ ] still only WARNs -> exit 0)
+        (repo / "docs" / "partygame_tasks.md").write_text(
+            "# Board\n\n## Original Spec Tickets\n- [ ] **T1** — Active work\n"
+            "- [ ] **SEC-01** — Missing CSRF check\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        res_ok = run_validator(self.base, "--check-upgrade", base_sha, str(repo))
+        self.assertEqual(res_ok.returncode, 0, res_ok.stdout + res_ok.stderr)
+        self.assertIn("0 FAIL", res_ok.stdout)
+        self.assertIn("WARN", res_ok.stdout)
+
+    def test_v2_extract_backlog_bullets_skips_fenced_template_line(self):
+        repo = self.base / "template_proj"
+        repo.mkdir()
+        run_git(repo, "init", "-b", "main")
+        run_git(repo, "config", "user.email", "test@example.com")
+        run_git(repo, "config", "user.name", "Test Runner")
+        (repo / "docs").mkdir()
+        (repo / "backlog.md").write_text(
+            "# Backlog\n\n"
+            "Template:\n"
+            "```markdown\n"
+            "- [YYYY-MM-DD] | Type | Description\n"
+            "```\n\n"
+            "- [2026-10-01] Real backlog item\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        run_git(repo, "add", "-A")
+        run_git(repo, "commit", "-m", "baseline with template block in backlog")
+        base_sha = subprocess.run(
+            ["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True, check=True
+        ).stdout.strip()
+
+        (repo / "docs" / "archive").mkdir()
+        run_git(repo, "mv", "backlog.md", "docs/archive/backlog.md")
+        (repo / "docs" / "templateproj_spec.md").write_text(
+            "# Spec\n\n## Sources\n- `docs/archive/backlog.md`\n\n## Changelog\n- Initial\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        (repo / "docs" / "templateproj_tasks.md").write_text(
+            "# Board\n\n## Parked Ideas\n- [2026-10-01] Real backlog item\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        run_git(repo, "add", "-A")
+        run_git(repo, "commit", "-m", "migrate real backlog item only")
+
+        res = run_validator(self.base, "--check-upgrade", base_sha, str(repo))
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        self.assertNotIn("YYYY-MM-DD", res.stdout)
+        self.assertIn("0 FAIL, 0 WARN", res.stdout)
+
+    def test_v4_relative_link_url_decodes_brackets(self):
+        repo, prefix = self._init_compliant_repo("next_app", with_code=True)
+        route = repo / "src" / "x" / "[id]" / "page.tsx"
+        route.parent.mkdir(parents=True, exist_ok=True)
+        route.write_text("export default function Page() { return null; }\n", encoding="utf-8", newline="\n")
+        spec_path = repo / "docs" / f"{prefix}_spec.md"
+        spec_path.write_text(
+            spec_path.read_text(encoding="utf-8") + "\nSee [route](../src/x/%5Bid%5D/page.tsx).\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        run_git(repo, "add", "-A")
+        run_git(repo, "commit", "-m", "add percent-encoded dynamic route link")
+
+        res = run_validator(self.base, "--check-project", str(repo))
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        self.assertNotIn("broken relative link", res.stdout)
+        self.assertIn("0 FAIL, 0 WARN", res.stdout)
+
+    def test_v5_check_project_warns_on_active_status_in_docs_archive(self):
+        repo, _ = self._init_compliant_repo("arch_status", with_code=False)
+        (repo / "docs" / "archive").mkdir()
+        (repo / "docs" / "archive" / "y.md").write_text(
+            "---\nproject: archstatus\ntype: notes\nstatus: active\nversion: \"01\"\n"
+            "created: 2026-12-06\nupdated: 2026-12-06\ntool: antigravity\nr_id: R1\n---\n# Old\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        run_git(repo, "add", "-A")
+        run_git(repo, "commit", "-m", "add archived doc with active status")
+
+        res = run_validator(self.base, "--check-project", str(repo))
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        self.assertIn("WARN", res.stdout)
+        self.assertIn("docs/archive/y.md", res.stdout)
+        self.assertIn("status", res.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
