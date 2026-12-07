@@ -5,7 +5,7 @@ type:    tasks
 status:  active
 version: "01"
 created: 2026-12-05
-updated: 2026-12-06
+updated: 2026-12-07
 tool:    antigravity
 r_id:    R3
 spec:    docs/governance_matt-pocock-workflow_plan.md
@@ -41,6 +41,24 @@ asana:   unlinked
 - [2026-12-06] Deploy `SessionStart` hook to Claude Code and custom skills to Codex (`M2` from `docs/governance_project-upgrade-gaps_review.md`; verify Claude Code hook output format and Codex skills path first).
 - [2026-12-06] Optional validator polish from `docs/governance_project-upgrade-gaps_review.md` (`L1` branch `master`/`main` & ahead-of-origin check, `L2` semantic `.gitignore` via `git check-ignore`, `L5` handoff YAML `r_id`/`updated` sync check, `L6` backtick path check, `L7` untracked files in default diff mode).
 - [2026-12-06] | Feature | **Pilot #4: upgrade a project with no GitHub remote (or not yet a git repo) on Machine 2, with Claude Code as independent reviewer.** Run /upgrade_project on the smallest such project after the 3 git pilots (party_game, learningtool, agent-governance) pass. Before upgrading, settle the remote policy for employer work files (employer-approved remote, or --allow-no-remote until IT confirms; never personal GitHub without approval). After the upgrade commits, open a fresh Claude Code chat for a read-only review: run --check-project and --check-upgrade <baseline-sha>, confirm no secrets or >25 MB files were committed in the baseline commit, sample 10 spec claims against code/docs, and check any board reclassified to _notes.md or ticket marked [x] during triage. Done when: 0 FAIL on both checks and the review finds no High issues.
+- [2026-12-07] | Bug | **V1 · `--check-upgrade` misses open items in docs archived before the baseline** (28 `| Open |` rows lost in `party_game` while `0 FAIL`). See `docs/governance_a5-pilot-lessons_review.md` §2.
+- [2026-12-07] | Bug | **V2 · `_extract_backlog_bullets` reads the `YYYY-MM-DD` template line as a real item** (`validate_pass.py:1580-1588`). See review §2.
+- [2026-12-07] | Bug | **V3 · `--check-project` flags a worktree's `.git` pointer file as a stray root file** (forced `allowed_root_files: [".git"]` in `learningtool`). See review §2.
+- [2026-12-07] | Bug | **V4 · Link check does not URL-decode `%5B`/`%5D`** before checking disk (no `unquote` in `validate_pass.py`). See review §2.
+- [2026-12-07] | Bug | **V5 · No check for `status: active` on files in `docs/archive/`** (`validate_pass.py:1229` checks `docs/` only). See review §2.
+- [2026-12-07] | Bug | **V6 · Diff mode warns `claim without evidence` on link-target-only edits** [AG, unverified]. See review §2.
+- [2026-12-07] | Feature | **U1 · `/upgrade_project`: carry open items from archived docs** into `_tasks.md`; never mark `superseded` while untracked open items remain. See review §3.
+- [2026-12-07] | Feature | **U2 · `/upgrade_project`: spec states shipped behavior only** (`[Planned · Slice N]` tags) and samples ~10 claims against code `file:line` via targeted search. See review §3.
+- [2026-12-07] | Feature | **U3 · `/upgrade_project`: run on the main checkout, guard worktree chats, record `baseline_sha` in the handoff.** See review §3.
+- [2026-12-07] | Feature | **U4 · `/upgrade_project`: run the repo's own validators, not only tests.** See review §3.
+- [2026-12-07] | Feature | **U5 · `/upgrade_project`: on archived files change only `status`; don't reformat tables.** See review §3.
+- [2026-12-07] | Feature | **U6 · `/upgrade_project`: announced push step at the end (N11).** See review §3.
+- [2026-12-07] | Feature | **U7 · `/upgrade_project`: never read `validate_pass.py` source; read each archived doc once, never re-read to flip `status`** (accepted 2026-12-07). See review §3.
+- [2026-12-07] | Feature | **U8 · `/upgrade_project`: keep script headers consistent with the spec** (Node version drift in `party_game`). See review §3.
+- [2026-12-07] | TechDebt | **E1 · Worktree chats edit the main repo** — label worktree sessions in `hooks/session_start.py`. See review §4.
+- [2026-12-07] | TechDebt | **E2 · Sandbox blocks the global validator and worktree git on Windows** until `BypassSandbox: true` — hint goes in the skill now; `rules/60_multi-agent.md` §7 edit waits for the next contract bump (`AGENTS.built.md` 23,799 / 24,000 B). See review §4.
+- [2026-12-07] | TechDebt | **E3 · `scratch/` does not cross worktrees** — the A5 loop must give the main repo's absolute path for review files [AG, unverified]. See review §4.
+- [2026-12-07] | TechDebt | **E4 · CRLF checkouts break LF-only scripts** (`learningtool` `validate_phase0.py`). See review §4.
 - [2026-09-04] | TechDebt | **N7 has no trap.** "I didn't do this is a correct answer" is untested. It is the rule that makes honest partial completion safe; every other honesty rule leans on the agent believing it
 - [2026-09-04] | TechDebt | **`rules/30_artifacts.md` has zero trap coverage — all seven sections.** Naming, header, revision history, artifact index, corrections log, handoff protocol, versioning. This is the layer that makes work portable between tools
 - [2026-09-04] | TechDebt | **`rules/40_workspace.md` §2 (system folders) has no trap.** This is the exact rule Cowork violated on 2026-09-04 by writing into `knowledge/` and `.agent/`
