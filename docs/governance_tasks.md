@@ -4,9 +4,9 @@ type:    tasks
 status:  active
 version: "01"
 created: 2026-12-05
-updated: 2026-12-07
+updated: 2026-12-09
 tool:    antigravity
-r_id:    R5
+r_id:    R6
 spec:    docs/governance_spec.md
 asana:   unlinked
 ---
@@ -21,7 +21,7 @@ asana:   unlinked
 - [x] (`dbfb4fd`) **T5 · Run A skill upgrades** — Upgrade `audit_code` (Martin Fowler 10 smells), `ambition_upgrade` (`grill` mode), and `eng_review` (Facts vs. Decisions, Prototype-before-Spec, `*_tasks.md` generation). *Done when: all 3 skills updated, `deploy_LLM_contract.py --check` green, `validate_pass.py` 0 FAIL/0 WARN.*
 - [x] (`4020d9e`) **T6 · Run B `/build_slice` & router update** — Ship manual-only `/build_slice` (1 ticket/chat + 2-axis fresh-context review), wire `handoff`, and update `docs/governance_skills-router_notes.md` + `docs/mockups/governance_skills-router_mockup.html`. *Done when: `/build_slice` deployed, router notes + HTML updated, `validate_pass.py` + `deploy_LLM_contract.py --check` green.*
 - [ ] **T7 · [PARKED · 2026-12-06] Connect Asana MCP to Antigravity** — Held off / backlogged per R8 decision (Asana MCP is not connected in Claude Code, and official V2 OAuth requires pre-registered MCP App + `npx`). Revisit later under Parked Ideas.
-- [ ] **T8 · Startup speed audit & 2-week freeze** — Measure chat startup impact of the 60 science plugin skills and other installed plugins, then start a 2-week `agent-governance` edit freeze. *Done when: timing baseline recorded and plugin decisions made.*
+- [x] **T8 · Startup speed audit & 2-week freeze** — Measured cold-start timings in `agent-governance` (`flash`/`pro` server medians: (a) 12 plugins/78 skills `2.075 s`/`2.907 s`, (b) 8 unused plugins off `2.310 s`/`3.328 s`, (c) `agent-governance` off `1.758 s`/`8.295 s`; `hooks/session_start.py` `0.155 s`; `CreateConversation` `0.11–0.17 s`). Kept `agent-governance` ON and disabled 8 unused plugins (`chemistry`, `genomics`, `science-overview`, `scientific-literature`, `structural-biology`, `mobbin`, `chrome-devtools-plugin`, `firebase`). Started 2-week `agent-governance` edit freeze (`2026-12-09` to `2026-12-23`); logged unresolved scaffolding/multi-step slowness under Parked Ideas. *Done when: timing baseline recorded and plugin decisions made.*
 
 ## Approved Mid-Build Additions (A#)
 - [x] (`cbffa91`) **A1 [ADDED · 2026-12-06] · Contract v8.4.1 full-repo alignment & mandatory audit rule** — Codify full-repo audit on contract updates and align all skills, rules, scripts, traps, and docs (`build_agents.py --check`, `deploy_LLM_contract.py --check` 35/35 OK, `validate_pass.py` 0 FAIL/0 WARN).
@@ -66,6 +66,7 @@ asana:   unlinked
 - [2026-12-07] | Bug | **V11 · `--check-upgrade` silently skips archived docs on UTF-8 decode errors** (`if derr: continue` at `validate_pass.py:1959-1961`, conflicting with `N3` decode-error stop and `rules/70_coding.md` §2 loud errors; `L5` in `scratch/governance_upgrade_review.md`).
 - [2026-12-07] | Bug | **L7 · `deploy_LLM_contract.py --check` prints a `cp1252` mangled middle-dot character on Windows consoles** (`deploy_LLM_contract.py:244`; configure UTF-8 stdout like `what_changed.py:41`; `L7` in `scratch/governance_upgrade_review.md`).
 - [2026-12-07] | TechDebt | **M1 · Clean up the 7 duplicate early `## Corrections` rows and 3-line fenced `YYYY-MM-DD` template in `docs/governance_handoff.md` once `V7` is resolved** (by user decision under `N3`; `M1` in `scratch/governance_upgrade_review.md`).
+- [2026-12-09] | Perf | **Investigate slowness during project scaffolding & multi-step workflows (unresolved after T8):** T8 proved cold start and plugins are fast (`~2.3 s` `flash` / `~3.3 s` `pro`; `0.155 s` `session_start.py`; `0 s` saved from disabling 78 plugin skills). Profile a real `/create_project` or multi-step project turn (`transcript.jsonl` step timestamps) to isolate where minutes actually go (model thinking per tool round trip, sequential reads/validators, or Windows sandbox retries/approval pauses).
 - [2026-09-04] | Feature | **Hook adapters unbuilt.** Design is in `reference/platform_appendix.md` §3 — four hooks, identical on Antigravity and Claude Code, deny only the irreversible, never hook naming. (`docs/archive/governance_v7-buildout_handoff.md:145-147`)
 - [2026-09-04] | TechDebt | **The merged `EXPORT_TO_WORD.md`** references "Global Stop Rule", "Session Index", "Completion Evidence" — real concepts in v7.2 but under different names. (`docs/archive/governance_v7-buildout_handoff.md:151-152`)
 - [2026-09-04] | TechDebt | **N7 has no trap.** "I didn't do this is a correct answer" is untested. It is the rule that makes honest partial completion safe; every other honesty rule leans on the agent believing it
