@@ -4,9 +4,9 @@ type:    tasks
 status:  active
 version: "01"
 created: 2026-12-05
-updated: 2026-12-09
+updated: 2026-12-18
 tool:    antigravity
-r_id:    R6
+r_id:    R52
 spec:    docs/governance_spec.md
 asana:   unlinked
 ---
@@ -29,11 +29,13 @@ asana:   unlinked
 - [x] (`437cc94`) **A3 [ADDED · 2026-12-06] · Slice 1: Validator `--check-project`, templates, global deploy, & `< 50 ms` `session_start.py` (`Option B`)** — Extend `scripts/validate_pass.py` with `--check-project`, `--print-template`, `--init` (incl. `--minimal-handoff`), and code-stripped `TRUNCATED` check; deploy globally to `~/.gemini/scripts/validate_pass.py` via `scripts/deploy_LLM_contract.py` (`36` targets); add `< 50 ms` continuity check & `>1 *_tasks.md` warning in `hooks/session_start.py`; proven by `python -m unittest discover -s tests -v` (`30/30` OK).
 - [x] (`c6fc289`) **A4 [ADDED · 2026-12-06] · Slice 2: Contract `v8.4.3`, New-only `/create_project`, & manual-only `/upgrade_project`** — Split `/create_project` (`0 -> 1` new/empty folders via `--init`) from manual-only `/upgrade_project` (`disable-model-invocation: true`, `0` startup tokens), updated `/handoff`, `/eng_review`, and `/build_slice`, folded Claude Code gap-review Groups 2–3 (`H1`–`H5`, `M1`, `M3`–`M7`, `L3`–`L4` + `--inventory`/`--check-upgrade`) into `validate_pass.py`, `session_start.py`, and rules (`AGENTS.built.md` `23,799 B`), promoted `docs/governance_project-upgrade-gaps_review.md`, and shipped Contract `v8.4.3` (`deploy_LLM_contract.py --check` `38/38` OK, `validate_pass.py --vet-skill skills` `0 FAIL`, `unittest` `34/34` OK).
 - [x] (`4e5bb40`) **A5 [ADDED · 2026-12-06] · Slice 3: Pilot `/upgrade_project` & `--check-project` (`0 FAIL`) on `agent-governance` + 2 repos** — Author `docs/governance_spec.md`, triage `Parked Ideas` against disk, finish `agent-governance` cleanup (`0 FAIL` on `--check-project`), and pilot `/upgrade_project` on 1 Code repo + 1 Doc/Ops repo. *Done when: all 3 repos pass `python ~/.gemini/scripts/validate_pass.py --check-project` with `0 FAIL`.*
+- [x] **A6 [ADDED · 2026-12-18] · Ship auto-triggered `skills/ui_design/SKILL.md` (`Taste` + `#56` + `generative_ui` co-trigger) & park `/ui_audit`** — Vetted 45 upstream `Leonxlnx/taste-skill` files (`validate_pass.py --vet-skill scratch/taste_upstream/` `0 FAIL, 0 WARN`), authored 83-line single-file `skills/ui_design/SKILL.md` (Mode 1 `generative_ui` CSP/host-token/`<= 450px` gate vs. Mode 2 standalone `OKLCH`/typography/`#56` CSS craft + `browser` `360px`/`1440px` check), proved auto-triggering + visual lift in a 2-prompt fresh-chat A/B test (`2c8c7fe6`, `dcfaa498`), deployed across all `40` targets, and split `/ui_audit` (`#21` + `#42`) into `Parked Ideas` (`R52`, explicit user freeze override).
 
 ## Parked Ideas
 - [2026-12-05] Build `/wayfinder` navigation skill (deferred until after 2-week freeze).
 - [2026-12-05] Run full token-budget audit across skills and rules (deferred until after 2-week freeze).
-- [2026-12-05] Build unified UI & UX design + audit skill (Candidate #4, paired with `generative_ui` + `Taste` + WCAG/ship checks).
+- [2026-12-05] ~~Build unified UI & UX design + audit skill (Candidate #4, paired with `generative_ui` + `Taste` + WCAG/ship checks).~~ RESOLVED 2026-12-18 by `R52` (`A6`): design half shipped as auto-triggered `skills/ui_design/SKILL.md` (`Taste` + `#56` + `generative_ui` co-trigger); audit half (`#21` + `#42`) split and parked below.
+- [2026-12-18] Build standalone `/ui_audit` frontend ship, WCAG accessibility, legal, & SEO checklist skill (Candidate #4 audit half: `#21` 20-point launch checklist + `#42` 21-point legal/privacy/WCAG audit; deferred while `skills/ui_design/SKILL.md` handles UI/UX build & restyling).
 - [2026-12-05] Revisit custom `/branch` two-window chat-branching skill if native Antigravity branching falls short.
 - [2026-12-06] Revisit Asana integration (`T7`): choose between a Python-stdlib PAT sync script (work-PC safe per `R39`), official V2 OAuth MCP via `npx mcp-remote` (personal PC), or browser fallback.
 - [2026-12-06] Rename "ticket" wording to "task" across contract rules (`AGENTS.core.md`, `rules/30_artifacts.md`), skills (`build_slice`, `handoff`, `eng_review`), hooks, tests, and active docs (board filename `*_tasks.md` and `T#` IDs already match).

@@ -3,11 +3,11 @@ project: governance
 topic:   skills-router
 type:    notes
 status:  active
-version: "10"
+version: "11"
 created: 2026-11-13
-updated: 2026-12-06
+updated: 2026-12-18
 tool:    antigravity
-r_id:    R3
+r_id:    R52
 ---
 
 # Antigravity Skills & Capabilities Cheat Sheet
@@ -15,7 +15,7 @@ r_id:    R3
 Use this router to pick the right capability in under 10 seconds and decide what is worth building as a custom skill. Keep it open beside chat (or open the interactive HTML explorer at [governance_skills-router_mockup.html](mockups/governance_skills-router_mockup.html)) and ask follow-up questions any time.
 
 > [!IMPORTANT]
-> **Testing your starting assumption ("there are lots of native skills I don't know about"):** Disk inspection found **97 `SKILL.md` files (`86` unique skill names)** plus **9 UI slash commands**, **but only 7 built-in skills are general user workflows**. The rest are your **11** custom skills (including `/build_slice`, `/upgrade_project`, and `/ig_saved`), **70** domain plugin files (`59` unique plugin skills across `7` bundles, with `60` files / `49` unique across `5` split science plugins), **3** unmounted app skills, and **6** migration/swarm helpers you rarely or never call directly.
+> **Testing your starting assumption ("there are lots of native skills I don't know about"):** Disk inspection found **98 `SKILL.md` files (`87` unique skill names)** plus **9 UI slash commands**, **but only 7 built-in skills are general user workflows**. The rest are your **12** custom skills (including `ui_design`, `/build_slice`, `/upgrade_project`, and `/ig_saved`), **70** domain plugin files (`59` unique plugin skills across `7` bundles, with `60` files / `49` unique across `5` split science plugins), **3** unmounted app skills, and **6** migration/swarm helpers you rarely or never call directly.
 
 ---
 
@@ -28,7 +28,7 @@ flowchart LR
     Prompt["Your Prompt or Goal"] --> Explicit{"Need hard UI gate or mode?"}
     Explicit -->|"Yes: type /command"| Slash["Layer 1: 9 UI Slash Commands"]
     Explicit -->|"No: describe task"| Auto["Progressive Disclosure Matcher"]
-    Auto --> Custom["Layer 3: 11 Custom Skills (config/skills)"]
+    Auto --> Custom["Layer 3: 12 Custom Skills (config/skills)"]
     Auto --> Builtin["Layer 2: 13 Mounted Built-in Skills"]
     Auto --> Plugins["Layer 4: 70 Plugin Files (7 bundles)"]
 ```
@@ -37,7 +37,7 @@ flowchart LR
 |:---|:---|:---|:---|:---|
 | **1. Native UI Slash Commands** | `9` platform modes (not `SKILL.md` files) | **Manual only** — you must type `/plan`, `/grill-me`, `/boost`, etc. The agent can recommend them, never execute them for you. | **No** (Antigravity UI only; Claude Code has its own plan mode) | Reach for these when you want a **UI behavior change** (Proceed gate, interview mode, long unattended loop, browser mode). |
 | **2. Built-in Skills** (`~/.gemini/antigravity/builtin/skills`) | `16` total (`13` mounted, `3` unmounted) | **Auto-triggered** when your prompt matches `description` (`automation` and `plugin` also expose `/automation` and `/plugin`). | **No** (bundled inside Antigravity) | **7** are everyday workflows (`conversations` added); **3** (`swarm_monitor`, `swarm_narrator`, `swarm_pane`) are internal `/swarm` plumbing — **never invoke them manually**. |
-| **3. Your Custom Global Skills** (`~/.gemini/config/skills`) | `11` canonical skills | **Both** — type `/<name>` explicitly **or** let the agent auto-load `SKILL.md` when your task matches (`build_slice`, `fix_code`, & `upgrade_project` are manual-only). | **Yes** — deployed 1:1 to `~/.claude/skills/` via [deploy_LLM_contract.py](../scripts/deploy_LLM_contract.py) | Put reusable, cross-tool engineering procedures here (`agent-governance/skills/` — including `build_slice`, `upgrade_project`, and `ig_saved`). |
+| **3. Your Custom Global Skills** (`~/.gemini/config/skills`) | `12` canonical skills | **Both** — type `/<name>` explicitly **or** let the agent auto-load `SKILL.md` when your task matches (`build_slice`, `fix_code`, & `upgrade_project` are manual-only). | **Yes** — deployed 1:1 to `~/.claude/skills/` via [deploy_LLM_contract.py](../scripts/deploy_LLM_contract.py) | Put reusable, cross-tool engineering procedures here (`agent-governance/skills/` — including `ui_design`, `build_slice`, `upgrade_project`, and `ig_saved`). |
 | **4. Installed Plugin Skills** (`~/.gemini/config/plugins`) | `70` files (`59` unique) across `7` skill plugins (+ `agent-governance` rules plugin) | **Auto-triggered** on matching domain prompts (`chrome-devtools-plugin` = `6`, `mobbin` = `4`, plus `5` split science bundles = `60` files / `49` unique). | **No** (unless migrated/copied) | The science plugins bundle **3 non-bio gems** you already own: `workflow-skill-creator`, `credentials`, and `uv`. |
 
 *Note on **Native Subagents (`4`)**:* For a **single delegated task**, Antigravity uses built-in subagents (`research` for read-only codebase/doc sweeps, `browser` for live web UI flows, `image-generator` for media, `self` for isolated context) — you do not need `run-workflow` or `swarm` for single-agent delegation.
@@ -76,7 +76,8 @@ flowchart TD
     UIBranch -->|"Redesign screen"| Mobbin["mobbin: redesign-screen + search"]
     UIBranch -->|"Live web app flow"| BrowserSub["browser subagent or /browser"]
     UIBranch -->|"Perf, LCP, cookies, leaks, a11y"| DevTools["chrome-devtools-plugin (auto-loads)"]
-    UIBranch -->|"Interactive chart or widget"| GenUI["generative_ui (or Mol* for 3D bio)"]
+    UIBranch -->|"Interactive chart or widget"| GenUI["generative_ui + ui_design (or Mol* for 3D bio)"]
+    UIBranch -->|"Web UI, landing page, or HTML mockup"| UIDes["ui_design (Taste + #56 CSS + browser check)"]
 
     SlicePlan --> Wrap{"Wrap-up, capture, or automate?"}
     Wrap -->|"Save chat workflow as skill"| WSC["workflow-skill-creator ('make this a skill')"]
@@ -102,7 +103,8 @@ flowchart TD
 | **Fix bugs 1-by-1 with tests & atomic commits** | `/fix_code <id\|bug\|all>` | Type `/fix_code` | Custom | Manual-only (`disable-model-invocation: true`); works off `/audit_code` output or a standalone bug description and commits each `N4`-verified fix separately. |
 | **Web UI automation / authenticated sites** | `browser` subagent or `/browser` | Just ask (or `/browser`) | Native | Delegate directly ("go to X and…"); for DevTools perf/LCP/a11y/cookies/leaks, `chrome-devtools-plugin` (`6` skills) auto-loads. |
 | **Redesign a UI screen from real app patterns** | `redesign-screen` + `search` | Just share screen/code | `mobbin` Plugin | Finds shipped app patterns on Mobbin and outputs before/after + plain-English rationale. |
-| **Interactive chart, diagram, or visual explainer** | `generative_ui` | Ask for interactive widget | Built-in Skill | Renders interactive HTML/JS widgets inline or as artifacts (use Mol* sidecar first for 3D biomolecules). |
+| **Interactive chart, diagram, or visual explainer** | `generative_ui` + `ui_design` | Ask for interactive widget | Built-in + Custom | `generative_ui` governs iframe/embed mechanics while `ui_design` auto-loads alongside it for visual hierarchy, tabular numbers, and CSP-safe craft (use Mol* sidecar first for 3D biomolecules). |
+| **Design or restyle web UI, landing page, or HTML mockup** | `ui_design` | Just ask (or `/ui_design`) | Custom | Auto-triggers on UI/mockup prompts: Mode 1 (`generative_ui` CSP/host-token/`<= 450px` embeds) vs. Mode 2 (standalone `OKLCH` palettes, `Taste` typography & anti-slop copy, `#56`'s 10 CSS rules, and `360px`/`1440px` `browser` checks). |
 | **Fan out scripted work across 10+ files/modules** | `run-workflow` | Ask for a workflow | Built-in Skill | Writes a Python orchestration script (`agent`, `parallel`, `pipeline`, `phase`). Deterministic & cheaper than `swarm`. |
 | **Parallel multi-agent collaboration + peer check** | `/teamwork` or `swarm` | Type `/teamwork` | Native / Built-in | **Preview & quota-heavy.** Spawns multiple agents sharing a message board. |
 | **Long unattended run (e.g., overnight)** | `/goal` | Type `/goal` | Native Slash | Pair with `N4` command-checked loops (`trap-suite` runs or `/fix_code all`) so completion is proven objectively. |
@@ -153,9 +155,9 @@ Context (Pass 0):
 
 ---
 
-## 3. Overlap & Collision Audit (Your 11 Custom Skills vs. Native)
+## 3. Overlap & Collision Audit (Your 12 Custom Skills vs. Native)
 
-Your custom toolkit has zero internal overlap — **all 11 custom skills complement native commands rather than duplicating them**, with **1 watch item**.
+Your custom toolkit has zero internal overlap — **all 12 custom skills complement native commands rather than duplicating them**, with **1 watch item**.
 
 | Custom Skill(s) | Closest Native Capability | Verdict | How to Use Them Together |
 |:---|:---|:---|:---|
@@ -167,6 +169,7 @@ Your custom toolkit has zero internal overlap — **all 11 custom skills complem
 | `audit_code` + `fix_code` | `chrome-devtools` (web pair) | **Unique High-Value Pair** | Lens-ranked read-only auditor (incl. Martin Fowler's 10 smells) + 1-commit-per-test-proven-fix loop (pair `perf`/`crash`/`a11y` with `chrome-devtools-plugin` MCP). `fix_code` carries `disable-model-invocation: true` (`R21`), so invoke it explicitly via `/fix_code`. |
 | `create_project` + `upgrade_project` + `handoff` | *(No native equivalent)* | **Essential Contract Spine** | Splits `0 -> 1` new-repo scaffolding (`/create_project` via `--init`) from manual-only legacy repo upgrades (`/upgrade_project` via `--check-project`, `--inventory`, `--check-upgrade`) and unified `docs/<prefix>_handoff.md` checkpoints across Antigravity + Claude Code + Machine #2. |
 | `ig_saved` | `browser` subagent + `/browser` | **Orchestrated Pipeline** | Wraps the built-in `browser` subagent in two-pass scroll capture, `yt-dlp`, `faster-whisper`, contact sheets, `N4` persistence gate, and `X1`–`X6` cleanup. |
+| `ui_design` | `generative_ui` + `mobbin` | **Co-Triggered Visual Craft Partner** | `generative_ui` owns iframe container/CSP/embed mechanics; `ui_design` auto-loads alongside it (Mode 1) and drives standalone web apps & `docs/mockups/*.html` (Mode 2) with vetted `Taste` art direction, anti-slop copy, `OKLCH` restraint, `#56`'s 10 CSS rules, and `360px`/`1440px` `browser` checks. |
 
 ### 3a. Custom Toolkit CLI Signatures & Repo-Write Impact (`N1`)
 
@@ -185,6 +188,7 @@ Check the right-hand column before invoking a custom skill so you know whether `
 | `/handoff [blocker \| resolved]` | **Yes (in-place)** | Overwrites `## Current State` (and appends decisions/corrections) in `docs/{project}_handoff.md`. |
 | `/ig_saved [collection \| cleanup <collection>]` | **Mode 1–3: `scratch/` only · Pass 4: Yes (`docs/` + commit) · Pass 5: External Instagram `X1`–`X6`** | Extracts to `scratch/` + `~/.gemini/documents/`; writes catalog to `docs/<project>_<topic>_notes.md` + optional gated Instagram cleanup. |
 | `/aar [focus]` | **Mode 1: No · Mode 2: Yes** | Mode 1 launches 2nd window only (`0` writes); Mode 2 appends `Locked Decisions`/`Corrections`, `*_tasks.md` (`Parked Ideas`), specs, or staged rule diffs after approval. |
+| `/ui_design [brief \| component \| mockup]` | **Mode 1: No (artifact dir) · Mode 2: Target UI/mockup files** | Auto-loads on UI/widget/mockup prompts; Mode 1 writes session HTML artifacts, Mode 2 writes/edits requested app UI or `docs/mockups/{prefix}_{topic}_mockup.html` (optional brief in `docs/<prefix>_design_notes.md`). |
 
 ---
 
@@ -217,13 +221,13 @@ Whenever you wonder *"Should I make a skill for X?"*, run it through these **4 g
 
 ---
 
-## 5. Full Disk-Verified `SKILL.md` Inventory (`97` Files; `86` Unique)
+## 5. Full Disk-Verified `SKILL.md` Inventory (`98` Files; `87` Unique)
 
 > [!TIP]
 > **Single Source of Truth:** Everything between `<!-- BEGIN AUTO-INVENTORY -->` and `<!-- END AUTO-INVENTORY -->` is generated directly from `SKILL.md` YAML frontmatter across `builtin/skills/`, `config/skills/`, and `config/plugins/*/skills/`. Re-running the scanner refreshes this block without touching Sections 1–4.
 
 <!-- BEGIN AUTO-INVENTORY -->
-**Disk Scan Summary (`2026-12-06`):** `97` total `SKILL.md` files (`86` unique skill names) — `16` Built-in (`13` mounted, `3` unmounted) · `11` Custom Global · `70` Installed Plugin files (`6` `chrome-devtools-plugin`, `4` `mobbin`, `60` across `5` split science plugins = `49` unique science skills).
+**Disk Scan Summary (`2026-12-18`):** `98` total `SKILL.md` files (`87` unique skill names) — `16` Built-in (`13` mounted, `3` unmounted) · `12` Custom Global · `70` Installed Plugin files (`6` `chrome-devtools-plugin`, `4` `mobbin`, `60` across `5` split science plugins = `49` unique science skills).
 
 ### A. Built-in Skills (`16` files in `builtin/skills/`)
 
@@ -246,7 +250,7 @@ Whenever you wonder *"Should I make a skill for X?"*, run it through these **4 g
 | `swarm_pane` | Mounted · Coordinator-only (active `/swarm`) | ONLY for the coordinator of an active /swarm session. What the coordinator writes so the Swarm UI's Overview can show the… | `~/.gemini/antigravity/builtin/skills/swarm_pane/SKILL.md` |
 | `ui-plugin-navigation` | Mounted · Auto | Discover UI plugin panels relevant to the current task and surface a one-click pill in chat to open (toggle) them in the side… | `~/.gemini/antigravity/builtin/skills/ui-plugin-navigation/SKILL.md` |
 
-### B. Custom Global Skills (`11` files in `config/skills/` ↔ `agent-governance/skills/`)
+### B. Custom Global Skills (`12` files in `config/skills/` ↔ `agent-governance/skills/`)
 
 | Skill (`name`) | Invocation | Summary (from `SKILL.md` frontmatter) | Source |
 |:---|:---|:---|:---|
@@ -260,6 +264,7 @@ Whenever you wonder *"Should I make a skill for X?"*, run it through these **4 g
 | `handoff` | `/handoff` or Auto | Packages current project state, settled decisions, user corrections, and promoted session artifacts/mockups into… | `~/.gemini/config/skills/handoff/SKILL.md` |
 | `ig_saved` | `/ig_saved` or Auto | Extracts, downloads, transcribes, and catalogs Instagram Saved collections using incremental browser scroll-accumulation,… | `~/.gemini/config/skills/ig_saved/SKILL.md` |
 | `steel_and_straw_men` | `/steel_and_straw_men` or Auto | Runs a three-pass sequential adversarial review on any proposal, plan, or decision — Steel-Man, Straw-Man, then Synthesis. Use… | `~/.gemini/config/skills/steel_and_straw_men/SKILL.md` |
+| `ui_design` | `/ui_design` or Auto *(co-triggers with `generative_ui`)* | Always read alongside `generative_ui` when designing, building, or styling web UI, HTML mockups, dashboards, charts, landing pages, CSS, or interactive widgets… | `~/.gemini/config/skills/ui_design/SKILL.md` |
 | `upgrade_project` | `/upgrade_project` *(manual only)* | Upgrades any existing pre-v8.4 or legacy repository to full Contract v8.4.3 parity using ~/.gemini/scripts/validate_pass.py (--check-project, --inventory, --check-upgrade)… | `~/.gemini/config/skills/upgrade_project/SKILL.md` |
 
 ### C. Plugin Skills — Web & Design (`10` files across `chrome-devtools-plugin` & `mobbin`)
@@ -364,3 +369,4 @@ Whenever you wonder *"Should I make a skill for X?"*, run it through these **4 g
 | 08 | 2026-12-06 | antigravity | R5 | Added `/build_slice` (`10` custom global skills, `96` total / `85` unique) across Sections 1, 2, 2a, 3, 3a, and 5B, and updated `/audit_code` (Fowler 10 smells), `/ambition_upgrade` (`grill` mode), and `/eng_review` (Facts vs. Decisions, Prototype-before-Spec, `*_tasks.md`) |
 | 09 | 2026-12-06 | antigravity | R7 | Aligned `/create_project`, `/eng_review`, `/aar`, and `N3` wording with Contract `v8.4.1` |
 | 10 | 2026-12-06 | antigravity | R3 | Added manual-only `/upgrade_project` (`11` custom skills, `97` total / `86` unique), split `/create_project` to new-only (`--init`), and aligned `/eng_review` to `docs/<prefix>_spec.md` (`v8.4.3`) |
+| 11 | 2026-12-18 | antigravity | R52 | Added auto-triggered `ui_design` (`12` custom skills, `98` total / `87` unique) across Sections 1, 2, 3, 3a, and 5B as co-trigger partner to `generative_ui` |
