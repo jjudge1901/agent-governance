@@ -6,16 +6,16 @@ version: "01"
 created: 2026-10-30
 updated: 2026-12-18
 tool:    antigravity
-r_id:    R52
+r_id:    R55
 ---
 
 # governance — Handoff
 
-## Current State — R52 · 2026-12-18 13:12 · antigravity
+## Current State — R55 · 2026-12-18 15:01 · antigravity
 Goal:       Revamp `agent-governance` into one unified, low-noise workflow (Contract v8.4.3 + Option B Project-Upgrade architecture + Option 2+ hooks/ticket board) across Antigravity and Claude Code.
-State:      Shipped `A6` (`R52`, explicit user freeze override): vetted 45 upstream `Leonxlnx/taste-skill` files (`0 FAIL, 0 WARN`), authored and A/B-proven 83-line auto-triggered `skills/ui_design/SKILL.md` (`12` canonical skills, `40` deployed targets across Antigravity, Claude Code, and Codex), parked `/ui_audit` (`#21` + `#42`) in `docs/governance_tasks.md`, and resumed the remaining `2026-12-09` to `2026-12-23` edit freeze (`T8` closed `0417f5e`).
+State:      Shipped and pushed `A6` (`85bdafb`, `R52`–`R53`, explicit user freeze override): vetted 45 upstream `Leonxlnx/taste-skill` files (`python scripts/validate_pass.py --vet-skill scratch/taste_upstream/ -> 0 FAIL, 0 WARN`), built and A/B-proven 83-line auto-triggered `skills/ui_design/SKILL.md` (`python scripts/validate_pass.py --vet-skill skills -> Vetted 12 file(s), 0 FAIL, 0 WARN`; `python scripts/deploy_LLM_contract.py --check -> All installed copies match the repo` across `40` targets; `python -m unittest discover -s tests -> Ran 40 tests OK`; `python scripts/validate_pass.py --check-project -> 0 FAIL, 0 WARN`; `git push origin main -> 0417f5e..85bdafb`), parked `/ui_audit` (`#21` + `#42`) in `docs/governance_tasks.md`, and resumed the remaining `2026-12-09` to `2026-12-23` edit freeze (`T8` closed `0417f5e`).
 Files:      `skills/ui_design/SKILL.md`, `docs/governance_tasks.md`, `docs/governance_instagram-saved_notes.md`, `docs/governance_skills-router_notes.md`, `docs/governance_spec.md`, `docs/governance_handoff.md`
-Next step:  Resume the `2026-12-09` to `2026-12-23` `agent-governance` edit freeze while dogfooding auto-triggered `ui_design` + `generative_ui` on real UI/mockup work; after `2026-12-23`, revisit `Parked Ideas` in `docs/governance_tasks.md` (`/ui_audit` `#21` + `#42`, `T7` Asana, `/wayfinder`, token-budget audit, or scaffolding slowness profiling).
+Next step:  Resume the `2026-12-09` to `2026-12-23` `agent-governance` edit freeze while dogfooding auto-triggered `ui_design` + `generative_ui` on real UI/mockup tasks (on Machine #2, run `git pull --rebase` and `python scripts/deploy_LLM_contract.py`); after `2026-12-23`, revisit `docs/governance_tasks.md` (`T7` Asana MCP or `Parked Ideas` such as `/ui_audit` `#21` + `#42`, `/wayfinder`, token-budget audit, or scaffolding slowness profiling).
 Blocked by: none (`T8` and `A6` closed; `/ui_audit`, `T7` Asana MCP, scaffolding/multi-step slowness profiling, `"ticket"` → `"task"` rename, `M1`–`M2`, `V6`–`V11`, `E1`–`E4`, and `L7` are parked).
 Do not:     Do not edit `agent-governance` rules, skills, hooks, or scripts during the remaining 2-week freeze (`2026-12-09` to `2026-12-23`) without explicit user override; do not touch `scripts/export_to_word.py` or `reference/export_to_word.md` (parked per `docs/archive/governance_word-export_handoff.md`), and do not install `mattpocock/skills` or `Leonxlnx/taste-skill` via `npx skills add` (breaks Machine #2 Python-stdlib rule `R39`).
 
