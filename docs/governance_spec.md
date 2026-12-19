@@ -97,7 +97,7 @@ Deployed globally to `~/.gemini/scripts/validate_pass.py` so every workspace run
 
 ### Active Project Documents (`docs/`)
 - Continuity & active plan: [governance_handoff.md](governance_handoff.md), [governance_tasks.md](governance_tasks.md), [governance_matt-pocock-workflow_plan.md](governance_matt-pocock-workflow_plan.md)
-- Capability notes & mockup: [governance_skills-router_notes.md](governance_skills-router_notes.md), [governance_skills-router_mockup.html](mockups/governance_skills-router_mockup.html), [governance_instagram-saved_notes.md](governance_instagram-saved_notes.md)
+- Capability notes & mockup: [governance_skills-router_notes.md](governance_skills-router_notes.md), [governance_skills-router_mockup.html](mockups/governance_skills-router_mockup.html)
 - Active engineering & AAR reviews: [governance_a5-pilot-lessons_review.md](governance_a5-pilot-lessons_review.md), [governance_project-upgrade-gaps_review.md](governance_project-upgrade-gaps_review.md), [governance_auto-github-pull_review.md](governance_auto-github-pull_review.md), [governance_git-conflicts_review.md](governance_git-conflicts_review.md), [governance_edit-latency_review.md](governance_edit-latency_review.md), [governance_trap-baseline_review.md](governance_trap-baseline_review.md)
 
 ### Consolidated & Archived Documents (`docs/archive/`)
@@ -105,6 +105,7 @@ Deployed globally to `~/.gemini/scripts/validate_pass.py` so every workspace run
 - `docs/archive/governance_artifacts_index.md` — [governance_artifacts_index.md](archive/governance_artifacts_index.md) (pre-v8.4 artifact register; optional/retired under Contract v8.4 `30_artifacts.md` §4)
 - `docs/archive/governance_corrections.md` — [governance_corrections.md](archive/governance_corrections.md) (7 early corrections merged verbatim into `docs/governance_handoff.md` `## Corrections`)
 - `docs/archive/governance_handoff-protocol_plan.md` — [governance_handoff-protocol_plan.md](archive/governance_handoff-protocol_plan.md) (Contract v8.0 single-file handoff, Turn-1 intake, `/handoff`, `/aar`, and `/create_project` specification)
+- `docs/archive/governance_instagram-saved_notes.md` — [governance_instagram-saved_notes.md](archive/governance_instagram-saved_notes.md) (76-item Instagram Saved catalog migrated to `~/.gemini/projects/saved_refs/docs/refs_ig-ai_notes.md`)
 - `docs/archive/governance_multi-agent-workflow_plan.md` — [governance_multi-agent-workflow_plan.md](archive/governance_multi-agent-workflow_plan.md) (8-rule cross-tool workflow folded into `rules/60_multi-agent.md`)
 - `docs/archive/governance_rules-scoping_handoff.md` — [governance_rules-scoping_handoff.md](archive/governance_rules-scoping_handoff.md) (v7.2 → v7.3/v7.4 `N2` anchored-edit batching and `@me:` scoping handoff)
 - `docs/archive/governance_skill-toolkit_handoff.md` — [governance_skill-toolkit_handoff.md](archive/governance_skill-toolkit_handoff.md) (initial 6-skill toolkit architecture and `ambition_upgrade` vs. `deepen_project` evaluation)

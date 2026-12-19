@@ -2,7 +2,8 @@
 project: governance
 topic:   instagram-saved
 type:    notes
-status:  active
+status:  superseded
+superseded_by: ~/.gemini/projects/saved_refs/docs/refs_ig-ai_notes.md
 version: "09"
 created: 2026-11-29
 updated: 2026-12-18
@@ -11,6 +12,8 @@ r_id:    R52
 ---
 
 # Instagram Saved (`Ai` + `Ai and websites`) — Catalog & Governance Shortlist
+
+> **Superseded (`2026-12-18`):** Migrated intact to `~/.gemini/projects/saved_refs/docs/refs_ig-ai_notes.md` (active tracker: `~/.gemini/projects/saved_refs/docs/refs_tasks.md`).
 
 Permanent searchable catalog of all 76 posts extracted on `2026-11-29` from Instagram Saved collections `Ai` (`70` items) and `Ai and websites` (`6` items), paired with an `agent-governance` gap analysis and Top 5 upgrade shortlist.
 
