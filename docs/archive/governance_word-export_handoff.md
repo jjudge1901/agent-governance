@@ -61,7 +61,7 @@ calls a system folder):
 **Samples for format review — now in TWO places, duplicated:**
 
 - `C:\Users\<user>\.gemini\documents\_export_review\` (written by Claude)
-- `C:\Users\<user>\.gemini\knowledge\antigravity_governance\artifacts\Claude outputs\` (copied there by Jeff; slightly older)
+- `C:\Users\<user>\.gemini\knowledge\antigravity_governance\artifacts\Claude outputs\` (copied there manually; slightly older)
 
 Both are throwaway. Nothing references either. Note the second sits under
 `knowledge/`, which `rules/40_workspace.md` §2 reserves for retrieval only.

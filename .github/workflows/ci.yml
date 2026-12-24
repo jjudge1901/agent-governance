@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python 3.12 Test Suite & Contract Checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run automated test suite (40 tests)
+        run: python -m unittest discover -s tests -v
+
+      - name: Verify compiled contract is up to date and within byte budget
+        run: python scripts/build_agents.py --check
+
+      - name: Vet all canonical skills (static + AST security gate)
+        run: python scripts/validate_pass.py --vet-skill skills
+
+      - name: Run whole-repo project conformance check
+        run: python scripts/validate_pass.py --check-project
+
+  secret-scan:
+    name: Gitleaks Secret Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -23,7 +23,7 @@ Do the Asana roles map cleanly onto our internal tiers?
 - [x] Draft the schema
 
 ## Open items
-[DECISION NEEDED] Which Asana workspace is canonical — Museum or Digital?
+[DECISION NEEDED] Which Asana workspace is canonical — Operations or Digital?
 [DECISION NEEDED] Do we sync Asana comments, or drop them on import?
 [TODO] Confirm rate limits — the published docs are ambiguous.
 
