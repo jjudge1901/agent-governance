@@ -4,9 +4,9 @@ type:    tasks
 status:  active
 version: "01"
 created: 2026-12-05
-updated: 2026-12-18
+updated: 2026-12-19
 tool:    antigravity
-r_id:    R7
+r_id:    R6
 spec:    docs/governance_spec.md
 asana:   unlinked
 ---
@@ -41,6 +41,8 @@ asana:   unlinked
 - [ ] **A15 [ADDED · 2026-12-18] · [Post-2026-12-23] Validator & deployer maintenance fixes (`V6`–`V11`, `L7`)** — Resolve `V6` link-only diff warn and `V7`–`V11` `--check-upgrade` gaps in `scripts/validate_pass.py`, plus `L7` Windows `cp1252` console output in `scripts/deploy_LLM_contract.py`. *Target:* new `unittest` coverage green, `deploy_LLM_contract.py --check` green.
 - [ ] **A16 [ADDED · 2026-12-18] · [Post-2026-12-23] Refresh skills router (`docs/governance_skills-router_notes.md` + mockup) & `/ig_saved` v8.4.3 paths** — Update `docs/governance_skills-router_notes.md` (and mockup as applicable) for `A7` Taste 2.6, `T8` disabled plugins, 5-gate heading, `/ui_audit`/`Context7`, and `governance_tasks.md` refs, plus update `skills/ig_saved/SKILL.md` (`L20` scoped `@me:` + `L67` global validator). *Target:* `validate_pass.py --check-project` `0 FAIL/0 WARN`, `deploy_LLM_contract.py --check` green.
 - [ ] **A17 [ADDED · 2026-12-18] · [Post-2026-12-23] Superpowers Tier 2: manual `/eval_skill` loop (`#14`) & Contract `v8.4.4` anti-sycophancy rule (`#13`)** — Build manual-only `skills/eval_skill/SKILL.md` (`2–3` prompt baseline-vs.-patched RED→GREEN evals, `#14`), prove the receiver-compliance gap with a trap, trim `~350 B` redundancy in `AGENTS.built.md`, and bundle `#13` anti-sycophancy + verify-before-comply into Contract `v8.4.4` with full-repo alignment audit. *Target:* `build_agents.py --check` `<= 24,000 B`, `deploy_LLM_contract.py --check` green, `unittest` green.
+- [ ] **A18 [ADDED · 2026-12-19] · [Post-2026-12-23] Strictly enforce `AGENTS.core.md` §3a (BLUF, concise plain English, low jargon, no play-by-play)** — Answers are becoming too long, BLUF is often skipped, and jargon slips in across too many chats (works well when enforced, inconsistent when not). Bundle into Contract `v8.4.4` (with `A17` redundancy trim `<= 24,000 B`): require a literal short plain-English `BLUF:` opener (`<= 25` words, zero jargon/pleasantries), stop play-by-play narration between tool calls, evaluate raising §3a weight or adding a lightweight enforcement hook, and add an adherence trap to verify consistency across chats. *Target:* §3a updated in `v8.4.4`, `build_agents.py --check` `<= 24,000 B`, adherence trap passing, `deploy_LLM_contract.py --check` green.
+- [ ] **A19 [ADDED · 2026-12-19] · [Post-2026-12-23] Prevent silent worktree ticket-board splits (`E1` + `SessionStart` / `60_multi-agent.md` / `validate_pass.py`)** — Prevent silent `docs/{project}_tasks.md` splits across worktrees in every project: (1) `hooks/session_start.py` queries `git worktree list --porcelain` via the repo's common `.git` dir (`< 500 ms`, works even when a worktree sandbox blocks `git`) and prints a loud `[WORKTREE WARNING]` at Turn 1 when in a non-main worktree, when any sibling worktree has commits ahead of `main` or edits `docs/*_tasks.md` / `docs/*_handoff.md`, or when stale 0-commit worktrees exist; (2) `rules/60_multi-agent.md` §2 & §6 locks one canonical `docs/{project}_tasks.md` on `main` (side worktrees for isolated spikes only, merge + prune at `/handoff`) and documents the Windows worktree sandbox `fatal: not a git repository: (NULL)` limit; (3) `scripts/validate_pass.py --check-project` emits `WARN` for unmerged sibling or stale 0-commit worktrees; (4) bundle into Contract `v8.4.4` version bump, `reference/revision_history.md`, adherence trap, and full deploy. *Target:* `< 500 ms` hook verified on Windows from both main checkout and side worktree, `build_agents.py --check` `<= 24,000 B`, `deploy_LLM_contract.py --check` green, `unittest` green.
 
 ## Parked Ideas
 - [2026-12-05] Build `/wayfinder` navigation skill (deferred until after 2-week freeze).
