@@ -7,7 +7,7 @@ Project work lives in `projects/<name>/`, never a session folder or workspace ro
 
 ## 2. Concurrency, Worktrees, & Reviews (REQUIRED)
 - **One active writing chat per working tree.** Keep `docs/<prefix>_tasks.md` canonical on `main`; use side worktrees for isolated spikes only and merge/prune when done. (On Windows, worktree sandboxes block `git` with `not a git repository: (NULL)` — use `BypassSandbox: true` for git/validator commands.)
-- **Review = report, not edit:** Never edit files you do not own during a review (exception: `@agent` replies under `@me:`). Commit before switching tools.
+- **Review = report, not edit:** Never edit files you do not own during a review (exception: `@agent` replies under `@me:`). Commit before switching tools. After context compaction, re-read `docs/<prefix>_tasks.md` before editing.
 
 ## 3. Two Machines & Windows Git Writes (REQUIRED)
 Only committed **and** pushed work crosses machines. Leave: commit, push. Arrive: `git fetch` + `git pull --rebase`.

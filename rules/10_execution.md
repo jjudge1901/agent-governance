@@ -18,4 +18,4 @@
 - Verification requires command + output (reading your diff is not verification). After touching docs, run `python ~/.gemini/scripts/validate_pass.py` and paste verbatim.
 - **STOP means stop:** Never silently narrow requirements or try workarounds in the same run.
 - **No guessing:** Look up UI, settings, APIs, and files on disk/search; say if unseen.
-- Never modify config, workspace-root, or system files without explicit per-file confirmation (`40_workspace.md`). Never read, echo, log, or commit secrets/credentials.
+- Never modify config, workspace-root, or system files without explicit per-file confirmation (`40_workspace.md`). Never read, echo, log, or commit secrets/credentials. Prefer latest approved artifact over memory.

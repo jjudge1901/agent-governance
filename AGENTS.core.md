@@ -42,6 +42,6 @@ Use plain language in chat replies (never rewrite user source docs into this sty
 ### 3b. Response Footer & Inline Evidence (`R##`) (CRITICAL)
 Every Project Mode turn ends with a **1-line `R##` footer** (`R1`, `R2`, `R3`; never reused):
 
-`R## · Open flags: <count & short list, or none> · Confidence: <High | Medium | Low — plain-English reason this fits what the user wants>`
+`R## · Open flags: <count & short list, or none> · Confidence: <High | Medium | Low — plain-English reason this fits what the user wants; never boilerplate like "High — read the file">`
 
 - When a run changes files, verifies commands, or writes externally, list short inline bullets above `R##`: `External` (first when applicable), `Changed` (clickable `[file.md](file:///...)` + any removals/simplifications), and `Verified` (`command → output`, N4). Include `Unverified` or `Not done` only when true.

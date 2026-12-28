@@ -25,7 +25,7 @@ synced_sha: f5cf508
 
 ```mermaid
 flowchart LR
-    Sources["AGENTS.core.md + rules/10..70_*.md"] -->|"scripts/build_agents.py"| Built["AGENTS.built.md (14,407 B <= 24,000 B)"]
+    Sources["AGENTS.core.md + rules/10..70_*.md"] -->|"scripts/build_agents.py"| Built["AGENTS.built.md (14,731 B <= 24,000 B)"]
     Built -->|"scripts/deploy_LLM_contract.py"| AG["Antigravity: GEMINI.md + plugin rules/AGENTS.md + hooks + global validate_pass.py + 11 skills"]
     Sources -->|"scripts/deploy_LLM_contract.py"| CC["Claude Code: ~/.claude/rules/*.md + CLAUDE.md import + 11 skills"]
     Built -->|"scripts/deploy_LLM_contract.py"| CX["Codex: ~/.codex/AGENTS.md"]
@@ -122,4 +122,4 @@ Deployed globally to `~/.gemini/scripts/validate_pass.py` so every workspace run
 
 - **2026-12-07 · v01 (`R3`):** Synthesized master Project Specification for Contract `v8.4.3` parity during `A5` Pilot #3 (`/upgrade_project`), consolidating shipped architecture from code entry points, `docs/archive/governance_tool-workflow_spec.md`, `docs/archive/governance_handoff-protocol_plan.md`, `docs/archive/governance_v8-2-slim-down_plan.md`, and all active/archived project records.
 - **2026-12-18 · v02 (`R52`):** Added auto-triggered [ui_design](../skills/ui_design/SKILL.md) (`12` canonical skills, `40` deployed targets) pairing vetted `Leonxlnx/taste-skill` art direction/copywriting and `#56` deterministic CSS craft with built-in `generative_ui`.
-- **2026-12-28 · v04 (`R21`):** Shipped Contract `v9.0` slim-down (`23,799 B` → `14,407 B` `AGENTS.built.md`, -39%), added repo-local governance rules ([.agents/rules/AGENTS.md](../.agents/rules/AGENTS.md) + [CLAUDE.md](../CLAUDE.md)), switched 5 slash-only skills to `disable-model-invocation: true` (`8` manual / `3` auto), and refreshed active milestone status.
+- **2026-12-28 · v04 (`R21`):** Shipped Contract `v9.0` slim-down (`23,799 B` → `14,731 B` `AGENTS.built.md`, -38%), added repo-local governance rules ([.agents/rules/AGENTS.md](../.agents/rules/AGENTS.md) + [CLAUDE.md](../CLAUDE.md)), switched 5 slash-only skills to `disable-model-invocation: true` (`8` manual / `3` auto), and refreshed active milestone status.

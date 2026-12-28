@@ -13,7 +13,7 @@ spec:    docs/governance_spec.md
 # governance — Project Board
 
 ## Status
-- **Now:** Contract `v9.0` slim-down (`14,407 B`, -39%), repo-local governance rules, 2-file Unified Board, and `MANUAL` slash skills built and deployed on `remove_json_compaction_hook`.
+- **Now:** Contract `v9.0` slim-down (`14,731 B`, -38%), repo-local governance rules, 2-file Unified Board, and `MANUAL` slash skills built and deployed on `remove_json_compaction_hook`.
 - **Next:** Commit Phase 2 (`M1.3`), merge `remove_json_compaction_hook` into `main`, update `synced_sha` in `docs/governance_spec.md`, and run `M1.4` (5-chat real-world adherence check).
 - **Blocked:** none
 - **Do not:** Do not commit employer names, internal project names, or local `C:\Users\...` paths (repo is Public); do not push from Machine #2 before verifying GitHub noreply email and resetting onto rewritten `origin/main`.
@@ -37,7 +37,7 @@ spec:    docs/governance_spec.md
 ### M1 · Contract v9.0 Slim-Down & Continuity Overhaul
 - [x] (`f5cf508`) **M1.1 · Retire `compaction_guard.py` hook** — Removed `PreInvocation` compaction guard, added `RETIRED_HOOKS` pruning, deployed `39/39` OK (`0 FAIL, 0 WARN`).
 - [x] (`1790669`) **M1.2 · Unified Project Board, upgraded `SessionStart`, & retire `/handoff`** — Upgraded `session_start.py` (all standing decisions, `Don't Repeat`, active Milestones, 5-commit `synced_sha` & Milestone review alerts, legacy fallback) and `validate_pass.py`, retired `skills/handoff/SKILL.md`, migrated `agent-governance` (`41/41` tests OK, `37/37` deployed).
-- [x] (`14407 B`) **M1.3 · Contract `v9.0` Slim-Down (`23,799 B` → `14,407 B`, -39%) + repo-local governance rules** — Cut obsolete/governance-only bloat across `AGENTS.core.md` and `rules/10..70_*.md`, folded in `A18` (strict `BLUF:` + no mid-tool play-by-play) and `A19` (canonical board on `main` + Windows worktree note), relocated governance-only rules to `.agents/rules/AGENTS.md` + `CLAUDE.md`, switched 5 slash-only skills to `MANUAL`, bumped to `v9.0`, and deployed `37/37` targets.
+- [x] (`da3ecaf`) **M1.3 · Contract `v9.0` Slim-Down (`23,799 B` → `14,731 B`, -38%) + repo-local governance rules** — Cut obsolete/governance-only bloat across `AGENTS.core.md` and `rules/10..70_*.md`, folded in `A18` (strict `BLUF:` + no mid-tool play-by-play) and `A19` (canonical board on `main` + Windows worktree note), relocated governance-only rules to `.agents/rules/AGENTS.md` + `CLAUDE.md`, switched 5 slash-only skills to `MANUAL`, bumped to `v9.0`, and deployed `37/37` targets.
 - [ ] **M1.4 · 5-chat real-world adherence check** — Test 5 fresh chats after `v9.0` deploys; verify `BLUF:`, plain English, `R##`, and `decision:`/`correction:` hold without drift before deciding if any style hook is ever needed.
 
 ### M2 · Post-Freeze Skills, Validator, & Cross-Machine Sync
