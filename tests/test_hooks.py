@@ -9,7 +9,6 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "hooks"))
 
-import compaction_guard  # noqa: E402
 import session_start  # noqa: E402
 
 
@@ -64,34 +63,10 @@ class HooksTests(unittest.TestCase):
             msg = session_start.build_message({"workspacePaths": [tmp]})
             self.assertIn("No project folder detected", msg)
 
-    def test_compaction_guard_warns_once_per_threshold(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            tmp_path = pathlib.Path(tmp)
-            transcript = tmp_path / "transcript.jsonl"
-
-            # Below threshold -> silent
-            transcript.write_bytes(b"x" * 1000)
-            payload = {"transcriptPath": str(transcript), "conversationId": "conv-1"}
-            self.assertEqual(compaction_guard.check_payload(payload, state_dir=tmp_path), {})
-
-            # At warning threshold -> warns once, then silent on repeat
-            transcript.write_bytes(b"x" * (compaction_guard.WARN_BYTES + 10))
-            res1 = compaction_guard.check_payload(payload, state_dir=tmp_path)
-            self.assertIn("injectSteps", res1)
-            self.assertIn("Heads-Up", res1["injectSteps"][0]["systemMessage"]["systemMessage"])
-            self.assertEqual(compaction_guard.check_payload(payload, state_dir=tmp_path), {})
-
-            # At critical threshold -> warns once, then silent on repeat
-            transcript.write_bytes(b"x" * (compaction_guard.CRIT_BYTES + 10))
-            res2 = compaction_guard.check_payload(payload, state_dir=tmp_path)
-            self.assertIn("injectSteps", res2)
-            self.assertIn("CRITICAL", res2["injectSteps"][0]["systemMessage"]["systemMessage"])
-            self.assertEqual(compaction_guard.check_payload(payload, state_dir=tmp_path), {})
-
     def test_hooks_json_is_valid(self):
         data = json.loads((ROOT / "hooks" / "hooks.json").read_text(encoding="utf-8"))
         self.assertIn("agent-governance-session-start", data)
-        self.assertIn("agent-governance-compaction-guard", data)
+        self.assertNotIn("agent-governance-compaction-guard", data)
 
     def test_session_start_normalizes_prefixes_and_runs_fast_continuity_check(self):
         self.assertEqual(session_start.normalize_prefix("MS Office 365"), "msoffice365")

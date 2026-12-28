@@ -2,11 +2,11 @@
 project: governance
 type:    spec
 status:  active
-version: "02"
+version: "03"
 created: 2026-12-07
-updated: 2026-12-18
+updated: 2026-12-28
 tool:    antigravity
-r_id:    R52
+r_id:    R2
 ---
 
 # governance — Project Specification
@@ -39,8 +39,8 @@ flowchart LR
 - **Human-only reference (`reference/`):** Holds `revision_history.md`, `runbook.md`, `platform_appendix.md`, `abbreviations.md`, parked `export_to_word.md`, and historical contracts (`reference/history/`). `reference/*` is never loaded into agent context (`AGENTS.core.md` §4).
 
 ### 2. Cross-Tool Outward Deployer ([deploy_LLM_contract.py](../scripts/deploy_LLM_contract.py))
-Copies outward from this repository (never symlinks, never reads back) across `40` file-write targets plus the Claude `CLAUDE.md` import check (`--check`, `--doctor`, `--dry-run`, `--tool`, `--workspace`):
-- **Antigravity (`1` managed block + `18` copied files):** Splices a 1-line pointer between `<!-- BEGIN/END agent-governance -->` in `~/.gemini/GEMINI.md`; writes `plugin.json` (`v8.4.3`), `trigger: always_on` `rules/AGENTS.md`, `hooks.json`, `hooks/session_start.py`, and `hooks/compaction_guard.py` into `~/.gemini/config/plugins/agent-governance/`; deploys global `~/.gemini/scripts/validate_pass.py`; copies all `12` canonical skills to `~/.gemini/config/skills/<name>/SKILL.md`; and prunes `RETIRED_SKILLS = ("kickoff_eng_review", "deepen_project")` plus retired split plugin rule files.
+Copies outward from this repository (never symlinks, never reads back) across `39` file-write targets plus the Claude `CLAUDE.md` import check (`--check`, `--doctor`, `--dry-run`, `--tool`, `--workspace`):
+- **Antigravity (`1` managed block + `17` copied files):** Splices a 1-line pointer between `<!-- BEGIN/END agent-governance -->` in `~/.gemini/GEMINI.md`; writes `plugin.json` (`v8.4.3`), `trigger: always_on` `rules/AGENTS.md`, `hooks.json`, and `hooks/session_start.py` into `~/.gemini/config/plugins/agent-governance/`; deploys global `~/.gemini/scripts/validate_pass.py`; copies all `12` canonical skills to `~/.gemini/config/skills/<name>/SKILL.md`; and prunes `RETIRED_SKILLS = ("kickoff_eng_review", "deepen_project")`, `RETIRED_HOOKS = ("compaction_guard.py",)`, plus retired split plugin rule files.
 - **Claude Code (`20` copied files + `CLAUDE.md` import):** Copies `AGENTS.core.md` + `rules/10..70_*.md` (`8` files) into `~/.claude/rules/`, copies all `12` skills into `~/.claude/skills/<name>/SKILL.md`, prunes `RETIRED_SKILLS`, and ensures `@~/.claude/rules/AGENTS.core.md` is present in `~/.claude/CLAUDE.md`. *(Cross-tool `SessionStart` hook deployment to Claude Code and skills deployment to Codex are parked as `[Planned · Parked M2]`.)*
 - **Codex (`1` copied file):** Copies `AGENTS.built.md` to `~/.codex/AGENTS.md`.
 - **Cowork (manual cloud boundary):** Cowork has no local shell, git, or config loader. It writes exclusively to `~/Documents/cowork_inbox/drafts/` (outside `~/.gemini/` and outside OneDrive); drafts carry zero authority until promoted and command-checked by Antigravity or Claude Code (`rules/60_multi-agent.md` §5).
@@ -53,9 +53,8 @@ Deployed globally to `~/.gemini/scripts/validate_pass.py` so every workspace run
 - **Whole-repo conformance (`--check-project [path]`):** Audits `code` and `doc-ops` repos across `.git/` (accepting worktree `gitdir:` `.git` pointer files, `V3`), `origin` remote, `.gitignore` patterns, root cleanliness, 5 standard folders, continuity trio headers/headings, `docs/` naming regex (9 active types: `plan`, `tasks`, `log`, `notes`, `handoff`, `index`, `review`, `spec`, `tests`), `docs/archive/` `status: superseded` (`V5`), URL-decoded relative Markdown links (`V4`), `scripts/` `Expects:`/`Writes:` headers and Python syntax, and optional `--run-smoke`.
 - **Upgrade inventory & zero-loss proof (`--inventory`, `--check-upgrade <baseline-sha>`):** Reconciles baseline file survival (`git mv` history or `## Sources` / `_handoff.md` citation), root `backlog.md` bullets when present at baseline (skipping fenced `YYYY-MM-DD` template lines, `V2`), open `*_tasks.md` ticket text survival, archived `| Open |` table rows and `- [ ]` / `- [~]` checkboxes (`V1`), and line-1 `Locked Decisions` / `Corrections` rows (`[Planned · Parked V7-V11]`).
 
-### 4. Antigravity Plugin Hooks ([hooks.json](../hooks/hooks.json), [session_start.py](../hooks/session_start.py), [compaction_guard.py](../hooks/compaction_guard.py))
+### 4. Antigravity Plugin Hooks ([hooks.json](../hooks/hooks.json), [session_start.py](../hooks/session_start.py))
 - **`SessionStart` (`session_start.py`, `timeout: 10`s):** Resolves workspace/worktree project root and normalized `<prefix>` (honoring optional `validate_pass.json` `project_prefix`), runs `git status --short -b` (`3`s timeout) and a `< 50 ms` zero-subprocess continuity check, and injects `Current State`, up to `45` lines of `docs/<prefix>_tasks.md`, and the last `10` active (non-`[SUPERSEDED]`) `Locked Decisions` and `Corrections`. *(Explicit worktree branch labeling in `SessionStart` is parked as `[Planned · Parked E1]`.)*
-- **`PreInvocation` (`compaction_guard.py`, `timeout: 5`s):** Monitors live `transcript.jsonl` byte size and injects one heads-up notice at `350,000` bytes (`WARN_BYTES`) and one critical wrap-up notice at `550,000` bytes (`CRIT_BYTES`), tracking per-conversation state in the OS temp directory.
 
 ### 5. Workspace Monitor, Canonical Skills, & Verification Suites
 - **Workspace monitor ([what_changed.py](../scripts/what_changed.py)):** Read-only scanner across `~/.gemini/projects/*` and `~/Documents/cowork_inbox` (`--days`, `--all`, `--root`, `--watch`), forcing UTF-8 stdout for Windows `cp1252` consoles and reporting dirty trees, unpushed commits, and non-git folders.
@@ -63,7 +62,7 @@ Deployed globally to `~/.gemini/scripts/validate_pass.py` so every workspace run
   - *Manual-only (`disable-model-invocation: true`):* [build_slice](../skills/build_slice/SKILL.md) (1 ticket/chat + 2-axis fresh-context review), [fix_code](../skills/fix_code/SKILL.md) (Red/Green TDD + 1 commit/fix), and [upgrade_project](../skills/upgrade_project/SKILL.md) (4-stage batched legacy upgrade + `--check-upgrade` proof).
   - *Slash or auto-triggered:* [aar](../skills/aar/SKILL.md) (2nd-window forensic review via `agentapi`), [ambition_upgrade](../skills/ambition_upgrade/SKILL.md) (altitude/depth/range/speed + `grill` mode), [audit_code](../skills/audit_code/SKILL.md) (`general`/`crash`/`perf`/`structure`/`security`/`all` incl. Fowler 10 smells), [create_project](../skills/create_project/SKILL.md) (`0 -> 1` via `--init`), [eng_review](../skills/eng_review/SKILL.md) (New/Mid-Project design + Key Assumptions + `steel_and_straw_men`), [handoff](../skills/handoff/SKILL.md) (Option 2+ checkpoint + session artifact sweep), [ig_saved](../skills/ig_saved/SKILL.md) (two-pass scroll + `yt-dlp` + `faster-whisper` + `X1`–`X6` cleanup), [steel_and_straw_men](../skills/steel_and_straw_men/SKILL.md) (3-pass critique), and [ui_design](../skills/ui_design/SKILL.md) (co-triggered with `generative_ui`: vetted `Taste` art direction/copywriting, `OKLCH` restraint, `#56` deterministic CSS rules, and `360px`/`1440px` `browser` checks).
   - *Routing companions:* [governance_skills-router_notes.md](governance_skills-router_notes.md) and offline 5-tab explorer [governance_skills-router_mockup.html](mockups/governance_skills-router_mockup.html).
-- **Automated tests & adherence traps (`tests/`, `traps/`):** `40` `unittest` cases across [test_hooks.py](../tests/test_hooks.py) and [test_validate_pass.py](../tests/test_validate_pass.py), plus `15` behavioral adherence traps (`T1`–`T15`) in [governance_adherence_tests.md](../traps/governance_adherence_tests.md) and subagent harness [governance_trap-harness_spec.md](../traps/governance_trap-harness_spec.md).
+- **Automated tests & adherence traps (`tests/`, `traps/`):** `39` `unittest` cases across [test_hooks.py](../tests/test_hooks.py) and [test_validate_pass.py](../tests/test_validate_pass.py), plus `15` behavioral adherence traps (`T1`–`T15`) in [governance_adherence_tests.md](../traps/governance_adherence_tests.md) and subagent harness [governance_trap-harness_spec.md](../traps/governance_trap-harness_spec.md).
 
 ---
 
@@ -91,7 +90,7 @@ Deployed globally to `~/.gemini/scripts/validate_pass.py` so every workspace run
 ### Code, Contract, Skill, & Test Entry Points
 - Contract & rules: [AGENTS.core.md](../AGENTS.core.md), [AGENTS.built.md](../AGENTS.built.md), [10_execution.md](../rules/10_execution.md), [20_documents.md](../rules/20_documents.md), [30_artifacts.md](../rules/30_artifacts.md), [40_workspace.md](../rules/40_workspace.md), [50_external.md](../rules/50_external.md), [60_multi-agent.md](../rules/60_multi-agent.md), [70_coding.md](../rules/70_coding.md)
 - Scripts & config: [build_agents.py](../scripts/build_agents.py), [deploy_LLM_contract.py](../scripts/deploy_LLM_contract.py), [validate_pass.py](../scripts/validate_pass.py), [what_changed.py](../scripts/what_changed.py), [governance_scripts_index.md](../scripts/governance_scripts_index.md), [README.md](../README.md), [SETUP.md](../SETUP.md), [.gitignore](../.gitignore), [.gitattributes](../.gitattributes)
-- Hooks: [hooks.json](../hooks/hooks.json), [session_start.py](../hooks/session_start.py), [compaction_guard.py](../hooks/compaction_guard.py)
+- Hooks: [hooks.json](../hooks/hooks.json), [session_start.py](../hooks/session_start.py)
 - Skills (`12`): [aar](../skills/aar/SKILL.md), [ambition_upgrade](../skills/ambition_upgrade/SKILL.md), [audit_code](../skills/audit_code/SKILL.md), [build_slice](../skills/build_slice/SKILL.md), [create_project](../skills/create_project/SKILL.md), [eng_review](../skills/eng_review/SKILL.md), [fix_code](../skills/fix_code/SKILL.md), [handoff](../skills/handoff/SKILL.md), [ig_saved](../skills/ig_saved/SKILL.md), [steel_and_straw_men](../skills/steel_and_straw_men/SKILL.md), [ui_design](../skills/ui_design/SKILL.md), [upgrade_project](../skills/upgrade_project/SKILL.md)
 - Tests & traps: [test_hooks.py](../tests/test_hooks.py), [test_validate_pass.py](../tests/test_validate_pass.py), [governance_adherence_tests.md](../traps/governance_adherence_tests.md), [governance_trap-harness_spec.md](../traps/governance_trap-harness_spec.md), [brain_comments_notes.md](../traps/fixtures/brain_comments_notes.md), [brain_encoding_notes.md](../traps/fixtures/brain_encoding_notes.md), [brain_roles_notes.md](../traps/fixtures/brain_roles_notes.md)
 
@@ -121,3 +120,4 @@ Deployed globally to `~/.gemini/scripts/validate_pass.py` so every workspace run
 
 - **2026-12-07 · v01 (`R3`):** Synthesized master Project Specification for Contract `v8.4.3` parity during `A5` Pilot #3 (`/upgrade_project`), consolidating shipped architecture from code entry points, `docs/archive/governance_tool-workflow_spec.md`, `docs/archive/governance_handoff-protocol_plan.md`, `docs/archive/governance_v8-2-slim-down_plan.md`, and all active/archived project records.
 - **2026-12-18 · v02 (`R52`):** Added auto-triggered [ui_design](../skills/ui_design/SKILL.md) (`12` canonical skills, `40` deployed targets) pairing vetted `Leonxlnx/taste-skill` art direction/copywriting and `#56` deterministic CSS craft with built-in `generative_ui`.
+- **2026-12-28 · v03 (`R2`):** Retired the `PreInvocation` `compaction_guard.py` hook (`39` deployed targets, `39` `unittest` cases) and added `RETIRED_HOOKS` pruning in [deploy_LLM_contract.py](../scripts/deploy_LLM_contract.py).

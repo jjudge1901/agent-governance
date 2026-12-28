@@ -39,6 +39,7 @@ HOOKS_JSON = ROOT / "hooks" / "hooks.json"
 HOOK_SCRIPTS = sorted((ROOT / "hooks").glob("*.py"))
 VALIDATOR = ROOT / "scripts" / "validate_pass.py"
 RETIRED_SKILLS = ("kickoff_eng_review", "deepen_project")
+RETIRED_HOOKS = ("compaction_guard.py",)
 MERGED = ROOT / "AGENTS.built.md"
 HOME = pathlib.Path.home()
 
@@ -141,15 +142,16 @@ def plan(tool, workspace):
 
 
 def retired_files(tool, workspace):
-    """Installed paths (retired skills and split plugin rules) that should no longer exist."""
+    """Installed paths (retired skills, retired hooks, and split plugin rules) that should no longer exist."""
     if tool == "antigravity":
         if workspace or not (HOME / ".gemini").is_dir():
             return []
         old_skills = [HOME / ".gemini" / "config" / "skills" / name / "SKILL.md"
                       for name in RETIRED_SKILLS]
+        old_hooks = [AG_PLUGIN / "hooks" / name for name in RETIRED_HOOKS]
         old_rules = (sorted(p for p in AG_RULES.glob("*.md") if p.name != "AGENTS.md")
                      if AG_RULES.is_dir() else [])
-        return old_rules + old_skills
+        return old_rules + old_hooks + old_skills
     if tool == "claude":
         base = pathlib.Path(workspace) / ".claude" if workspace else HOME / ".claude"
         if not workspace and not base.is_dir():

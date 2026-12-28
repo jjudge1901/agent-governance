@@ -7,14 +7,5 @@
         "timeout": 10
       }
     ]
-  },
-  "agent-governance-compaction-guard": {
-    "PreInvocation": [
-      {
-        "type": "command",
-        "command": "python ./hooks/compaction_guard.py",
-        "timeout": 5
-      }
-    ]
   }
 }

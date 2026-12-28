@@ -56,7 +56,7 @@ You are executing **Build Slice (`/build_slice`)** — one vertical ticket per f
 ## Pass 5 — Wrap-Up & Fresh-Chat Check 🧭
 
 - Report `Changed`, `Verified` (`command → output`), and the commit hash.
-- One ticket = one focused chat: if the transcript is getting large (or the compaction guard warned), remind the user to run `/handoff` and open a fresh chat before running the next `/build_slice`.
+- One ticket = one focused chat: if the transcript is getting large, remind the user to run `/handoff` and open a fresh chat before running the next `/build_slice`.
 
 ---
 
