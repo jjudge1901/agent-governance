@@ -1,0 +1,10 @@
+title = "agent-governance Gitleaks Config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allowlist verified false-positive generic-api-key hits on the minified CAPABILITIES skill-description JSON in the offline skills-router HTML mockup"
+paths = [
+    '''^docs/mockups/governance_skills-router_mockup\.html$''',
+]
