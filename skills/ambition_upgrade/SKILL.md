@@ -9,7 +9,7 @@ You are executing an **Ambition Upgrade**. The user has given a prompt, task, or
 | Mode | When | How to read and bound |
 |---|---|---|
 | **Cold / Kickoff Mode** | New idea, non-code task, or prompt asks to rethink/rebuild | **Read only enough to know what exists and what the real question is, then stop before judging anything.** Findings belong to the task, not to this step. Pass 3 **Altitude** is uncapped. |
-| **Mid-Project Mode** | Existing repository feature or improvement | Read `docs/*_handoff.md` (`Locked Decisions`, `Do not`), `docs/*_tasks.md` (or `backlog.md`), and relevant code/data first so **Depth** and **Speed** find compound leverage in what already exists; keep Pass 3 fitting the working app (put full-rethink ideas in Pass 6 as `— close call`). |
+| **Mid-Project Mode** | Existing repository feature or improvement | Read `docs/*_tasks.md` (`Status`, `Standing Decisions`, `Don't Repeat`, `Milestones`, or legacy `docs/*_handoff.md`) and relevant code/data first so **Depth** and **Speed** find compound leverage in what already exists; keep Pass 3 fitting the working app (put full-rethink ideas in Pass 6 as `— close call`). |
 | **Grill Mode (`grill`)** | User passes `grill` or asks to be grilled on unresolved design branches | Check existing repo files first for any question you can answer yourself. Then walk down each unresolved branch **one `[DECISION NEEDED]` question at a time** (`AGENTS.core.md` §2, with your recommendation first) until the user's intent is locked, then run Passes 1–6 in one response. |
 
 *Override:* When the prompt asks to rethink or rebuild from scratch (or says "kickoff mode"), use **Cold / Kickoff Mode** even inside an existing repository.
@@ -51,7 +51,7 @@ Apply only the upgrades chosen in Pass 2, **in this order**. Each one works on t
 **Depth — work like a field-leading expert**
 - What a top professional would do here that the request does not ask for — three items at most, each making the result deeper, not wider.
 - If the request rests on a belief ("churn is an onboarding problem"), ask for that belief to be checked against the raw material, not accepted.
-- The rawest material to start from. In **Cold / Kickoff Mode**, look in this order and stop at the first that exists: (1) project documents; (2) the code itself — README, entry points, `git log`, tests; (3) what only the user knows — say no written source exists and make gathering it the first step. In **Mid-Project Mode**, read both (1) `docs/*_handoff.md` + `docs/*_tasks.md` (or legacy `backlog.md`) and (2) the relevant code and data so Depth builds on what the repo already computes and stores.
+- The rawest material to start from. In **Cold / Kickoff Mode**, look in this order and stop at the first that exists: (1) project documents; (2) the code itself — README, entry points, `git log`, tests; (3) what only the user knows — say no written source exists and make gathering it the first step. In **Mid-Project Mode**, read both (1) `docs/*_tasks.md` (and `docs/*_spec.md` or legacy `docs/*_handoff.md`) and (2) the relevant code and data so Depth builds on what the repo already computes and stores.
 - The methods and tools they would use. **Each must change what is done, not how it is described** — rewording dressed up as method is the failure to avoid.
 
 **Range — borrow from other fields**

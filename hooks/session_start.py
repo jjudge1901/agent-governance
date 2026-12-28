@@ -3,9 +3,10 @@
 session_start.py - Antigravity SessionStart hook for agent-governance.
 
 Reads workspacePaths/cwd JSON from stdin, detects whether the session opened
-inside a project folder, and injects git status + Current State + active
-*_tasks.md tickets + the last 10 active (non-[SUPERSEDED]) Locked Decisions
-and Corrections via injectSteps. Zero external dependencies (Python stdlib).
+inside a project folder, and injects git status + Unified Project Board
+(Status, 100% of Standing Decisions and Don't Repeat, active Milestones only)
+plus automated Milestone and 5-commit _spec.md drift alerts. Falls back
+gracefully to legacy *_handoff.md on untouched repos. Zero external deps.
 """
 
 import json
@@ -17,7 +18,11 @@ import sys
 HOME = pathlib.Path.home()
 MAX_ACTIVE_ENTRIES = 10
 MAX_TASKS_LINES = 45
+SPEC_DRIFT_COMMITS = 5
 SUPERSEDED_RE = re.compile(r"\[SUPERSEDED\b", re.IGNORECASE)
+PLACEHOLDER_BULLET_RE = re.compile(r"^-\s*\*\(")
+SHA_RE = re.compile(r"^[0-9a-fA-F]{7,40}$")
+CHECKBOX_RE = re.compile(r"^\s*[-*]\s*\[([ xX~])\]")
 
 
 def find_project_root(workspace_paths, cwd):
@@ -101,21 +106,25 @@ def find_doc(root, project, suffix):
 
 
 def check_continuity_fast(root, project):
-    """Fast (<50 ms, zero subprocess) check of v8.4.3 continuity singletons and root backlog.md."""
+    """Fast (<50 ms, zero subprocess) check of 2-file continuity singletons and legacy leftovers."""
     docs = root / "docs"
     prefix = normalize_prefix(project, root=root) or project.lower()
     existing_names = {p.name for p in docs.iterdir() if p.is_file()} if docs.is_dir() else set()
     issues = []
     missing = []
-    for suffix in ("spec.md", "handoff.md", "tasks.md"):
+    for suffix in ("spec.md", "tasks.md"):
         expected = f"{prefix}_{suffix}"
         if expected not in existing_names:
             missing.append(f"docs/{expected}")
     if missing:
         issues.append(
-            "Not on v8.4.3 standard (missing/misnamed: "
+            "Missing standard continuity file(s): "
             + ", ".join(missing)
-            + ") — run `/upgrade_project`."
+            + " — run `/upgrade_project`."
+        )
+    if f"{prefix}_handoff.md" in existing_names:
+        issues.append(
+            f"Legacy `docs/{prefix}_handoff.md` present — migrate to Unified Project Board (`docs/{prefix}_tasks.md`) when ready via `/upgrade_project`."
         )
     if (root / "backlog.md").is_file():
         issues.append(f"Legacy root `backlog.md` present — run `/upgrade_project` to migrate into `docs/{prefix}_tasks.md`.")
@@ -214,6 +223,133 @@ def parse_tasks(path):
     return text or None
 
 
+def parse_unified_board(path):
+    """Parse a Unified Project Board (*_tasks.md). Returns dict or None if legacy format."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        return None
+    if "## Status" not in text and "## Standing Decisions" not in text and "## Milestones" not in text:
+        return None
+
+    lines = text.splitlines()
+    status_lines = []
+    decisions = []
+    dont_repeat = []
+    milestones = []  # [(title, lines, open_count, done_count)]
+    section = None
+    cur_milestone = None
+
+    def flush_milestone():
+        nonlocal cur_milestone
+        if cur_milestone is not None:
+            milestones.append(cur_milestone)
+            cur_milestone = None
+
+    for line in lines:
+        stripped = line.strip()
+        if stripped.startswith("## "):
+            flush_milestone()
+            low = stripped.lower()
+            if low.startswith("## status"):
+                section = "status"
+            elif low.startswith("## standing decisions"):
+                section = "decisions"
+            elif low.startswith("## don't repeat") or low.startswith("## dont repeat"):
+                section = "dont_repeat"
+            elif low.startswith("## milestones"):
+                section = "milestones"
+            else:
+                section = None
+            continue
+
+        if section == "status":
+            if stripped:
+                status_lines.append(line)
+        elif section == "decisions" and stripped.startswith("- "):
+            if not PLACEHOLDER_BULLET_RE.match(stripped) and not SUPERSEDED_RE.search(stripped):
+                decisions.append(stripped)
+        elif section == "dont_repeat" and stripped.startswith("- "):
+            if not PLACEHOLDER_BULLET_RE.match(stripped):
+                dont_repeat.append(stripped)
+        elif section == "milestones":
+            if stripped.startswith("### "):
+                flush_milestone()
+                cur_milestone = [stripped[4:].strip(), [line], 0, 0]
+            elif cur_milestone is not None:
+                if stripped:
+                    cur_milestone[1].append(line)
+                    m = CHECKBOX_RE.match(line)
+                    if m:
+                        if m.group(1).lower() == "x":
+                            cur_milestone[3] += 1
+                        else:
+                            cur_milestone[2] += 1
+            elif stripped.startswith("- ") and not PLACEHOLDER_BULLET_RE.match(stripped):
+                cur_milestone = ["Active", [line], 0, 0]
+                m = CHECKBOX_RE.match(line)
+                if m:
+                    if m.group(1).lower() == "x":
+                        cur_milestone[3] += 1
+                    else:
+                        cur_milestone[2] += 1
+    flush_milestone()
+
+    active_blocks = []
+    completed_titles = []
+    for title, mlines, open_cnt, done_cnt in milestones:
+        if done_cnt > 0 and open_cnt == 0:
+            completed_titles.append(title)
+        else:
+            active_blocks.append("\n".join(mlines))
+
+    return {
+        "status": "\n".join(status_lines) if status_lines else None,
+        "decisions": decisions,
+        "dont_repeat": dont_repeat,
+        "active_milestones": active_blocks,
+        "completed_milestones": completed_titles,
+    }
+
+
+def check_spec_drift(root, spec_path, threshold=SPEC_DRIFT_COMMITS):
+    """Return (commit_count, synced_sha) if HEAD is >= threshold commits past synced_sha, else None."""
+    if not spec_path or not spec_path.is_file():
+        return None
+    try:
+        text = spec_path.read_text(encoding="utf-8")
+    except OSError:
+        return None
+    m_fm = re.match(r"\A---\r?\n(.*?)\r?\n---", text, re.S)
+    if not m_fm:
+        return None
+    synced_sha = None
+    for ln in m_fm.group(1).splitlines():
+        if ":" in ln:
+            k, v = ln.split(":", 1)
+            if k.strip() == "synced_sha":
+                val = v.strip().strip('"').strip("'")
+                if SHA_RE.match(val):
+                    synced_sha = val
+                break
+    if not synced_sha:
+        return None
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(root), "rev-list", "--count", f"{synced_sha}..HEAD"],
+            capture_output=True,
+            text=True,
+            timeout=2,
+        )
+        if proc.returncode == 0 and proc.stdout.strip().isdigit():
+            count = int(proc.stdout.strip())
+            if count >= threshold:
+                return count, synced_sha
+    except Exception:
+        return None
+    return None
+
+
 def build_message(payload):
     project, root = find_project_root(payload.get("workspacePaths"), payload.get("cwd"))
     if not root:
@@ -224,12 +360,14 @@ def build_message(payload):
         )
 
     status = git_status_summary(root)
+    spec_path, _ = find_docs_with_matches(root, project, "spec.md")
     handoff_path, _ = find_docs_with_matches(root, project, "handoff.md")
     tasks_path, _ = find_docs_with_matches(root, project, "tasks.md")
     continuity_issues = check_continuity_fast(root, project)
+    wt_tag = " [Worktree]" if (root / ".git").is_file() else ""
 
     parts = [
-        f"[SessionStart] Active project detected: `{project}` (`{root}`).",
+        f"[SessionStart] Active project detected: `{project}`{wt_tag} (`{root}`).",
         f"Turn-1 rule (60_multi-agent.md §1): Do NOT ask 'which project?'. Show `{project}` and ask "
         f"'Quick chat, or continue working in `{project}`?' (or enter directly if the user's message "
         f"already names the project or a slash command; stop via [DECISION NEEDED] if git is dirty or behind).",
@@ -239,27 +377,64 @@ def build_message(payload):
     if continuity_issues:
         parts.append("[Continuity Check]\n" + "\n".join(f"- {item}" for item in continuity_issues))
 
-    if handoff_path:
-        state, decisions, corrections = parse_handoff(handoff_path)
-        if state:
-            parts.append(f"From `{handoff_path.name}`:\n{state}")
-        if decisions:
+    unified = parse_unified_board(tasks_path) if tasks_path else None
+    if unified is not None:
+        if unified["status"]:
+            parts.append(f"Status (`{tasks_path.name}`):\n{unified['status']}")
+        if unified["decisions"]:
             parts.append(
-                f"Active Locked Decisions (last {len(decisions)}, excluding [SUPERSEDED]):\n"
-                + "\n".join(decisions)
+                f"Standing Decisions ({len(unified['decisions'])}, all active):\n"
+                + "\n".join(unified["decisions"])
             )
-        if corrections:
+        if unified["dont_repeat"]:
             parts.append(
-                f"Active Corrections (last {len(corrections)}, excluding [SUPERSEDED]):\n"
-                + "\n".join(corrections)
+                f"Don't Repeat ({len(unified['dont_repeat'])}, all active):\n"
+                + "\n".join(unified["dont_repeat"])
+            )
+        if unified["active_milestones"]:
+            parts.append(
+                f"Active Milestones (`{tasks_path.name}`):\n"
+                + "\n\n".join(unified["active_milestones"])
+            )
+        if unified["completed_milestones"]:
+            done_list = ", ".join(f"`{t}`" for t in unified["completed_milestones"])
+            spec_label = f"`docs/{spec_path.name}`" if spec_path else "`docs/*_spec.md`"
+            parts.append(
+                f"[Milestone Complete — Full Spec Review] Milestone(s) {done_list} have all tickets checked `[x]`. "
+                f"Prompt a full {spec_label} + `Don't Repeat` global-corrections review before starting the next milestone, "
+                f"then move completed milestone(s) under `## Completed`."
             )
     else:
-        parts.append(f"No `docs/*_handoff.md` found yet in `{project}`.")
+        # Legacy fallback for repos not yet migrated from *_handoff.md
+        if handoff_path:
+            state, decisions, corrections = parse_handoff(handoff_path)
+            if state:
+                parts.append(f"From `{handoff_path.name}`:\n{state}")
+            if decisions:
+                parts.append(
+                    f"Active Locked Decisions (last {len(decisions)}, excluding [SUPERSEDED]):\n"
+                    + "\n".join(decisions)
+                )
+            if corrections:
+                parts.append(
+                    f"Active Corrections (last {len(corrections)}, excluding [SUPERSEDED]):\n"
+                    + "\n".join(corrections)
+                )
+        else:
+            parts.append(f"No `docs/*_tasks.md` or `docs/*_handoff.md` found yet in `{project}`.")
 
-    if tasks_path:
-        tasks_summary = parse_tasks(tasks_path)
-        if tasks_summary:
-            parts.append(f"Active Ticket Board (`{tasks_path.name}`):\n{tasks_summary}")
+        if tasks_path:
+            tasks_summary = parse_tasks(tasks_path)
+            if tasks_summary:
+                parts.append(f"Active Ticket Board (`{tasks_path.name}`):\n{tasks_summary}")
+
+    drift = check_spec_drift(root, spec_path)
+    if drift:
+        cnt, sha = drift
+        parts.append(
+            f"[Spec Review — Drift Check] {cnt} commits have shipped since `docs/{spec_path.name}` "
+            f"was last synced (`synced_sha: {sha}`). Offer a 60-second plain-English spec update for user approval."
+        )
 
     return "\n\n".join(parts)
 

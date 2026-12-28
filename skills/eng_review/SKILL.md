@@ -20,7 +20,7 @@ You are executing an **Engineering Review (`/eng_review`)**. Execute the passes 
   - What is the smallest version that would be useful?
   - What are the constraints — language, where it runs, what it must connect to, who maintains it?
   - Roughly how many users or how much data, now and in a year?
-- **Mid-Project Mode —** verify clean `git status --short -b` (`N1`; stop if dirty or not a git repository), then read `docs/<project>_handoff.md` (`Current State`, `Locked Decisions`, `Do not`), `docs/<project>_tasks.md` (or `backlog.md`), and the touched entry points/modules first. Ask only what the repo does not answer — including what outcome this upgrade serves, the smallest useful version, and **what existing behavior, callers, or data must not break** — and wait.
+- **Mid-Project Mode —** verify clean `git status --short -b` (`N1`; stop if dirty or not a git repository), then read `docs/<prefix>_tasks.md` (`Status`, `Standing Decisions`, `Don't Repeat`, `Milestones`, or legacy `docs/<prefix>_handoff.md`), `docs/<prefix>_spec.md`, and the touched entry points/modules first. Ask only what the repo does not answer — including what outcome this upgrade serves, the smallest useful version, and **what existing behavior, callers, or data must not break** — and wait.
 - **Facts vs. Decisions:** Before moving to Pass 2, separate verified **Facts** (code, data, constraints, user answers) from open **Decisions** (choices the user must make). Never treat an open decision as a settled fact; resolve open decisions one at a time (`AGENTS.core.md` §2) before locking the design.
 
 ---
@@ -31,7 +31,7 @@ You are executing an **Engineering Review (`/eng_review`)**. Execute the passes 
 
 - Apply `rules/70_coding.md` (Ponytail 7-step minimization ladder, plain-English naming, loud-error defaults) before proposing new components, wrappers, or external dependencies.
 - Does something already exist that does this — a tool, a library, a feature of something the user already has?
-- In **Mid-Project Mode**, does this conflict with `Locked Decisions` or `Do not` in `docs/<project>_handoff.md`, overlap an item in `docs/<project>_tasks.md` (or legacy `backlog.md`), or belong as an extension/flag on an existing script (`scripts/`, or `scripts/<project>_scripts_index.md` if present) or module instead of a new component?
+- In **Mid-Project Mode**, does this conflict with `Standing Decisions` or `Do not` in `docs/<prefix>_tasks.md` (or legacy `docs/<prefix>_handoff.md`), overlap an active Milestone or Parked Idea, or belong as an extension/flag on an existing script (`scripts/`) or module instead of a new component?
 - Is there a simpler approach than the one implied?
 - **Key Assumptions Check:** Which assumptions in the idea are weakest, and for each one, *what would prove this assumption wrong?*
 

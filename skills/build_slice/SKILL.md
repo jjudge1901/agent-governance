@@ -12,7 +12,7 @@ You are executing **Build Slice (`/build_slice`)** — one vertical ticket per f
 ## Pass 0 — Preconditions & Ticket Lock 🔒
 
 - Verify a clean `git status --short -b` (`N1`). If dirty or not a git repository, stop and report via `[DECISION NEEDED]`.
-- Read `docs/<project>_tasks.md`, `docs/<project>_handoff.md` (`Locked Decisions`, `Do not`), and the linked `spec:` plan.
+- Read `docs/<project>_tasks.md` (`Status`, `Standing Decisions`, `Don't Repeat`, `Milestones`) and the linked `spec:` doc.
 - Select **one** ticket (`T#` or `A#`; if `next`, pick the first `[ ]` ticket). Mark it `[~]` in `docs/<project>_tasks.md`.
 - State in 3–5 bullets before editing: exact files to touch, what will not change, and the ticket's testable *Done When* check (`10_execution.md` §1).
 
@@ -22,7 +22,7 @@ You are executing **Build Slice (`/build_slice`)** — one vertical ticket per f
 
 - Follow `rules/70_coding.md` (Ponytail 7-step minimization ladder, plain-English naming, loud-error defaults).
 - Write or update tests first when feasible (Red → Green on the expected behavior).
-- **Strict Scope-Creep Capture (`N8`):** If a good new idea or adjacent issue surfaces mid-slice, **never** fold it into the active ticket. Log it immediately in `docs/<project>_tasks.md` under `Approved Mid-Build Additions (A#)` (`[ADDED · YYYY-MM-DD]`, asking *"next or end of queue?"*) or `Parked Ideas`, and finish the active slice cleanly.
+- **Strict Scope-Creep Capture (`N8`):** If a good new idea or adjacent issue surfaces mid-slice, **never** fold it into the active ticket. Log it immediately in `docs/<project>_tasks.md` — asking *"current Milestone, new Milestone, or Parked Ideas?"* — and finish the active slice cleanly.
 
 ---
 
@@ -48,7 +48,7 @@ You are executing **Build Slice (`/build_slice`)** — one vertical ticket per f
 ## Pass 4 — Update Board, Auto-Save Decisions & Commit 📌
 
 - Mark the ticket `[x]` in `docs/<project>_tasks.md` (never invent a commit hash ahead of the commit).
-- **Auto-save continuity (`30_artifacts.md` §5):** Append any new permanent `Locked Decisions` settled during this slice to `docs/<project>_handoff.md` and update `## Current State` so `Next step:` points to the next `[ ]` ticket (ensuring zero loss even if `/handoff` is skipped).
+- **Auto-save continuity (`30_artifacts.md`):** Update `## Status` in `docs/<project>_tasks.md` so `Next:` points to the next `[ ]` ticket, and ask before saving any permanent constraint under `## Standing Decisions`.
 - Create **1 atomic local commit** for this slice: `feat(<ID>): <what changed>`. **Never push** — pushing is the user's call.
 
 ---
@@ -56,7 +56,7 @@ You are executing **Build Slice (`/build_slice`)** — one vertical ticket per f
 ## Pass 5 — Wrap-Up & Fresh-Chat Check 🧭
 
 - Report `Changed`, `Verified` (`command → output`), and the commit hash.
-- One ticket = one focused chat: if the transcript is getting large, remind the user to run `/handoff` and open a fresh chat before running the next `/build_slice`.
+- One ticket = one focused chat: remind the user they can open a fresh chat and say *"work on next ticket"* (and if this completed the last `[ ]` ticket in the Milestone, flag the full `_spec.md` + `Don't Repeat` review).
 
 ---
 

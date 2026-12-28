@@ -54,7 +54,7 @@ The validator is a solid structure check, but nothing proves an upgrade kept the
 ### High
 
 **H1. Real projects never run the validator.**
-- Every check command uses the repo-relative path `python scripts/validate_pass.py`: [10_execution.md:23](../rules/10_execution.md#L23), [40_workspace.md:20](../rules/40_workspace.md#L20), [handoff SKILL.md:83](../skills/handoff/SKILL.md#L83), [build_slice SKILL.md:31](../skills/build_slice/SKILL.md#L31).
+- Every check command uses the repo-relative path `python scripts/validate_pass.py`: [10_execution.md:23](../rules/10_execution.md#L23), [40_workspace.md:20](../rules/40_workspace.md#L20), `skills/handoff/SKILL.md:83` (retired), [build_slice SKILL.md:31](../skills/build_slice/SKILL.md#L31).
 - Only `agent-governance` has that file; the other 6 repos do not (checked with `ls`). The skills add "(if present)", so the check is skipped silently.
 - The global copy at `~/.gemini/scripts/validate_pass.py` is identical to the repo copy, but no rule or skill points to it. The N4 after-edit check never runs where the real work happens.
 
@@ -69,7 +69,7 @@ The validator is a solid structure check, but nothing proves an upgrade kept the
 In Retrofit Mode it also runs `git add .` ([create_project:145](../skills/create_project/SKILL.md#L145)) on an existing folder without the secret scan that `--init` runs. That can commit secrets.
 
 **H3. The passive "blank files next to legacy files" retrofit still runs automatically.**
-- [handoff SKILL.md:22](../skills/handoff/SKILL.md#L22) calls Retrofit Mode whenever `_tasks.md` is missing. Retrofit then creates a blank board "alongside" the legacy files ([create_project:138](../skills/create_project/SKILL.md#L138)).
+- `skills/handoff/SKILL.md:22` (retired) calls Retrofit Mode whenever `_tasks.md` is missing. Retrofit then creates a blank board "alongside" the legacy files ([create_project:138](../skills/create_project/SKILL.md#L138)).
 - On this PC that means:
   - `NVX` would gain a 5th, blank board next to its 4 legacy `*_tasks.md` files.
   - `PC_help` and `resume builder` would get blank boards while their root `backlog.md` stays untriaged.

@@ -111,13 +111,13 @@ class HooksTests(unittest.TestCase):
             (repo / "validate_pass.json").write_text('{"project_prefix": "myapp"}\n', encoding="utf-8")
             docs = repo / "docs"
             docs.mkdir()
-            (docs / "MYAPP_handoff.md").write_text(
-                "## Current State — R1 · 2026-12-06 10:00 · antigravity\nGoal: Test\nNext step: T1\n",
+            (docs / "MYAPP_tasks.md").write_text(
+                "## Status\n- **Now:** Test\n",
                 encoding="utf-8",
             )
             self.assertEqual(session_start.normalize_prefix("Custom App", root=repo), "myapp")
             issues = session_start.check_continuity_fast(repo, "Custom App")
-            self.assertTrue(any("docs/myapp_handoff.md" in i for i in issues), issues)
+            self.assertTrue(any("docs/myapp_tasks.md" in i for i in issues), issues)
             self.assertTrue(any("/upgrade_project" in i for i in issues), issues)
 
     def test_session_start_warns_on_multiple_tasks_boards_instead_of_returning_none(self):
@@ -134,6 +134,85 @@ class HooksTests(unittest.TestCase):
             self.assertIn("nvx_phase1_tasks.md", msg)
             self.assertIn("nvx_phase2_tasks.md", msg)
             self.assertIn("Active Ticket Board (`nvx_phase1_tasks.md`):", msg)
+
+    def test_session_start_unified_board_injects_all_decisions_and_milestone_alert(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = pathlib.Path(tmp) / "switchboard"
+            (repo / ".git").mkdir(parents=True)
+            docs = repo / "docs"
+            docs.mkdir()
+            (docs / "switchboard_spec.md").write_text("# Spec\n", encoding="utf-8")
+            decisions = "\n".join(f"- [2026-12-01] Rule {i}: keep invariant {i}." for i in range(1, 13))
+            board = (
+                "---\nproject: switchboard\ntype: tasks\nstatus: active\nspec: docs/switchboard_spec.md\n---\n\n"
+                "# switchboard — Project Board\n\n"
+                "## Status\n"
+                "- **Now:** Finishing M1\n"
+                "- **Next:** Review spec\n"
+                "- **Blocked:** none\n"
+                "- **Do not:** touch prod\n\n"
+                "## Standing Decisions\n"
+                f"{decisions}\n\n"
+                "## Don't Repeat\n"
+                "- [2026-12-28] Always run unit tests before claiming fixed [GLOBAL?]\n\n"
+                "## Milestones\n\n"
+                "### M1 · Core API\n"
+                "- [x] (`abc1234`) **T1** — Built endpoint.\n\n"
+                "### M2 · Dashboard\n"
+                "- [ ] **T2** — Build dashboard view.\n\n"
+                "## Parked Ideas\n"
+                "- [2026-12-01] Secret parked idea should not load on Turn 1\n\n"
+                "## Completed\n"
+                "- [x] Old completed milestone should not load on Turn 1\n"
+            )
+            (docs / "switchboard_tasks.md").write_text(board, encoding="utf-8")
+
+            msg = session_start.build_message({"workspacePaths": [str(repo)]})
+            self.assertIn("Status (`switchboard_tasks.md`):", msg)
+            self.assertIn("Standing Decisions (12, all active):", msg)
+            self.assertIn("Rule 1: keep invariant 1.", msg)
+            self.assertIn("Rule 12: keep invariant 12.", msg)
+            self.assertIn("Don't Repeat (1, all active):", msg)
+            self.assertIn("Always run unit tests", msg)
+            self.assertIn("### M2 · Dashboard", msg)
+            self.assertIn("[Milestone Complete — Full Spec Review]", msg)
+            self.assertIn("`M1 · Core API`", msg)
+            self.assertNotIn("Secret parked idea", msg)
+            self.assertNotIn("Old completed milestone", msg)
+            self.assertNotIn("[Continuity Check]", msg)
+
+    def test_session_start_detects_spec_drift_after_5_commits(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = pathlib.Path(tmp) / "driftapp"
+            repo.mkdir()
+            subprocess.run(["git", "-C", str(repo), "init", "-b", "main"], check=True, capture_output=True)
+            subprocess.run(["git", "-C", str(repo), "config", "user.email", "t@example.com"], check=True, capture_output=True)
+            subprocess.run(["git", "-C", str(repo), "config", "user.name", "Test"], check=True, capture_output=True)
+            docs = repo / "docs"
+            docs.mkdir()
+            (docs / "driftapp_tasks.md").write_text(
+                "## Status\n- **Now:** Build\n## Standing Decisions\n- [2026-12-28] Stdlib only\n"
+                "## Don't Repeat\n- *(None)*\n## Milestones\n### M1 · Build\n- [ ] T1\n## Parked Ideas\n- *(None)*\n",
+                encoding="utf-8",
+            )
+            (docs / "driftapp_spec.md").write_text("# Spec\n", encoding="utf-8")
+            subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True, capture_output=True)
+            subprocess.run(["git", "-C", str(repo), "commit", "-m", "init"], check=True, capture_output=True)
+            base_sha = subprocess.run(
+                ["git", "-C", str(repo), "rev-parse", "--short", "HEAD"], check=True, capture_output=True, text=True
+            ).stdout.strip()
+            (docs / "driftapp_spec.md").write_text(
+                f"---\nproject: driftapp\ntype: spec\nstatus: active\nsynced_sha: {base_sha}\n---\n# Spec\n",
+                encoding="utf-8",
+            )
+            for i in range(1, 6):
+                (repo / f"f{i}.txt").write_text(f"step {i}\n", encoding="utf-8")
+                subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True, capture_output=True)
+                subprocess.run(["git", "-C", str(repo), "commit", "-m", f"feat {i}"], check=True, capture_output=True)
+
+            msg = session_start.build_message({"workspacePaths": [str(repo)]})
+            self.assertIn("[Spec Review — Drift Check]", msg)
+            self.assertIn(f"synced_sha: {base_sha}", msg)
 
 
 if __name__ == "__main__":

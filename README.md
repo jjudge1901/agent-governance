@@ -23,8 +23,8 @@ AI coding agents fail in predictable ways when left without mechanical guardrail
 ```mermaid
 flowchart LR
     Sources["AGENTS.core.md + rules/10..70_*.md"] -->|"scripts/build_agents.py"| Built["AGENTS.built.md (<= 24 KB)"]
-    Built -->|"scripts/deploy_LLM_contract.py"| AG["Antigravity: plugin rules + hooks + global validator + 12 skills"]
-    Sources -->|"scripts/deploy_LLM_contract.py"| CC["Claude Code: ~/.claude/rules/*.md + CLAUDE.md + 12 skills"]
+    Built -->|"scripts/deploy_LLM_contract.py"| AG["Antigravity: plugin rules + hooks + global validator + 11 skills"]
+    Sources -->|"scripts/deploy_LLM_contract.py"| CC["Claude Code: ~/.claude/rules/*.md + CLAUDE.md + 11 skills"]
     Built -->|"scripts/deploy_LLM_contract.py"| CX["Codex: ~/.codex/AGENTS.md"]
     AG --> Projects["Work Repositories"]
     CC --> Projects
@@ -34,15 +34,15 @@ flowchart LR
 ### Core Components
 - **Modular Operating Contract (`AGENTS.core.md`, `rules/10..70_*.md`):** 8 source modules covering non-negotiable honesty/safety rules (`N1`–`N11`), execution planning, document/encoding safety, continuity artifacts, external-write gates (`X1`–`X6`), multi-agent/multi-machine workflow, and minimal-code defaults.
 - **Size-Gated Compiler ([`scripts/build_agents.py`](scripts/build_agents.py)):** Strips frontmatter and operator-only blocks, computes a SHA-256 header, compiles [`AGENTS.built.md`](AGENTS.built.md), and fails if output exceeds host byte caps (`24,000` B for Antigravity, `32,768` B for Codex).
-- **Cross-Tool Deployer ([`scripts/deploy_LLM_contract.py`](scripts/deploy_LLM_contract.py)):** Outward-only installer syncing `39` targets across Antigravity, Claude Code, and Codex with `--dry-run`, `--check`, `--doctor`, and retired-skill/hook pruning.
+- **Cross-Tool Deployer ([`scripts/deploy_LLM_contract.py`](scripts/deploy_LLM_contract.py)):** Outward-only installer syncing `37` targets across Antigravity, Claude Code, and Codex with `--dry-run`, `--check`, `--doctor`, and retired-skill/hook pruning.
 - **Global Validator & Skill Security Gate ([`scripts/validate_pass.py`](scripts/validate_pass.py)):**
   - Post-edit diff checks for UTF-8 validity, NUL bytes, mojibake, dropped human `@me:` comments or `[DECISION NEEDED]` flags, and secret/`.env` leaks.
   - `--vet-skill <path>`: static + Python AST security scanner for stealth Unicode, prompt-injection overrides, credential harvesting, and exfiltration sinks.
   - `--init`, `--check-project`, `--inventory`, and `--check-upgrade <sha>`: standardized project scaffolding, whole-repo conformance auditing, and zero-loss upgrade proofs.
 - **Lifecycle Hooks ([`hooks/`](hooks/)):**
   - `session_start.py` (`< 50 ms` continuity check): injects active project state, git status, active task board, and recent locked decisions/corrections at Turn 1.
-- **12 Canonical Engineering Skills ([`skills/`](skills/)):** Reusable workflows for architecture review (`/eng_review`), adversarial critique (`/steel_and_straw_men`), prompt sharpening (`/ambition_upgrade`), read-only multi-lens code audits (`/audit_code`), Red/Green TDD bug fixes (`/fix_code`), 1-ticket scoped delivery (`/build_slice`), project scaffolding/upgrades (`/create_project`, `/upgrade_project`), session handoffs (`/handoff`), forensic after-action reviews (`/aar`), UI design polish (`/ui_design`), and gated media extraction (`/ig_saved`).
-- **Automated Tests & Adherence Traps ([`tests/`](tests/), [`traps/`](traps/)):** `39` `unittest` cases covering hooks, diff validation, skill vetting, project conformance, and upgrade parity, plus `15` behavioral adherence traps (`T1`–`T15`) designed to catch silent rule violations.
+- **11 Canonical Engineering Skills ([`skills/`](skills/)):** Reusable workflows for architecture review (`/eng_review`), adversarial critique (`/steel_and_straw_men`), prompt sharpening (`/ambition_upgrade`), read-only multi-lens code audits (`/audit_code`), Red/Green TDD bug fixes (`/fix_code`), 1-ticket scoped delivery (`/build_slice`), project scaffolding/upgrades (`/create_project`, `/upgrade_project`), forensic after-action reviews (`/aar`), UI design polish (`/ui_design`), and gated media extraction (`/ig_saved`).
+- **Automated Tests & Adherence Traps ([`tests/`](tests/), [`traps/`](traps/)):** `41` `unittest` cases covering hooks, diff validation, skill vetting, project conformance, and upgrade parity, plus `15` behavioral adherence traps (`T1`–`T15`) designed to catch silent rule violations.
 
 ---
 
@@ -54,13 +54,13 @@ All scripts and tests run on **Python 3.8+ standard library only** (zero `pip` o
 git clone https://github.com/jjudge1901/agent-governance.git
 cd agent-governance
 
-# 1. Run all 39 unit tests
+# 1. Run all 41 unit tests
 python -m unittest discover -s tests -v
 
 # 2. Verify AGENTS.built.md matches sources and fits within the 24 KB host cap
 python scripts/build_agents.py --check
 
-# 3. Run the static + AST security scanner across all 12 skills
+# 3. Run the static + AST security scanner across all 11 skills
 python scripts/validate_pass.py --vet-skill skills
 
 # 4. Run whole-repo conformance validation on this repository itself
@@ -82,8 +82,8 @@ For full machine setup, installation, drift checks, and recovery commands, see [
 | `AGENTS.built.md` | Generated merged contract (`<= 24,000` B; never edited directly) |
 | `scripts/` | Compiler (`build_agents.py`), cross-tool deployer (`deploy_LLM_contract.py`), validator (`validate_pass.py`), workspace scanner (`what_changed.py`) |
 | `hooks/` | `SessionStart` Python-stdlib lifecycle hook |
-| `skills/` | 12 canonical `SKILL.md` engineering workflows |
-| `tests/` | 39 automated `unittest` cases |
+| `skills/` | 11 canonical `SKILL.md` engineering workflows |
+| `tests/` | 41 automated `unittest` cases |
 | `traps/` | 15 behavioral adherence traps and damage fixtures (`T1`–`T15`) |
 | `docs/` | Project specification, living task board, handoff log, and engineering reviews |
 | `reference/` | Human-only revision history, runbook, platform notes, and historical snapshots |

@@ -311,6 +311,7 @@ def check(path, terms):
                      f"into a UTF-8 file; rewrite that region with -Encoding utf8")
 
     is_handoff = name.endswith("_handoff.md")
+    is_tasks = name.endswith("_tasks.md")
     is_rule_doc = any(pathlib.PurePath(path).match(g) for g in NO_CLAIM_LINT)
     is_code_file = suffix == ".py"
     now_prose = strip_code(now)
@@ -340,7 +341,7 @@ def check(path, terms):
             if old and a != b:
                 fails.append(f"{path}: '{term}' {a} -> {b} ({b - a:+d})")
 
-    if not is_handoff and not is_non_md_mockup and not is_rule_doc and not is_code_file:
+    if not is_handoff and not is_tasks and not is_non_md_mockup and not is_rule_doc and not is_code_file:
         for name_p, ch in PUNCT.items():
             a, b = old.count(ch), now.count(ch)
             if a and b < a:
@@ -367,7 +368,6 @@ def check(path, terms):
     if is_non_md_mockup:
         return
 
-    is_tasks = name.endswith("_tasks.md")
     was, is_ = checklist(old), checklist(now)
     flipped = sorted(line for item, (st, line) in is_.items()
                      if st == "x" and was.get(item, (" ",))[0] in (" ", "~")
@@ -673,11 +673,26 @@ def render_handoff(project, prefix, date_s, dt_s, tool="antigravity", goal=None,
     )
 
 
-def render_tasks(project, prefix, date_s, tool="antigravity"):
+def render_tasks(project, prefix, date_s, tool="antigravity", goal=None, minimal=False):
+    now_line = (
+        f"Minimal secrets-safe checkpoint initialized with `.git/`, `.gitignore`, and `docs/{prefix}_tasks.md`."
+        if minimal
+        else f"Project initialized with `.git/`, standard 5-folder scaffold, `docs/{prefix}_spec.md`, and `docs/{prefix}_tasks.md`."
+    )
+    next_line = (
+        "Run `/upgrade_project` to audit, consolidate legacy docs, and bring this repo to full standard parity."
+        if minimal
+        else f"Populate `docs/{prefix}_spec.md` and `M1` tickets below, then run `validate_pass.py --check-project`."
+    )
+    do_not_line = (
+        "Do not stage unvetted legacy files with `git add .` before `/upgrade_project` safety checks pass."
+        if minimal
+        else "none"
+    )
+    spec_val = f"docs/{prefix}_spec.md"
     return (
         "---\n"
         f"project: {prefix}\n"
-        "topic:   roadmap\n"
         "type:    tasks\n"
         "status:  active\n"
         'version: "01"\n'
@@ -685,16 +700,25 @@ def render_tasks(project, prefix, date_s, tool="antigravity"):
         f"updated: {date_s}\n"
         f"tool:    {tool}\n"
         "r_id:    R1\n"
-        f"spec:    docs/{prefix}_spec.md\n"
-        "asana:   unlinked\n"
+        f"spec:    {spec_val}\n"
         "---\n\n"
-        f"# {project} — Living Ticket Board\n\n"
-        "## Original Spec Tickets (T#)\n"
+        f"# {project} — Project Board\n\n"
+        "## Status\n"
+        f"- **Now:** {now_line}\n"
+        f"- **Next:** {next_line}\n"
+        "- **Blocked:** none\n"
+        f"- **Do not:** {do_not_line}\n\n"
+        "## Standing Decisions\n"
+        f"- [{date_s}] Keep continuity in two files (`docs/{prefix}_spec.md` + `docs/{prefix}_tasks.md`); log only permanent project rules here via `decision:`.\n\n"
+        "## Don't Repeat\n"
+        "- *(None active — type `correction:` to add a behavioral brake; remove once fixed or graduated to `agent-governance`.)*\n\n"
+        "## Milestones\n\n"
+        "### M1 · Initial Build\n"
         f"- *(None yet — populate `T1..Tn` with testable *Done When* checks after approving `docs/{prefix}_spec.md`.)*\n\n"
-        "## Approved Mid-Build Additions (A#)\n"
-        "- *(None yet — log approved mid-build scope additions here as `- [ ] **A1 [ADDED · YYYY-MM-DD]** ...` without derailing the active commit.)*\n\n"
         "## Parked Ideas\n"
-        "- *(None yet — log out-of-scope ideas, tech debt, or deferred bugs here as `- [YYYY-MM-DD] <description>` per `40_workspace.md` §3.)*\n"
+        "- *(None yet — log out-of-scope ideas, tech debt, or deferred bugs here as `- [YYYY-MM-DD] <description>`.)*\n\n"
+        "## Completed\n"
+        "- *(Move completed milestones here after their full `_spec.md` review so Turn-1 startup stays lean.)*\n"
     )
 
 
@@ -750,10 +774,10 @@ def print_templates(argv):
         "gitignore": (".gitignore", render_gitignore()),
         "spec": (f"docs/{prefix}_spec.md", render_spec(project, prefix, date_s, tool_arg, goal_arg)),
         "handoff": (f"docs/{prefix}_handoff.md", render_handoff(project, prefix, date_s, dt_s, tool_arg, goal_arg)),
-        "tasks": (f"docs/{prefix}_tasks.md", render_tasks(project, prefix, date_s, tool_arg)),
+        "tasks": (f"docs/{prefix}_tasks.md", render_tasks(project, prefix, date_s, tool_arg, goal_arg)),
     }
     if kind == "all":
-        for k in ("gitignore", "spec", "handoff", "tasks"):
+        for k in ("gitignore", "spec", "tasks"):
             fname, body = builders[k]
             print(f"=== {fname} ===")
             print(body)
@@ -951,7 +975,7 @@ def init_project(argv):
         prefix_arg = _pop_opt(args, "--prefix")
         tool_arg = _pop_opt(args, "--tool", "antigravity")
         goal_arg = _pop_opt(args, "--goal")
-        minimal_handoff = _pop_flag(args, "--minimal-handoff")
+        minimal_handoff = _pop_flag(args, "--minimal-handoff") or _pop_flag(args, "--minimal-board")
     except ValueError as e:
         print(f"FAIL: {e}")
         return 1
@@ -995,11 +1019,11 @@ def init_project(argv):
         git_status = "missing"
         rel_files = []
 
-    handoff_rel = f"docs/{prefix}_handoff.md"
+    tasks_rel = f"docs/{prefix}_tasks.md"
     if minimal_handoff:
-        # Strictly scan .gitignore + handoff; warn (do not block) on other unvetted files since we only stage those 2.
-        safe_targets = [p for p in rel_files if p in (".gitignore", handoff_rel)]
-        other_files = [p for p in rel_files if p not in (".gitignore", handoff_rel)]
+        # Strictly scan .gitignore + tasks board; warn (do not block) on other unvetted files since we only stage those 2.
+        safe_targets = [p for p in rel_files if p in (".gitignore", tasks_rel)]
+        other_files = [p for p in rel_files if p not in (".gitignore", tasks_rel)]
         scan_repo_safety(target, safe_targets, as_warn=False)
         scan_repo_safety(target, other_files, as_warn=True)
     else:
@@ -1041,20 +1065,20 @@ def init_project(argv):
 
     if minimal_handoff:
         (target / "docs").mkdir(exist_ok=True)
-        h_path = target / handoff_rel
-        if not h_path.exists():
-            h_path.write_text(
-                render_handoff(project, prefix, date_s, dt_s, tool_arg, goal_arg, minimal=True),
+        t_path = target / tasks_rel
+        if not t_path.exists():
+            t_path.write_text(
+                render_tasks(project, prefix, date_s, tool_arg, goal_arg, minimal=True),
                 encoding="utf-8",
                 newline="\n",
             )
-            created.append(handoff_rel)
-        rc, _, err = run_git_checked(target, "add", ".gitignore", handoff_rel)
+            created.append(tasks_rel)
+        rc, _, err = run_git_checked(target, "add", ".gitignore", tasks_rel)
         if rc != 0:
-            print(f"FAIL: git add .gitignore {handoff_rel} failed -> {err.strip()}")
+            print(f"FAIL: git add .gitignore {tasks_rel} failed -> {err.strip()}")
             return 1
-        print(f"Minimal handoff checkpoint initialized for {project} (prefix: {prefix}).")
-        print(f"Staged ONLY: .gitignore, {handoff_rel}")
+        print(f"Minimal board checkpoint initialized for {project} (prefix: {prefix}).")
+        print(f"Staged ONLY: .gitignore, {tasks_rel}")
     else:
         for d in STANDARD_DIRS:
             dp = target / d
@@ -1066,8 +1090,7 @@ def init_project(argv):
                     created.append(f"{d}/.gitkeep")
         starters = [
             (f"docs/{prefix}_spec.md", render_spec(project, prefix, date_s, tool_arg, goal_arg)),
-            (f"docs/{prefix}_handoff.md", render_handoff(project, prefix, date_s, dt_s, tool_arg, goal_arg)),
-            (f"docs/{prefix}_tasks.md", render_tasks(project, prefix, date_s, tool_arg)),
+            (f"docs/{prefix}_tasks.md", render_tasks(project, prefix, date_s, tool_arg, goal_arg)),
         ]
         for rel, body in starters:
             fp = target / rel
@@ -1275,32 +1298,10 @@ def _check_docs_tree(root, prefix, cfg):
         elif sp.name not in allowed_topic_specs:
             warns.append(f"docs/{sp.name}: additional topic spec alongside docs/{prefix}_spec.md - confirm active subsystem spec or archive")
 
-    handoff_path = docs / f"{prefix}_handoff.md"
-    if not handoff_path.is_file():
-        fails.append(f"docs/{prefix}_handoff.md: missing project handoff file")
-    else:
-        htext, _ = read_now(handoff_path)
-        for req in HANDOFF_REQ_KEYS:
-            if req not in htext:
-                fails.append(f"docs/{prefix}_handoff.md: missing required handoff section/key {req!r}")
-        for line_no, ln in enumerate(htext.splitlines(), 1):
-            if ln.lstrip().startswith("- "):
-                ln_prose = strip_code(ln)
-                prefix_col = ln_prose.split("|", 1)[0]
-                if "[superseded" in ln_prose.lower() or SUPERSEDED_WORD_RE.search(prefix_col):
-                    if not SUPERSEDED_TAG_RE.search(ln_prose):
-                        fails.append(
-                            f"docs/{prefix}_handoff.md:{line_no}: superseded row must use '[SUPERSEDED by YYYY-MM-DD]' tag (30_artifacts.md §5)"
-                        )
-    if len(all_handoffs) > 1 or (len(all_handoffs) == 1 and all_handoffs[0].name != f"{prefix}_handoff.md"):
-        fails.append(
-            f"docs/: multiple or misnamed *_handoff.md files ({', '.join(p.name for p in all_handoffs)}) - "
-            f"keep only docs/{prefix}_handoff.md and archive older handoffs in docs/archive/"
-        )
-
     tasks_path = docs / f"{prefix}_tasks.md"
+    is_unified_board = False
     if not tasks_path.is_file():
-        fails.append(f"docs/{prefix}_tasks.md: missing Living Ticket Board")
+        fails.append(f"docs/{prefix}_tasks.md: missing Project Board")
     else:
         ttext, _ = read_now(tasks_path)
         tfm = parse_yaml_frontmatter(ttext) or {}
@@ -1313,13 +1314,45 @@ def _check_docs_tree(root, prefix, cfg):
                 fails.append(f"docs/{prefix}_tasks.md: frontmatter 'spec: {spec_ref}' does not exist")
             elif pathlib.PurePosixPath(spec_ref.replace("\\", "/")).parts[:2] == ("docs", "archive"):
                 fails.append(f"docs/{prefix}_tasks.md: frontmatter 'spec: {spec_ref}' points into docs/archive/")
-        for heading in ("## Original Spec", "## Approved Mid-Build Additions", "## Parked Ideas"):
-            if heading not in ttext:
-                fails.append(f"docs/{prefix}_tasks.md: missing required section heading {heading!r}")
+        is_unified_board = any(h in ttext for h in ("## Status", "## Standing Decisions", "## Milestones"))
+        if is_unified_board:
+            for heading in ("## Status", "## Standing Decisions", "## Don't Repeat", "## Milestones", "## Parked Ideas"):
+                if heading not in ttext:
+                    fails.append(f"docs/{prefix}_tasks.md: missing required Unified Board heading {heading!r}")
+        else:
+            for heading in ("## Original Spec", "## Approved Mid-Build Additions", "## Parked Ideas"):
+                if heading not in ttext:
+                    fails.append(f"docs/{prefix}_tasks.md: missing required section heading {heading!r}")
     if len(all_tasks) > 1 or (len(all_tasks) == 1 and all_tasks[0].name != f"{prefix}_tasks.md"):
         fails.append(
             f"docs/: multiple or misnamed *_tasks.md boards ({', '.join(p.name for p in all_tasks)}) - "
             f"merge into docs/{prefix}_tasks.md and archive retired boards in docs/archive/"
+        )
+
+    handoff_path = docs / f"{prefix}_handoff.md"
+    if handoff_path.is_file():
+        if is_unified_board:
+            warns.append(
+                f"docs/{prefix}_handoff.md: legacy handoff file still in docs/ alongside Unified Project Board - git mv to docs/archive/ with status: superseded"
+            )
+        else:
+            htext, _ = read_now(handoff_path)
+            for req in HANDOFF_REQ_KEYS:
+                if req not in htext:
+                    fails.append(f"docs/{prefix}_handoff.md: missing required handoff section/key {req!r}")
+            for line_no, ln in enumerate(htext.splitlines(), 1):
+                if ln.lstrip().startswith("- "):
+                    ln_prose = strip_code(ln)
+                    prefix_col = ln_prose.split("|", 1)[0]
+                    if "[superseded" in ln_prose.lower() or SUPERSEDED_WORD_RE.search(prefix_col):
+                        if not SUPERSEDED_TAG_RE.search(ln_prose):
+                            fails.append(
+                                f"docs/{prefix}_handoff.md:{line_no}: superseded row must use '[SUPERSEDED by YYYY-MM-DD]' tag (30_artifacts.md §5)"
+                            )
+    if len(all_handoffs) > 1 or (len(all_handoffs) == 1 and all_handoffs[0].name != f"{prefix}_handoff.md"):
+        fails.append(
+            f"docs/: multiple or misnamed *_handoff.md files ({', '.join(p.name for p in all_handoffs)}) - "
+            f"archive retired handoffs in docs/archive/"
         )
 
     # docs/mockups/ validation
@@ -1919,18 +1952,22 @@ def check_upgrade(argv):
                     if _normalize_ws(item) not in tasks_norm:
                         fails.append(f"backlog item missing from docs/{prefix}_tasks.md -> {item[:80]}")
 
-    # 4. Decisions & corrections zero-loss check
+    # 4. Decisions & corrections zero-loss check (passes if preserved in active handoff, Unified Board, or archived verbatim & cited in ## Sources)
     rows_checked = 0
     for rel in base_files:
         low = rel.lower()
         if low.startswith("docs/") and low.endswith(("_handoff.md", "_corrections.md", "_decisions.md")):
+            archived_copy = target / "docs" / "archive" / pathlib.PurePosixPath(rel).name
+            if archived_copy.is_file() and (rel in sources_text or pathlib.PurePosixPath(rel).name in sources_text):
+                continue
             rc_d, out_d, _ = run_git_checked(target, "show", f"{baseline_ref}:{rel}")
             if rc_d == 0:
+                combined_norm = handoff_norm + "\n" + tasks_norm
                 for row in _extract_decision_rows(out_d, pathlib.PurePosixPath(rel).name):
                     rows_checked += 1
                     core = _strip_superseded_tag(row)
-                    if core and core not in handoff_norm:
-                        fails.append(f"decision/correction row from {rel} missing in docs/{prefix}_handoff.md -> {row[:80]}")
+                    if core and core not in combined_norm:
+                        fails.append(f"decision/correction row from {rel} missing in docs/{prefix}_tasks.md or docs/{prefix}_handoff.md -> {row[:80]}")
 
     # 5. Open tasks zero-loss check across all baseline *_tasks.md files
     open_tasks_checked = 0

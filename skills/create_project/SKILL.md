@@ -1,6 +1,6 @@
 ---
 name: create_project
-description: Scaffolds a brand-new empty project at ~/.gemini/projects/<project>/ using ~/.gemini/scripts/validate_pass.py --init (git init, 5 folders, and continuity trio). Use only when starting a brand-new project (0 -> 1). Not for upgrading existing folders (use /upgrade_project) or design (use /eng_review).
+description: Scaffolds a brand-new empty project at ~/.gemini/projects/<project>/ using ~/.gemini/scripts/validate_pass.py --init (git init, 5 folders, and 2-file continuity pair). Use only when starting a brand-new project (0 -> 1). Not for upgrading existing folders (use /upgrade_project) or design (use /eng_review).
 argument-hint: "<project> [goal]"
 ---
 
@@ -27,7 +27,7 @@ Run the globally deployed validator as the **single template source of truth** (
 python ~/.gemini/scripts/validate_pass.py --init ~/.gemini/projects/<project> --goal "<user-supplied goal>"
 ```
 
-This creates `.gitignore` (with `.env`, `.env.*`, `*.env`, `!.env.example`, `scratch/*`, `!scratch/.gitkeep`, `*.backup`, `*.pem`, `*.key`), runs `git init -b main` (`N1`), creates all 5 standard folders (`docs/`, `scripts/`, `scratch/`, `data/`, `src/` with `.gitkeep`), and writes the canonical continuity trio (`docs/<prefix>_spec.md`, `docs/<prefix>_handoff.md`, `docs/<prefix>_tasks.md`).
+This creates `.gitignore` (with `.env`, `.env.*`, `*.env`, `!.env.example`, `scratch/*`, `!scratch/.gitkeep`, `*.backup`, `*.pem`, `*.key`), runs `git init -b main` (`N1`), creates all 5 standard folders (`docs/`, `scripts/`, `scratch/`, `data/`, `src/` with `.gitkeep`), and writes the 2-file continuity pair (`docs/<prefix>_spec.md` and `docs/<prefix>_tasks.md`).
 
 ---
 
@@ -42,14 +42,9 @@ This creates `.gitignore` (with `.env`, `.env.*`, `*.env`, `!.env.example`, `scr
 
 1. **Stage and commit locally (`N1`) —**
    - Run `git add -A` and `git commit -m "chore: initialize <project> project scaffold"` inside `~/.gemini/projects/<project>/`.
-2. **Verify full Contract v8.4.3 parity (`N4`) —**
+2. **Verify full repo parity (`N4`) —**
    - Run `python ~/.gemini/scripts/validate_pass.py --check-project ~/.gemini/projects/<project> --allow-no-remote` and `git log -n 1 --stat`, and paste both outputs verbatim (`0 FAIL`).
-3. **Output Ready-to-Paste Project Startup Prompt:**
-   ```text
-   Work on the project at ~/.gemini/projects/<project>/.
-   Check git status --short -b and read docs/<prefix>_handoff.md + docs/<prefix>_tasks.md in parallel, then execute Next step.
-   ```
-4. **Ask About Remote Creation (`60_multi-agent.md` §7, `N11`):**
+3. **Ask About Remote Creation (`60_multi-agent.md` §7, `N11`):**
    - Never run `gh repo create` unannounced — end with a `### [DECISION NEEDED]` prompt (*"Create private GitHub remote `origin` and push?"*) offering:
      `gh repo create <project> --private --source=. --remote=origin --push`
 

@@ -1,7 +1,7 @@
 ---
 project: governance
 type:    handoff
-status:  active
+status:  superseded
 version: "01"
 created: 2026-10-30
 updated: 2026-12-28

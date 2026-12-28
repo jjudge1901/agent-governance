@@ -422,25 +422,26 @@ class ValidatePassCheckProjectTests(unittest.TestCase):
         self.assertIn("*.env", res_all.stdout)
         self.assertIn("!.env.example", res_all.stdout)
         self.assertIn("docs/msoffice365_spec.md", res_all.stdout)
-        self.assertIn("docs/msoffice365_handoff.md", res_all.stdout)
+        self.assertNotIn("docs/msoffice365_handoff.md", res_all.stdout)
         self.assertIn("docs/msoffice365_tasks.md", res_all.stdout)
+        self.assertIn("## Standing Decisions", res_all.stdout)
 
-    def test_init_minimal_handoff_stages_only_gitignore_and_handoff_and_blocks_secrets(self):
-        # 1. Minimal handoff on non-git folder stages ONLY .gitignore and docs/<prefix>_handoff.md with truthful wording (L4)
+    def test_init_minimal_handoff_stages_only_gitignore_and_tasks_and_blocks_secrets(self):
+        # 1. Minimal board checkpoint on non-git folder stages ONLY .gitignore and docs/<prefix>_tasks.md with truthful wording
         repo = self.base / "PC_help"
         repo.mkdir()
         (repo / "unvetted_notes.txt").write_text("random draft\n", encoding="utf-8", newline="\n")
-        res = run_validator(self.base, "--init", str(repo), "--minimal-handoff")
+        res = run_validator(self.base, "--init", str(repo), "--minimal-board")
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
         staged = subprocess.run(
             ["git", "-C", str(repo), "diff", "--cached", "--name-only"],
             capture_output=True, text=True, check=True,
         ).stdout.splitlines()
-        self.assertEqual(sorted(staged), [".gitignore", "docs/pchelp_handoff.md"])
-        handoff_text = (repo / "docs" / "pchelp_handoff.md").read_text(encoding="utf-8")
-        self.assertIn("Minimal secrets-safe handoff checkpoint", handoff_text)
-        self.assertIn("Run `/upgrade_project`", handoff_text)
-        self.assertNotIn("standard scaffold", handoff_text)
+        self.assertEqual(sorted(staged), [".gitignore", "docs/pchelp_tasks.md"])
+        board_text = (repo / "docs" / "pchelp_tasks.md").read_text(encoding="utf-8")
+        self.assertIn("Minimal secrets-safe checkpoint", board_text)
+        self.assertIn("Run `/upgrade_project`", board_text)
+        self.assertNotIn("standard 5-folder scaffold", board_text)
 
         # 2. Full --init blocks BEFORE creating .gitignore or .git if an unignored secret token is exposed (M4)
         leaky = self.base / "leaky_repo"
