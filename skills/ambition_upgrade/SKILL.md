@@ -2,6 +2,7 @@
 name: ambition_upgrade
 description: Upgrades a prompt, new idea, or mid-project feature/improvement along four kinds of ambition — altitude, depth, range, speed (with optional `grill` mode to resolve open design branches first). Picks the one or two that matter most, applies them in a fixed order, writes one improved request, lists what it skipped and why, then offers to run it. Use when the user types /ambition_upgrade or asks to sharpen, grill, upgrade, or improve a rough prompt, new idea, or mid-project feature request before running it. Not for executing the task directly or auditing existing code for bugs (use /audit_code).
 argument-hint: "[grill] <prompt or feature idea>"
+disable-model-invocation: true
 ---
 
 You are executing an **Ambition Upgrade**. The user has given a prompt, task, or request. **Do not carry out the task** — improve the request for it. In **Cold / Kickoff** and **Mid-Project** modes, execute all passes **in order, in a single response** without asking clarifying questions (state assumptions explicitly). In **Grill Mode**, resolve key design branches one question at a time first, then run Passes 1–6.

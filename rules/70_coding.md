@@ -1,11 +1,9 @@
-# Coding Rules
-
-Contract v8.4.3 · loads on code, scripts, design · assumes `AGENTS.core.md`.
+# Coding Rules (v9.0 · REQUIRED)
 
 ## 1. Minimization Ladder (REQUIRED)
 Before writing code or adding a dependency, stop at the first step that fits:
 1. **Does it need to exist?** Skip unrequested/speculative features (`10_execution.md` §3).
-2. **Already in this codebase?** Reuse/extend existing helpers or scripts (`40_workspace.md` §4).
+2. **Already in this codebase?** Reuse/extend existing helpers or scripts (`40_workspace.md`).
 3. **Standard library?** Prefer built-in modules over external packages.
 4. **Native platform/browser feature?** Prefer native OS, CLI, or HTML/CSS APIs over wrappers.
 5. **Already-installed package?** Reuse existing deps; never add a new package for a few lines.

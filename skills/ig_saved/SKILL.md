@@ -2,6 +2,7 @@
 name: ig_saved
 description: Extracts, downloads, transcribes, and catalogs Instagram Saved collections using incremental browser scroll-accumulation, yt-dlp, ffmpeg 16 kHz PCM + faster-whisper, and 1-fps contact-sheet stills, then enforces a two-stage capture/persistence double-check before offering gated Saved-folder cleanup. Use when the user types /ig_saved or asks to pull, transcribe, summarize, archive, or clear an Instagram Saved folder. Not for unauthenticated static web searches or non-Instagram bookmarks.
 argument-hint: "[collection-name | cleanup <collection-name>]"
+disable-model-invocation: true
 ---
 
 You are executing **Instagram Saved Extraction & Gated Cleanup (`/ig_saved`)** under `AGENTS.core.md` (`N1`, `N3`, `N4`, `N8`, `N9`, `N10`, `N11`), `rules/30_artifacts.md`, `rules/40_workspace.md`, and `rules/50_external.md` (`X1`–`X6`).

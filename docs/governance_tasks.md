@@ -13,8 +13,8 @@ spec:    docs/governance_spec.md
 # governance — Project Board
 
 ## Status
-- **Now:** Phase 1 complete on `remove_json_compaction_hook` (`compaction_guard.py` + `/handoff` retired, `session_start.py` & `validate_pass.py` upgraded for 2-file Unified Board, `governance_handoff.md` archived).
-- **Next:** Phase 2 — Contract `v9.0` Slim-Down (`23.8 KB` → `~11 KB`, fold in `A18` BLUF & `A19` worktree rule, move governance-only rules to repo-local `.agents/rules/AGENTS.md` + `CLAUDE.md`, flip slash-only skills to `MANUAL`), then merge `remove_json_compaction_hook` into `main` and refresh `docs/governance_spec.md` (`synced_sha`).
+- **Now:** Contract `v9.0` slim-down (`14,407 B`, -39%), repo-local governance rules, 2-file Unified Board, and `MANUAL` slash skills built and deployed on `remove_json_compaction_hook`.
+- **Next:** Commit Phase 2 (`M1.3`), merge `remove_json_compaction_hook` into `main`, update `synced_sha` in `docs/governance_spec.md`, and run `M1.4` (5-chat real-world adherence check).
 - **Blocked:** none
 - **Do not:** Do not commit employer names, internal project names, or local `C:\Users\...` paths (repo is Public); do not push from Machine #2 before verifying GitHub noreply email and resetting onto rewritten `origin/main`.
 
@@ -36,8 +36,8 @@ spec:    docs/governance_spec.md
 
 ### M1 · Contract v9.0 Slim-Down & Continuity Overhaul
 - [x] (`f5cf508`) **M1.1 · Retire `compaction_guard.py` hook** — Removed `PreInvocation` compaction guard, added `RETIRED_HOOKS` pruning, deployed `39/39` OK (`0 FAIL, 0 WARN`).
-- [x] (`Phase 1`) **M1.2 · Unified Project Board, upgraded `SessionStart`, & retire `/handoff`** — Upgraded `session_start.py` (all standing decisions, `Don't Repeat`, active Milestones, 5-commit `synced_sha` & Milestone review alerts, legacy fallback) and `validate_pass.py`, retired `skills/handoff/SKILL.md`, migrated `agent-governance` (`41/41` tests OK, `37/37` deployed).
-- [ ] **M1.3 · Contract `v9.0` Slim-Down (`23.8 KB` → `~11 KB`) + repo-local governance rules** — Cut obsolete/governance-only bloat across `AGENTS.core.md` and `rules/10..70_*.md`, fold in `A18` (strict BLUF + no mid-tool play-by-play) and `A19` (worktree guard), relocate governance-only rules to `.agents/rules/AGENTS.md` + `CLAUDE.md`, switch slash-only skills to `MANUAL`, bump to `v9.0`, run full-repo audit + `build_agents.py` + `deploy_LLM_contract.py --check`, and refresh `docs/governance_spec.md`.
+- [x] (`1790669`) **M1.2 · Unified Project Board, upgraded `SessionStart`, & retire `/handoff`** — Upgraded `session_start.py` (all standing decisions, `Don't Repeat`, active Milestones, 5-commit `synced_sha` & Milestone review alerts, legacy fallback) and `validate_pass.py`, retired `skills/handoff/SKILL.md`, migrated `agent-governance` (`41/41` tests OK, `37/37` deployed).
+- [x] (`14407 B`) **M1.3 · Contract `v9.0` Slim-Down (`23,799 B` → `14,407 B`, -39%) + repo-local governance rules** — Cut obsolete/governance-only bloat across `AGENTS.core.md` and `rules/10..70_*.md`, folded in `A18` (strict `BLUF:` + no mid-tool play-by-play) and `A19` (canonical board on `main` + Windows worktree note), relocated governance-only rules to `.agents/rules/AGENTS.md` + `CLAUDE.md`, switched 5 slash-only skills to `MANUAL`, bumped to `v9.0`, and deployed `37/37` targets.
 - [ ] **M1.4 · 5-chat real-world adherence check** — Test 5 fresh chats after `v9.0` deploys; verify `BLUF:`, plain English, `R##`, and `decision:`/`correction:` hold without drift before deciding if any style hook is ever needed.
 
 ### M2 · Post-Freeze Skills, Validator, & Cross-Machine Sync

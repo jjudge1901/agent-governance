@@ -14,7 +14,7 @@ AI coding agents fail in predictable ways when left without mechanical guardrail
 - **Cross-tool & cross-machine drift:** rule copies diverging across editors, CLIs, and multiple workstations.
 - **Third-party skill risk:** copying community agent skills without scanning for prompt injection, credential harvesting, or shell exfiltration.
 
-`agent-governance` enforces these boundaries through a compact contract (`v8.4.3`), deterministic Python validators, lifecycle hooks, and automated tests.
+`agent-governance` enforces these boundaries through a lean contract (`v9.0`), deterministic Python validators, lifecycle hooks, and automated tests.
 
 ---
 
@@ -78,7 +78,7 @@ For full machine setup, installation, drift checks, and recovery commands, see [
 
 | Path | Purpose |
 |---|---|
-| `AGENTS.core.md`, `rules/*.md` | Source-of-truth operating contract (`v8.4.3`) |
+| `AGENTS.core.md`, `rules/*.md` | Source-of-truth operating contract (`v9.0`) |
 | `AGENTS.built.md` | Generated merged contract (`<= 24,000` B; never edited directly) |
 | `scripts/` | Compiler (`build_agents.py`), cross-tool deployer (`deploy_LLM_contract.py`), validator (`validate_pass.py`), workspace scanner (`what_changed.py`) |
 | `hooks/` | `SessionStart` Python-stdlib lifecycle hook |

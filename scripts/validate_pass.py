@@ -148,7 +148,7 @@ ALLOWED_ROOT_FILE_GLOBS = (
     "Dockerfile*", "docker-compose*.yml", "docker-compose*.yaml",
     ".prettierrc*", ".eslintrc*",
 )
-GOVERNANCE_ROOT_FILES = {"AGENTS.core.md", "AGENTS.built.md", "SETUP.md"}
+GOVERNANCE_ROOT_FILES = {"AGENTS.core.md", "AGENTS.built.md", "CLAUDE.md", "SETUP.md"}
 CODE_ROOT_FILES = {"package.json", "pyproject.toml", "requirements.txt", "Pipfile", "Cargo.toml", "go.mod"}
 CODE_DIRS = ("src", "server", "client", "hooks", "tests", "test")
 CODE_FILE_SUFFIXES = {

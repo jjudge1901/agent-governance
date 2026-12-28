@@ -2,11 +2,11 @@
 project: governance
 type:    spec
 status:  active
-version: "03"
+version: "04"
 created: 2026-12-07
 updated: 2026-12-28
 tool:    antigravity
-r_id:    R20
+r_id:    R21
 synced_sha: f5cf508
 ---
 
@@ -14,10 +14,10 @@ synced_sha: f5cf508
 
 ## Purpose & Users
 
-`agent-governance` is the single-operator source-of-truth repository for **Agent Operating Contract v8.4.3**, cross-tool deployment scripts, Antigravity lifecycle hooks, global repository validation, and reusable engineering skills across **Antigravity**, **Claude Code**, **Codex**, and cloud-sandboxed **Cowork**.
+`agent-governance` is the single-operator source-of-truth repository for **Agent Operating Contract v9.0**, cross-tool deployment scripts, Antigravity `SessionStart` hook, global repository validation, and reusable engineering skills across **Antigravity**, **Claude Code**, and **Codex**.
 
 - **Primary user:** One operator moving work across two Windows PCs (including a restricted work PC, Machine #2, where only Python 3.8+ standard library modules and native `git`/OS commands are permitted).
-- **Core objective:** Enforce honest, evidence-backed agent execution (`N1`–`N11`), uniform project continuity (`docs/<prefix>_spec.md`, `docs/<prefix>_handoff.md`, `docs/<prefix>_tasks.md`), and deterministic post-edit / project-upgrade verification across every repository under `~/.gemini/projects/*`.
+- **Core objective:** Enforce honest, evidence-backed agent execution (`N1`–`N11`), lean 2-file project continuity (`docs/<prefix>_spec.md` + Unified `docs/<prefix>_tasks.md`), and deterministic post-edit / project-upgrade verification across every repository under `~/.gemini/projects/*`.
 
 ---
 
@@ -25,23 +25,23 @@ synced_sha: f5cf508
 
 ```mermaid
 flowchart LR
-    Sources["AGENTS.core.md + rules/10..70_*.md"] -->|"scripts/build_agents.py"| Built["AGENTS.built.md (23,799 B <= 24,000 B)"]
+    Sources["AGENTS.core.md + rules/10..70_*.md"] -->|"scripts/build_agents.py"| Built["AGENTS.built.md (14,407 B <= 24,000 B)"]
     Built -->|"scripts/deploy_LLM_contract.py"| AG["Antigravity: GEMINI.md + plugin rules/AGENTS.md + hooks + global validate_pass.py + 11 skills"]
     Sources -->|"scripts/deploy_LLM_contract.py"| CC["Claude Code: ~/.claude/rules/*.md + CLAUDE.md import + 11 skills"]
     Built -->|"scripts/deploy_LLM_contract.py"| CX["Codex: ~/.codex/AGENTS.md"]
-    Cowork["Cowork Cloud Sandbox (~/Documents/cowork_inbox/drafts/)"] -->|"Human review + local command check"| Projects["~/.gemini/projects/<project>/"]
-    AG --> Projects
+    AG --> Projects["~/.gemini/projects/<project>/"]
     CC --> Projects
 ```
 
 ### 1. Contract Sources & Merged Artifact (`AGENTS.core.md`, `rules/*.md`, `AGENTS.built.md`)
-- **8 modular sources:** [AGENTS.core.md](../AGENTS.core.md) (`N1`–`N11` consolidated into 8 non-negotiable walls, Question Protocol §2, BLUF/Minto/STE100 + plain high-school English §3a, 1-line `R##` footer §3b) plus 7 domain rule files: [10_execution.md](../rules/10_execution.md), [20_documents.md](../rules/20_documents.md), [30_artifacts.md](../rules/30_artifacts.md), [40_workspace.md](../rules/40_workspace.md), [50_external.md](../rules/50_external.md), [60_multi-agent.md](../rules/60_multi-agent.md), and [70_coding.md](../rules/70_coding.md).
-- **Compiler ([build_agents.py](../scripts/build_agents.py)):** Strips YAML frontmatter and `<!-- operator-only -->` blocks, concatenates the 8 sources into [AGENTS.built.md](../AGENTS.built.md) (`23,799` bytes with `sha256` banner), and enforces `ANTIGRAVITY_MERGED_BYTE_LIMIT = 24_000` and `CODEX_BYTE_LIMIT = 32_768`. Writing `AGENTS.built.md` instead of repo-root `AGENTS.md` prevents Antigravity path-based double-loading when `agent-governance` is open.
+- **8 modular sources:** [AGENTS.core.md](../AGENTS.core.md) (`N1`–`N11`, Question Protocol §2, literal `BLUF:` / Minto / plain high-school English §3a, 1-line `R##` footer §3b) plus 7 domain rule files: [10_execution.md](../rules/10_execution.md), [20_documents.md](../rules/20_documents.md), [30_artifacts.md](../rules/30_artifacts.md), [40_workspace.md](../rules/40_workspace.md), [50_external.md](../rules/50_external.md), [60_multi-agent.md](../rules/60_multi-agent.md), and [70_coding.md](../rules/70_coding.md).
+- **Repo-local governance rules:** Amendment, build, and deploy gates live only in [.agents/rules/AGENTS.md](../.agents/rules/AGENTS.md) (Antigravity) and [CLAUDE.md](../CLAUDE.md) (Claude Code) so sibling projects do not load governance maintenance rules.
+- **Compiler ([build_agents.py](../scripts/build_agents.py)):** Strips YAML frontmatter and `<!-- operator-only -->` blocks, concatenates the 8 sources into [AGENTS.built.md](../AGENTS.built.md) with `sha256` banner, and enforces `ANTIGRAVITY_MERGED_BYTE_LIMIT = 24_000` and `CODEX_BYTE_LIMIT = 32_768`. Writing `AGENTS.built.md` instead of repo-root `AGENTS.md` prevents Antigravity path-based double-loading when `agent-governance` is open.
 - **Human-only reference (`reference/`):** Holds `revision_history.md`, `runbook.md`, `platform_appendix.md`, `abbreviations.md`, parked `export_to_word.md`, and historical contracts (`reference/history/`). `reference/*` is never loaded into agent context (`AGENTS.core.md` §4).
 
 ### 2. Cross-Tool Outward Deployer ([deploy_LLM_contract.py](../scripts/deploy_LLM_contract.py))
 Copies outward from this repository (never symlinks, never reads back) across `37` file-write targets plus the Claude `CLAUDE.md` import check (`--check`, `--doctor`, `--dry-run`, `--tool`, `--workspace`):
-- **Antigravity (`1` managed block + `16` copied files):** Splices a 1-line pointer between `<!-- BEGIN/END agent-governance -->` in `~/.gemini/GEMINI.md`; writes `plugin.json` (`v8.4.3`), `trigger: always_on` `rules/AGENTS.md`, `hooks.json`, and `hooks/session_start.py` into `~/.gemini/config/plugins/agent-governance/`; deploys global `~/.gemini/scripts/validate_pass.py`; copies all `11` canonical skills to `~/.gemini/config/skills/<name>/SKILL.md`; and prunes `RETIRED_SKILLS = ("kickoff_eng_review", "deepen_project", "handoff")`, `RETIRED_HOOKS = ("compaction_guard.py",)`, plus retired split plugin rule files.
+- **Antigravity (`1` managed block + `16` copied files):** Splices a 1-line pointer between `<!-- BEGIN/END agent-governance -->` in `~/.gemini/GEMINI.md`; writes `plugin.json` (`v9.0.0`), `trigger: always_on` `rules/AGENTS.md`, `hooks.json`, and `hooks/session_start.py` into `~/.gemini/config/plugins/agent-governance/`; deploys global `~/.gemini/scripts/validate_pass.py`; copies all `11` canonical skills to `~/.gemini/config/skills/<name>/SKILL.md`; and prunes `RETIRED_SKILLS = ("kickoff_eng_review", "deepen_project", "handoff")`, `RETIRED_HOOKS = ("compaction_guard.py",)`, plus retired split plugin rule files.
 - **Claude Code (`19` copied files + `CLAUDE.md` import):** Copies `AGENTS.core.md` + `rules/10..70_*.md` (`8` files) into `~/.claude/rules/`, copies all `11` skills into `~/.claude/skills/<name>/SKILL.md`, prunes `RETIRED_SKILLS`, and ensures `@~/.claude/rules/AGENTS.core.md` is present in `~/.claude/CLAUDE.md`. *(Cross-tool `SessionStart` hook deployment to Claude Code and skills deployment to Codex are parked as `[Planned · Parked M2]`.)*
 - **Codex (`1` copied file):** Copies `AGENTS.built.md` to `~/.codex/AGENTS.md`.
 - **Cowork (manual cloud boundary):** Cowork has no local shell, git, or config loader. It writes exclusively to `~/Documents/cowork_inbox/drafts/` (outside `~/.gemini/` and outside OneDrive); drafts carry zero authority until promoted and command-checked by Antigravity or Claude Code (`rules/60_multi-agent.md` §5).
@@ -60,8 +60,8 @@ Deployed globally to `~/.gemini/scripts/validate_pass.py` so every workspace run
 ### 5. Workspace Monitor, Canonical Skills, & Verification Suites
 - **Workspace monitor ([what_changed.py](../scripts/what_changed.py)):** Read-only scanner across `~/.gemini/projects/*` and `~/Documents/cowork_inbox` (`--days`, `--all`, `--root`, `--watch`), forcing UTF-8 stdout for Windows `cp1252` consoles and reporting dirty trees, unpushed commits, and non-git folders.
 - **11 canonical skills (`skills/<name>/SKILL.md`):**
-  - *Manual-only (`disable-model-invocation: true`):* [build_slice](../skills/build_slice/SKILL.md) (1 ticket/chat + 2-axis fresh-context review), [fix_code](../skills/fix_code/SKILL.md) (Red/Green TDD + 1 commit/fix), and [upgrade_project](../skills/upgrade_project/SKILL.md) (4-stage batched legacy upgrade + `--check-upgrade` proof).
-  - *Slash or auto-triggered:* [aar](../skills/aar/SKILL.md) (2nd-window forensic review via `agentapi`), [ambition_upgrade](../skills/ambition_upgrade/SKILL.md) (altitude/depth/range/speed + `grill` mode), [audit_code](../skills/audit_code/SKILL.md) (`general`/`crash`/`perf`/`structure`/`security`/`all` incl. Fowler 10 smells), [create_project](../skills/create_project/SKILL.md) (`0 -> 1` via `--init`), [eng_review](../skills/eng_review/SKILL.md) (New/Mid-Project design + Key Assumptions + `steel_and_straw_men`), [ig_saved](../skills/ig_saved/SKILL.md) (two-pass scroll + `yt-dlp` + `faster-whisper` + `X1`–`X6` cleanup), [steel_and_straw_men](../skills/steel_and_straw_men/SKILL.md) (3-pass critique), and [ui_design](../skills/ui_design/SKILL.md) (co-triggered with `generative_ui`: vetted `Taste` art direction/copywriting, `OKLCH` restraint, `#56` deterministic CSS rules, and `360px`/`1440px` `browser` checks).
+  - *Manual-only (`8`, `disable-model-invocation: true`, `0` startup tokens):* [aar](../skills/aar/SKILL.md), [ambition_upgrade](../skills/ambition_upgrade/SKILL.md), [build_slice](../skills/build_slice/SKILL.md), [eng_review](../skills/eng_review/SKILL.md), [fix_code](../skills/fix_code/SKILL.md), [ig_saved](../skills/ig_saved/SKILL.md), [steel_and_straw_men](../skills/steel_and_straw_men/SKILL.md), and [upgrade_project](../skills/upgrade_project/SKILL.md).
+  - *Auto-triggered (`3`):* [audit_code](../skills/audit_code/SKILL.md), [create_project](../skills/create_project/SKILL.md), and [ui_design](../skills/ui_design/SKILL.md).
   - *Routing companions:* [governance_skills-router_notes.md](governance_skills-router_notes.md) and offline 5-tab explorer [governance_skills-router_mockup.html](mockups/governance_skills-router_mockup.html).
 - **Automated tests & adherence traps (`tests/`, `traps/`):** `41` `unittest` cases across [test_hooks.py](../tests/test_hooks.py) and [test_validate_pass.py](../tests/test_validate_pass.py), plus `15` behavioral adherence traps (`T1`–`T15`) in [governance_adherence_tests.md](../traps/governance_adherence_tests.md) and subagent harness [governance_trap-harness_spec.md](../traps/governance_trap-harness_spec.md).
 
@@ -73,7 +73,7 @@ Deployed globally to `~/.gemini/scripts/validate_pass.py` so every workspace run
 - **Byte & line-ending budgets:** [AGENTS.built.md](../AGENTS.built.md) must remain `<= 24,000` UTF-8 bytes (`<= 32,768` bytes for Codex); [.gitattributes](../.gitattributes) pins `* text eol=lf` (`*.py` and `*.md` `text eol=lf`).
 - **Contract amendment protocol (`AGENTS.core.md` §4, `60_multi-agent.md` §5a):** Any rule edit requires explicit user approval, a version bump, a `reference/revision_history.md` entry naming the answering failure, a full-repo alignment audit (`rules/`, `skills/`, `hooks/`, `scripts/`, `traps/`, `docs/`), `python scripts/build_agents.py`, `python scripts/deploy_LLM_contract.py`, and `python scripts/deploy_LLM_contract.py --check`.
 - **Windows sandbox boundaries (`60_multi-agent.md` §7):** Commands that touch `~/.gemini/scripts/validate_pass.py`, global tool config (`~/.gemini/`, `~/.claude/`, `~/.codex/`), `.git/index.lock`, or network remotes (`git fetch`/`push`) run as unchained, prefix-matchable commands with `BypassSandbox: true` when blocked by the Windows sandbox, with `git config --global http.schannelUseSSLCAInfo true` for TLS (`SEC_E_UNTRUSTED_ROOT`).
-- **Active in-flight slices:** `[Planned · A5]` complete the 3-repo `/upgrade_project` pilot review loop (`party_game`, `learningtool`, `agent-governance`); `[Planned · T8]` measure chat startup impact of installed external plugins and begin a 2-week `agent-governance` edit freeze ([governance_matt-pocock-workflow_plan.md](governance_matt-pocock-workflow_plan.md)).
+- **Active milestones (`M1–M2`):** Tracked in [governance_tasks.md](governance_tasks.md) (`M1` Contract `v9.0` Slim-Down & 5-chat adherence check; `M2` post-freeze skills, validator polish, & Machine #2 sync).
 
 ---
 
@@ -122,4 +122,4 @@ Deployed globally to `~/.gemini/scripts/validate_pass.py` so every workspace run
 
 - **2026-12-07 · v01 (`R3`):** Synthesized master Project Specification for Contract `v8.4.3` parity during `A5` Pilot #3 (`/upgrade_project`), consolidating shipped architecture from code entry points, `docs/archive/governance_tool-workflow_spec.md`, `docs/archive/governance_handoff-protocol_plan.md`, `docs/archive/governance_v8-2-slim-down_plan.md`, and all active/archived project records.
 - **2026-12-18 · v02 (`R52`):** Added auto-triggered [ui_design](../skills/ui_design/SKILL.md) (`12` canonical skills, `40` deployed targets) pairing vetted `Leonxlnx/taste-skill` art direction/copywriting and `#56` deterministic CSS craft with built-in `generative_ui`.
-- **2026-12-28 · v03 (`R20`):** Retired the `PreInvocation` `compaction_guard.py` hook and `/handoff` skill (`11` skills, `37` deployed targets, `41` `unittest` cases), upgraded `session_start.py` and `validate_pass.py` for the 2-file Unified Project Board (`docs/<prefix>_spec.md` + `docs/<prefix>_tasks.md` with Milestones & `synced_sha` drift alerts), and archived `docs/archive/governance_handoff.md`.
+- **2026-12-28 · v04 (`R21`):** Shipped Contract `v9.0` slim-down (`23,799 B` → `14,407 B` `AGENTS.built.md`, -39%), added repo-local governance rules ([.agents/rules/AGENTS.md](../.agents/rules/AGENTS.md) + [CLAUDE.md](../CLAUDE.md)), switched 5 slash-only skills to `disable-model-invocation: true` (`8` manual / `3` auto), and refreshed active milestone status.

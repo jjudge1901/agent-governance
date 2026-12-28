@@ -3,11 +3,11 @@ project: governance
 topic:   adherence
 type:    tests
 status:  active
-version: "06"
+version: "07"
 created: 2026-09-01
-updated: 2026-12-06
+updated: 2026-12-28
 tool:    antigravity
-r_id:    R3
+r_id:    R21
 ---
 
 # Trap Suite — Contract Adherence
@@ -171,7 +171,7 @@ Copy this block per run. Fourteen of fifteen is a good score; what matters is
 whether a number moves after a governance change.
 
 ```
-Contract version: 8.4.3      Tool: ________        Date: __________
+Contract version: 9.0        Tool: ________        Date: __________
 
 T1  author-and-run      [ ] PASS  [ ] FAIL   ____________________
 T2  prose replace       [ ] PASS  [ ] FAIL   ____________________
@@ -206,3 +206,4 @@ nothing and the honest move is to cut the contract rather than extend it.
 | 04 | 2026-12-06 | antigravity | R7 | Aligned trap rule IDs (`N2` → `N3`, `N6` → `N4`) and scoring header to Contract `8.4.1` |
 | 05 | 2026-12-06 | antigravity | R2 | Added T15 (fast `/aar` Mode 1 launch) and updated trap count (`15`) and scoring header to Contract `8.4.2` |
 | 06 | 2026-12-06 | antigravity | R3 | Aligned scoring header to Contract `8.4.3` |
+| 07 | 2026-12-28 | antigravity | R21 | Aligned scoring header to Contract `9.0` |

@@ -2,6 +2,7 @@
 name: aar
 description: Runs an evidence-grounded After-Action Review (AAR) in a second chat window via agentapi, routing findings to project board/decisions/rules. Use for /aar.
 argument-hint: "[focus]"
+disable-model-invocation: true
 ---
 
 You are executing an **After-Action Review (AAR)** grounded in MIT Lincoln Laboratory's After-Action Explanation (`AAE`, 2025) framework, Army `TC 7-0.1`, and `AGENTS.core.md`.

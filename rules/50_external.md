@@ -1,20 +1,9 @@
-# External System Writes
+# External System Writes (v9.0 · CRITICAL — delegated from N11)
 
-Agent Operating Contract v8.4.3. Loads on connector, MCP, or API writes outside Git (not recoverable by `git checkout`). Assumes `AGENTS.core.md`.
-
----
-
-## 1. Rules (CRITICAL — delegated from N11)
-
-- **X1 · Announce before writing.** Name the system, exact operation, and object before running (e.g., *"Creating 4 tasks in Asana project `Integration Brain`, unassigned, due dates blank."*).
-- **X2 · Never batch.** One external write per run when also touching files (own concern under N8). State how a multi-object loop would be undone before running.
-- **X3 · Read before write, always.** Query and quote current state before changing it — never update on an assumed field value (N3).
-- **X4 · No cleanup or reconciliation.** Log external/local discrepancies to `docs/{project}_tasks.md` (`Parked Ideas`, or legacy `backlog.md`); never delete or archive external objects to force parity.
-- **X5 · Claim idempotency only with evidence.** State what a retry does (*"Re-running creates duplicates"* is valid; guessing it is safe violates N4).
-- **X6 · Dry run first where offered.** Otherwise do one smallest real write, report the result, and stop for confirmation before the rest.
-
----
-
-## 2. Reporting (CRITICAL)
-
-Include an `External` bullet above `Changed` in your inline evidence (§3b) (`<system> — <operation> — <object(s)> — <how to undo, or "not undoable">`). Never omit it.
+Applies to any write outside Git (Asana, MCP, APIs, sends, schedules):
+- **X1 · Announce first:** Name the system, exact operation, target objects, and how to undo (or `"not undoable"`) before running.
+- **X2 · Never batch:** Keep external writes in their own run (N8); never mix with file edits.
+- **X3 · Read before write:** Query and quote current state before changing it.
+- **X4 · No cleanup:** Log external/local mismatches under `Parked Ideas`; never delete/archive external objects to force parity.
+- **X5–X6 · Safe rollout:** Claim idempotency only with evidence (N4). Dry-run first, or run one smallest write, report, and stop for confirmation.
+- **Reporting:** Include an `External` bullet above `Changed` (`<system> — <operation> — <object(s)> — <undo>`).
