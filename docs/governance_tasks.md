@@ -4,7 +4,7 @@ type:    tasks
 status:  active
 version: "02"
 created: 2026-12-05
-updated: 2026-12-28
+updated: 2026-12-31
 tool:    antigravity
 r_id:    R20
 spec:    docs/governance_spec.md
@@ -101,6 +101,8 @@ spec:    docs/governance_spec.md
 - [2026-12-07] | TechDebt | **E2 · Sandbox blocks the global validator and worktree git on Windows** until `BypassSandbox: true` — hint goes in the skill now; `rules/60_multi-agent.md` §7 edit waits for the next contract bump (`AGENTS.built.md` 23,799 / 24,000 B). See review §4.
 - [2026-12-07] | TechDebt | **E3 · `scratch/` does not cross worktrees** — the A5 loop must give the main repo's absolute path for review files [AG, unverified]. See review §4.
 - [2026-12-07] | TechDebt | **E4 · CRLF checkouts break LF-only scripts** (`learningtool` `validate_phase0.py`). See review §4.
+- [2026-12-11] | Bug | **E5 · Antigravity `ANTIGRAVITY_PROJECT_ID` set while `workspacePaths` is empty** — When an Antigravity sidebar project has no bound local folder, `hooks/session_start.py` (`find_project_root`, which checks only `workspacePaths` and `cwd`) fires the "No project folder detected" stop and Windows sandbox blocks `git` on `~/.gemini/projects/<name>/`. Add an `ANTIGRAVITY_PROJECT_ID` diagnostic check in `hooks/session_start.py` (with `tests/test_hooks.py` coverage, zero contract byte cost) so unbound sidebar-project chats surface the mismatch cleanly.
+- [2026-12-11] | Feature | **Subproject scaffolding** — Define a contract-compliant subproject scaffold (goal/spec, ticket board, and asset layout) for subprojects nested inside an existing `~/.gemini/projects/<project>/` repository (currently `--check-project` allows only one `*_tasks.md` per repo and flags custom root folders).
 - [2026-12-07] | Feature | **Multi-phase chat Progress bar + scannable summary table** — Consider making the 1-line Progress bar (`[x] Phase 1 → [~] Phase 2 → [ ] Phase 3`) and short summary table permanent (in `AGENTS.core.md` §3a or a skill) after `A5` and the 2-week freeze (`T8`), keeping exact proposed wording below the table whenever a wording gate applies (trim `AGENTS.built.md` first so it stays under `24,000 B`).
 - [2026-12-07] | Bug | **V7 · `--check-upgrade` decision/correction row extractor reads fenced `YYYY-MM-DD` format template lines** (`docs/archive/governance_corrections.md:24`, same class as `V2` in `_extract_backlog_bullets`) and matches only line 1 of hard-wrapped prose bullets under `## Corrections...` headings (`docs/archive/governance_v7-buildout_handoff.md:131-139`). Skip fenced code blocks and `YYYY-MM-DD` placeholders when extracting legacy decision/correction rows. *(Promoted 2026-12-18 → A15)*
 - [2026-12-07] | Bug | **V8 · `--check-upgrade` skips `Parked Ideas` survival when no root `backlog.md` exists at baseline** (`validate_pass.py:1913-1914`; `H2a` in `scratch/governance_upgrade_review.md`). Reconcile baseline `*_tasks.md` `## Parked Ideas` rows directly so post-migration deletions cannot pass silently. *(Promoted 2026-12-18 → A15)*
