@@ -114,7 +114,7 @@ Full (NOT allowed):
 ORG-WordExport-ImplementationPlan-Active-v01.docx  
 
 Correct:
-ORG-ImpPlan-v01-Actv.docx  
+ORG-ImpPlan-ArtfName-Actv-v01.docx  
 
 ---
 
