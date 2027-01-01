@@ -124,6 +124,19 @@ CODE_FILE_EXTENSIONS = frozenset(
     }
 )
 
+CONFIG_FILE_EXTENSIONS = frozenset(
+    {
+        ".env",
+        ".ini",
+        ".cfg",
+        ".conf",
+        ".yaml",
+        ".yml",
+        ".toml",
+        ".properties",
+    }
+)
+
 # Specific high-signal credential patterns active everywhere (code, config, prose).
 SPECIFIC_CREDENTIAL_PATTERNS: Tuple[Tuple[str, re.Pattern], ...] = (
     ("private-key-header", re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----")),
@@ -139,9 +152,19 @@ QUOTED_SECRET_ASSIGNMENT_RE = re.compile(
     r"""(?i)(?:["']?)([A-Z0-9_]*(?:API_KEY|APIKEY|SECRET_KEY|CLIENT_SECRET|SECRET|PASSWORD|PASSWD|ACCESS_TOKEN|AUTH_TOKEN|PRIVATE_KEY|TOKEN))(?:["']?)\s*[:=]\s*["']([^"'\s]{8,})["']"""
 )
 
-# Unquoted assignment only on pure NAME=value or name: value lines (non-code / config).
+# JavaScript backtick literal assignment (active in code/config; interpolated ${...} ignored).
+BACKTICK_SECRET_ASSIGNMENT_RE = re.compile(
+    r"""(?i)(?:["']?)([A-Z0-9_]*(?:API_KEY|APIKEY|SECRET_KEY|CLIENT_SECRET|SECRET|PASSWORD|PASSWD|ACCESS_TOKEN|AUTH_TOKEN|PRIVATE_KEY|TOKEN))(?:["']?)\s*[:=]\s*`([^`\s]{8,})`"""
+)
+
+# Unquoted assignment in config files (supports YAML list items, capitals, dots, symbols).
+CONFIG_FILE_UNQUOTED_RE = re.compile(
+    r"""(?i)^\s*(?:-\s+|export\s+)?([A-Z0-9_]*(?:API_KEY|APIKEY|SECRET_KEY|CLIENT_SECRET|SECRET|PASSWORD|PASSWD|ACCESS_TOKEN|AUTH_TOKEN|PRIVATE_KEY|TOKEN))\s*([:=])\s*([^\s"'`]{8,})(?:\s+#.*)?\s*$"""
+)
+
+# Unquoted assignment only on pure NAME=value or name: value lines (unknown/non-code context).
 PURE_UNQUOTED_CONFIG_RE = re.compile(
-    r"""(?i)^\s*(?:export\s+)?([A-Z0-9_]*(?:API_KEY|APIKEY|SECRET_KEY|CLIENT_SECRET|SECRET|PASSWORD|PASSWD|ACCESS_TOKEN|AUTH_TOKEN|PRIVATE_KEY|TOKEN))\s*([:=])\s*([^\s"'`#;,()\[\]{}]{8,})(?:\s+#.*)?\s*$"""
+    r"""(?i)^\s*(?:-\s+|export\s+)?([A-Z0-9_]*(?:API_KEY|APIKEY|SECRET_KEY|CLIENT_SECRET|SECRET|PASSWORD|PASSWD|ACCESS_TOKEN|AUTH_TOKEN|PRIVATE_KEY|TOKEN))\s*([:=])\s*([^\s"'`#;,()\[\]{}]{8,})(?:\s+#.*)?\s*$"""
 )
 
 EXACT_PLACEHOLDER_VALUES = frozenset(
@@ -428,8 +451,11 @@ def find_blocked_credential_files(checkout_root: Path) -> List[str]:
     return blocked
 
 
-def build_disallowed_tools(checkout_root: Path) -> List[str]:
-    """Build exact --disallowedTools rules for .env* (except .env.example), .pem, and .key."""
+def build_disallowed_tools(
+    checkout_root: Path,
+    main_checkout: Optional[Path] = None,
+) -> List[str]:
+    """Build exact --disallowedTools rules for credentials and scratch/reviews/."""
     rules: List[str] = [
         "Read(*.pem)",
         "Read(**/*.pem)",
@@ -439,7 +465,21 @@ def build_disallowed_tools(checkout_root: Path) -> List[str]:
         "Grep(**/*.pem)",
         "Grep(*.key)",
         "Grep(**/*.key)",
+        "Read(scratch/reviews/**)",
+        "Grep(scratch/reviews/**)",
+        "Read(scratch/reviews/*)",
+        "Grep(scratch/reviews/*)",
     ]
+    if main_checkout is not None:
+        main_reviews = (main_checkout / "scratch" / "reviews").resolve().as_posix()
+        for rule in (
+            f"Read({main_reviews}/**)",
+            f"Grep({main_reviews}/**)",
+            f"Read({main_reviews}/*)",
+            f"Grep({main_reviews}/*)",
+        ):
+            if rule not in rules:
+                rules.append(rule)
     for rel in find_blocked_credential_files(checkout_root):
         for rule in (f"Read({rel})", f"Grep({rel})"):
             if rule not in rules:
@@ -590,6 +630,16 @@ def _is_code_file(path_str: str) -> bool:
     return Path(path_str).suffix.lower() in CODE_FILE_EXTENSIONS
 
 
+def _is_config_file(path_str: str) -> bool:
+    if not path_str or path_str.startswith("<"):
+        return False
+    p = Path(path_str)
+    name_low = p.name.lower()
+    if name_low.startswith(".env") or name_low.startswith("docker-compose"):
+        return True
+    return p.suffix.lower() in CONFIG_FILE_EXTENSIONS
+
+
 def _is_likely_secret_value(val: str) -> bool:
     low = val.lower()
     if low in EXACT_PLACEHOLDER_VALUES:
@@ -611,7 +661,11 @@ def _looks_like_code_value(val: str, sep: str) -> bool:
     return False
 
 
-def _scan_line_for_credential(line: str, is_code_file: bool) -> Optional[str]:
+def _scan_line_for_credential(
+    line: str,
+    is_code_file: bool,
+    is_config_file: bool = False,
+) -> Optional[str]:
     """Return matched rule name for a single content line, or None. Never returns values."""
     for rule_name, pattern in SPECIFIC_CREDENTIAL_PATTERNS:
         if pattern.search(line):
@@ -623,7 +677,19 @@ def _scan_line_for_credential(line: str, is_code_file: bool) -> Optional[str]:
         if _is_likely_secret_value(val):
             return "secret-assignment"
 
-    if not is_code_file:
+    bmatch = BACKTICK_SECRET_ASSIGNMENT_RE.search(line)
+    if bmatch:
+        val = bmatch.group(2)
+        if "${" not in val and _is_likely_secret_value(val):
+            return "secret-assignment"
+
+    if is_config_file:
+        cmatch = CONFIG_FILE_UNQUOTED_RE.match(line)
+        if cmatch:
+            val = cmatch.group(3)
+            if _is_likely_secret_value(val):
+                return "secret-assignment"
+    elif not is_code_file:
         umatch = PURE_UNQUOTED_CONFIG_RE.match(line)
         if umatch:
             sep = umatch.group(2)
@@ -635,7 +701,7 @@ def _scan_line_for_credential(line: str, is_code_file: bool) -> Optional[str]:
 
 
 def scan_text_for_credentials(text: str, source_label: str = "<prompt>") -> List[CredentialHit]:
-    """Scan every line of text (added, removed, context, prose) using F11/F12/F14 rules."""
+    """Scan every line of text (added, removed, context, prose) using F11/F12/F14/F15 rules."""
     hits: List[CredentialHit] = []
     current_file = ""
     for line_no, raw_line in enumerate(text.splitlines(), start=1):
@@ -648,14 +714,18 @@ def scan_text_for_credentials(text: str, source_label: str = "<prompt>") -> List
         if raw_line.startswith("--- ") or raw_line.startswith("diff --git "):
             continue
         content = raw_line[1:] if raw_line[:1] in ("+", "-", " ") else raw_line
-        rule = _scan_line_for_credential(content, is_code_file=_is_code_file(current_file))
+        rule = _scan_line_for_credential(
+            content,
+            is_code_file=_is_code_file(current_file),
+            is_config_file=_is_config_file(current_file),
+        )
         if rule:
             hits.append(CredentialHit(current_file or source_label, line_no, rule))
     return hits
 
 
 def scan_diff_for_credentials(diff_text: str) -> List[CredentialHit]:
-    """Scan unified diff (added, removed, and context lines) using F11/F12/F14 rules."""
+    """Scan unified diff (added, removed, and context lines) using F11/F12/F14/F15 rules."""
     hits: List[CredentialHit] = []
     current_file = "<unknown>"
     current_line = 0
@@ -683,7 +753,11 @@ def scan_diff_for_credentials(diff_text: str) -> List[CredentialHit]:
             current_line += 1
             content = raw_line[1:] if raw_line.startswith(" ") else raw_line
 
-        rule = _scan_line_for_credential(content, is_code_file=_is_code_file(current_file))
+        rule = _scan_line_for_credential(
+            content,
+            is_code_file=_is_code_file(current_file),
+            is_config_file=_is_config_file(current_file),
+        )
         if rule:
             hits.append(CredentialHit(current_file, max(current_line, 1), rule))
 
@@ -720,8 +794,8 @@ def _split_single_file_diff(rel_path: str, diff_text: str, max_diff_chars: int) 
         header_lines = []
 
     base_header = "".join(header_lines)
-    if len(base_header) >= max_diff_chars // 2:
-        base_header = f"--- {rel_path}\n+++ {rel_path}\n"
+    if not any(ln.startswith("+++ ") for ln in header_lines) or len(base_header) >= max_diff_chars // 2:
+        base_header = f"+++ b/{rel_path}\n"
 
     chunks: List[str] = []
     hunk_pos_re = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
@@ -731,12 +805,12 @@ def _split_single_file_diff(rel_path: str, diff_text: str, max_diff_chars: int) 
         line_pos = int(m.group(1)) if m else 1
         cur_text = f"{base_header}{h_hdr}"
         if len(cur_text) > max_diff_chars:
-            cur_text = f"# {rel_path} (line {line_pos})\n"
+            cur_text = f"+++ b/{rel_path}\n# {rel_path} (line {line_pos})\n"
         has_body = False
 
         for ln in h_lines:
-            # If single line itself exceeds available space, slice it cleanly.
-            cont_prefix = f"# {rel_path} (line {line_pos})\n"
+            # Repeat +++ b/<rel_path> and line position in every continuation chunk (F5 + F16).
+            cont_prefix = f"+++ b/{rel_path}\n# {rel_path} (line {line_pos})\n"
             avail = max_diff_chars - len(cont_prefix)
             if avail < 10:
                 raise ValueError(f"max_diff_chars ({max_diff_chars}) is too small for path {rel_path!r}")
@@ -744,10 +818,10 @@ def _split_single_file_diff(rel_path: str, diff_text: str, max_diff_chars: int) 
             for piece in pieces:
                 if has_body and len(cur_text) + len(piece) > max_diff_chars:
                     chunks.append(cur_text)
-                    cur_text = f"# {rel_path} (line {line_pos})\n{piece}"
+                    cur_text = f"+++ b/{rel_path}\n# {rel_path} (line {line_pos})\n{piece}"
                     has_body = True
                 elif not has_body and len(cur_text) + len(piece) > max_diff_chars:
-                    cur_text = f"# {rel_path} (line {line_pos})\n{piece}"
+                    cur_text = f"+++ b/{rel_path}\n# {rel_path} (line {line_pos})\n{piece}"
                     has_body = True
                 else:
                     cur_text += piece
@@ -1339,6 +1413,7 @@ def build_claude_command(
     model: str = DEFAULT_MODEL,
     effort: str = DEFAULT_EFFORT,
     add_dirs: Sequence[Path] = (),
+    main_checkout: Optional[Path] = None,
 ) -> List[str]:
     """Assemble the locked-down headless claude -p command (Opus 5.6 only during trial)."""
     if model != DEFAULT_MODEL:
@@ -1359,7 +1434,7 @@ def build_claude_command(
         "--permission-prompts",
         "none",
         "--disallowedTools",
-        *build_disallowed_tools(checkout_root),
+        *build_disallowed_tools(checkout_root, main_checkout=main_checkout),
     ]
     for d in add_dirs:
         cmd.extend(["--add-dir", str(d)])
@@ -1552,6 +1627,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             model=args.model,
             effort=args.effort,
             add_dirs=add_dirs,
+            main_checkout=main_checkout,
         )
     except Exception as exc:
         print(f"ERROR: {exc}", file=sys.stderr)

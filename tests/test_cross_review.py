@@ -695,6 +695,102 @@ class TestAuditFixesF11ToF14(unittest.TestCase):
         self.assertEqual(len(cr.scan_text_for_credentials(clear_placeholder)), 0)
 
 
+class TestAuditFixesF15ToF17(unittest.TestCase):
+    def test_f15_config_capital_dots_symbols_yaml_lists_and_js_backticks(self) -> None:
+        cfg_diff = (
+            "diff --git a/config.yml b/config.yml\n"
+            "+++ b/config.yml\n"
+            "@@ -1,1 +1,5 @@\n"
+            "+password: CapitalPass123\n"
+            "+db_password: pass.word.99\n"
+            "+api_key: sym!pass#99(x)\n"
+            "+  - password: YamlListPass99\n"
+        )
+        hits = cr.scan_diff_for_credentials(cfg_diff)
+        self.assertEqual(len(hits), 4, f"Expected 4 config hits, got {hits}")
+        prompt_hits = cr.scan_text_for_credentials(cfg_diff)
+        self.assertEqual(len(prompt_hits), 4, f"Expected 4 prompt hits, got {prompt_hits}")
+
+        # JS backtick literal MUST flag; backtick with ${ interpolation MUST pass
+        js_diff = (
+            "diff --git a/app.js b/app.js\n"
+            "+++ b/app.js\n"
+            "@@ -1,1 +1,3 @@\n"
+            "+const password = `BacktickSecret99`;\n"
+            "+const token = `Bearer ${userToken}`;\n"
+        )
+        js_hits = cr.scan_diff_for_credentials(js_diff)
+        self.assertEqual(len(js_hits), 1, f"Expected 1 JS backtick hit, got {js_hits}")
+        self.assertEqual(js_hits[0].line_number, 1)
+
+        # All 5 existing must-pass code examples must still pass
+        safe_code_diff = (
+            "diff --git a/auth.py b/auth.py\n"
+            "+++ b/auth.py\n"
+            "@@ -1,1 +1,6 @@\n"
+            "+token = get_token(request)\n"
+            "+password = form.password.data\n"
+            "+this.token = generateToken();\n"
+            "+password: SecretStr\n"
+            "+token: Optional[str] = None\n"
+        )
+        self.assertEqual(cr.scan_diff_for_credentials(safe_code_diff), [])
+        self.assertEqual(cr.scan_text_for_credentials(safe_code_diff), [])
+
+    def test_f16_split_js_file_preserves_file_type_in_every_part(self) -> None:
+        big_js = (
+            "diff --git a/auth.js b/auth.js\n"
+            "--- a/auth.js\n"
+            "+++ b/auth.js\n"
+            "@@ -1,1 +1,20 @@\n"
+            + "".join(f"+function f{i}() {{ token = previousToken; return {i}; }}\n" for i in range(1, 21))
+        )
+        # Put pure 'token = previousToken' lines so non-code scanner would false-flag if file type is lost
+        big_js_pure = (
+            "diff --git a/auth.js b/auth.js\n"
+            "--- a/auth.js\n"
+            "+++ b/auth.js\n"
+            "@@ -1,1 +1,20 @@\n"
+            + "".join(f"+token = previousToken\n+const step{i} = {i};\n" for i in range(1, 21))
+        )
+        parts = cr.split_diff_parts([("auth.js", big_js_pure)], max_diff_chars=220)
+        self.assertGreater(len(parts), 1)
+        for p in parts:
+            self.assertLessEqual(len(p.diff_text), 220)
+            prompt = cr.render_prompt(
+                gate="diff",
+                spec={"goal": "G", "user": "U", "requirements": "R", "rules": "P"},
+                material=p.diff_text,
+                part_number=p.part_number,
+                total_parts=p.total_parts,
+                all_changed_files=["auth.js"],
+                standard_omissions=[],
+                base_ref="aaa1111",
+                head_ref="bbb2222",
+            )
+            hits = cr.scan_text_for_credentials(prompt)
+            self.assertEqual(hits, [], f"Part {p.part_number} lost .js file type and false-flagged: {hits}")
+
+    def test_f17_blocks_scratch_reviews_in_project_and_main_checkout(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            main_root = Path(tmp) / "main_repo"
+            wt_root = Path(tmp) / "wt_repo"
+            main_root.mkdir()
+            wt_root.mkdir()
+            rules = cr.build_disallowed_tools(wt_root, main_checkout=main_root)
+            self.assertIn("Read(scratch/reviews/**)", rules)
+            self.assertIn("Grep(scratch/reviews/**)", rules)
+            main_reviews = (main_root / "scratch" / "reviews").resolve().as_posix()
+            self.assertTrue(
+                any(main_reviews in r and r.startswith("Read(") for r in rules),
+                f"Expected main_checkout Read block in {rules}",
+            )
+            self.assertTrue(
+                any(main_reviews in r and r.startswith("Grep(") for r in rules),
+                f"Expected main_checkout Grep block in {rules}",
+            )
+
+
 class TestGitContextHeadCheck(unittest.TestCase):
     def test_rejects_head_not_matching_checked_out_commit(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
