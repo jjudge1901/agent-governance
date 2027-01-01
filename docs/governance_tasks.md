@@ -4,9 +4,9 @@ type:    tasks
 status:  active
 version: "02"
 created: 2026-12-05
-updated: 2026-12-28
-tool:    antigravity
-r_id:    R20
+updated: 2027-01-01
+tool:    claude-code
+r_id:    R13
 spec:    docs/governance_spec.md
 ---
 
@@ -61,6 +61,7 @@ spec:    docs/governance_spec.md
 - [ ] **A20 [ADDED · 2026-12-28] · Vet & install `pbakaus/impeccable` UI polish/critique skill (`#39`)** — Pin a clone at `~/.gemini/vendor/impeccable/` (outside Git, mirroring `A7`), run `validate_pass.py --vet-skill`, strip any bundled edit/stop hooks, and keep project design notes in `docs/<prefix>_design_notes.md` (never stray root `DESIGN.md`). **Prefer auto-triggering** for existing-UI polish, clutter removal, UX critique, and UI audit with a clear routing boundary alongside `design-taste-frontend` (0→1 builds) and `ui_design` (`generative_ui` widgets / `docs/mockups/*.html`); inspect its folder/skill count first (only mark noisy sub-skills manual if it ships 20+ separate `SKILL.md` files) and smoke-test triggering across 2–3 prompts. Pair with `A8`/`A13` so `A13` `/ui_audit` stays focused on launch/SEO/legal/privacy checks. *Target:* `--vet-skill` `0 FAIL/0 WARN`, clean routing across `impeccable`/`design-taste-frontend`/`ui_design` in `~/.gemini/config/skills/` + `~/.claude/skills/`, `validate_pass.py --check-project` green.
 
 ## Parked Ideas
+- [2027-01-01] | Feature | **Roll out code formatters to every project that contains code.** Use Ruff for Python and Prettier for JavaScript, TypeScript, HTML, and CSS. Install once per PC with matching versions and shared default settings. Roll out one project at a time: format existing code in its own commit, then run that project's tests. Exclude `.md` files, generated files, third-party code, and test files whose exact contents matter. Keep formatters optional so the no-required-installs decision holds; if one is missing, report "formatting not run." Split from `docs/governance_cross-tool-review_plan.md` so it does not delay that trial.
 - [2026-12-28] | Feature | **Scheduled GitHub upstream skill-update watcher (anti-staleness automation for pinned vendor skills like `Leonxlnx/taste-skill` & `pbakaus/impeccable`).** Periodically check pinned upstream GitHub repos for new commits/releases past the installed SHA, stage the update into `scratch/`, run `validate_pass.py --vet-skill` + a diff summary, and alert the user to approve before stripping hooks and copying into `~/.gemini/config/skills/` + `~/.claude/skills/` *(guardrail: never silently auto-overwrite installed third-party skills without `--vet-skill` and human review — prevents upstream supply-chain/prompt-injection hijack).*
 - [2026-12-28] | Feature | **Revisit Antigravity `PreInvocation` cue/style nudge and `PreToolUse` destructive-git gate if chats still drift after the contract diet.** Trigger: if BLUF/plain English or `decision:`/`correction:` still slips in 2+ chats after cutting `AGENTS.built.md` to ~10–12 KB and slimming `SessionStart`, add a `PreInvocation` (`invocationNum == 0`) hook checking `lastUserInput` for cues + periodic style nudges; add a `PreToolUse` (`run_command`, `force_ask`/`deny`) hook if a hard mechanical shell lock against `git reset --hard` / `push --force` / `clean` / `checkout .` is needed.
 - [2026-12-05] Build `/wayfinder` navigation skill (deferred until after 2-week freeze).
