@@ -38,6 +38,32 @@ DEFAULT_MAX_DIFF_CHARS = 60000
 VALID_GATES = ("plan", "diff", "polish-screens", "polish-docs", "recheck")
 VALID_EFFORTS = ("low", "medium", "high", "xhigh", "max")
 
+# Section 6 of v04 plan: six code checks included in every Diff review.
+CODE_REVIEW_CHECKS: Tuple[Tuple[str, str], ...] = (
+    ("Correctness", "Wrong results, missed edge cases, unmet requirements"),
+    ("Security and data", "Exposed secrets, unsafe input, missing permission checks, data loss"),
+    ("Error handling", "Hidden failures, fake fallback values, unclear messages"),
+    ("Tests", "Missing tests, or tests that pass when the code is broken"),
+    ("Maintainability", "Duplicate or unused code, confusing names, needless complexity"),
+    ("Performance", "Slow or repeated work that affects real use"),
+)
+
+# Section 6 of v04 plan: shared known-mistakes list for all projects.
+SHARED_KNOWN_MISTAKES: Tuple[Dict[str, str], ...] = (
+    {
+        "id": "K1",
+        "pattern": (
+            "Hardcoded specifics: a person's name, email, ID, personal file path, "
+            "or company detail in code, comments, or tests"
+        ),
+        "example": 'if user == "Pat"',
+        "what_to_do": (
+            "Use a role, setting, or neutral name; explain the reason in comments, not who asked"
+        ),
+        "leave_alone": "Credits, ownership files, and data the app stores",
+    },
+)
+
 SKIP_WALK_DIRS = frozenset(
     {
         ".git",
@@ -451,6 +477,53 @@ def _format_list(items: Sequence[str]) -> str:
     return ", ".join(items) if items else "none"
 
 
+def format_code_checks() -> str:
+    """Format the six section-6 code review checks for Diff prompts."""
+    lines = ["### Code checks (skip any that do not apply, and say so in the report)"]
+    for name, detail in CODE_REVIEW_CHECKS:
+        lines.append(f"- **{name}:** {detail}")
+    return "\n".join(lines)
+
+
+def format_known_mistakes(
+    shared_known_mistakes: Optional[Sequence[Dict[str, str]]] = SHARED_KNOWN_MISTAKES,
+    project_known_mistakes: object = None,
+) -> str:
+    """Format shared known mistakes (required) plus optional project-specific ones."""
+    if not shared_known_mistakes:
+        raise ValueError(
+            "Shared known-mistakes list is missing or empty; stopping instead of running the review."
+        )
+
+    lines = ["### Shared known mistakes"]
+    for entry in shared_known_mistakes:
+        km_id = str(entry.get("id", "")).strip()
+        pattern = str(entry.get("pattern", "")).strip()
+        if not km_id or not pattern:
+            raise ValueError(f"Invalid shared known-mistake entry: {entry!r}")
+        example = str(entry.get("example", "")).strip()
+        what_to_do = str(entry.get("what_to_do", "")).strip()
+        leave_alone = str(entry.get("leave_alone", "")).strip()
+        lines.append(
+            f"- **{km_id}:** {pattern} | Example: `{example}` | "
+            f"What to do: {what_to_do} | Leave alone: {leave_alone}"
+        )
+
+    proj_items: List[str] = []
+    if isinstance(project_known_mistakes, str) and project_known_mistakes.strip():
+        proj_items = [project_known_mistakes.strip()]
+    elif isinstance(project_known_mistakes, (list, tuple)):
+        proj_items = [str(item).strip() for item in project_known_mistakes if str(item).strip()]
+
+    if proj_items:
+        lines.append("")
+        lines.append("### Project-specific known mistakes")
+        for item in proj_items:
+            lines.append(f"- {item}")
+
+    return "\n".join(lines)
+
+
 def render_prompt(
     gate: str,
     spec: Dict[str, object],
@@ -461,6 +534,7 @@ def render_prompt(
     standard_omissions: Sequence[str],
     base_ref: str = "",
     head_ref: str = "",
+    shared_known_mistakes: Optional[Sequence[Dict[str, str]]] = SHARED_KNOWN_MISTAKES,
 ) -> str:
     """Render the exact v04 prompt template (Shared base + gate section)."""
     goal = _require_blank(spec, "goal")
@@ -518,14 +592,23 @@ End with these exact headings, in this order: `## Reviewed`, `## Not reviewed`, 
     elif gate == "diff":
         if not base_ref or not head_ref:
             raise ValueError("Diff gate requires both base_ref and head_ref.")
-        known_mistakes = str(spec.get("known_mistakes") or "K1 (hardcoded specifics)").strip()
+        project_km = spec.get("project_known_mistakes")
+        if project_km is None:
+            project_km = spec.get("known_mistakes")
+        checks_block = format_code_checks()
+        known_mistakes_block = format_known_mistakes(
+            shared_known_mistakes=shared_known_mistakes,
+            project_known_mistakes=project_km,
+        )
         gate_section = (
             f"Review the changes from **{base_ref}** to **{head_ref}**. Read surrounding code "
             "where needed to confirm a problem. Check correctness, security and data, error "
-            "handling, tests, maintainability, and performance. Also check these known mistakes: "
-            f"**{known_mistakes}**. Report problems this change introduces or makes worse. "
-            "List serious older problems separately. Flag any added or changed package. "
-            "Do not report spacing or layout that a formatter handles."
+            "handling, tests, maintainability, and performance. Also check all shared and "
+            "project-specific known mistakes listed below. Report problems this change introduces "
+            "or makes worse. List serious older problems separately. Flag any added or changed "
+            "package. Do not report spacing or layout that a formatter handles.\n\n"
+            f"{checks_block}\n\n"
+            f"{known_mistakes_block}"
         )
     elif gate == "polish-screens":
         task = _require_blank(spec, "task")

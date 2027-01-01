@@ -233,6 +233,120 @@ class TestEnvBlockingCredentialScanAndSplitting(unittest.TestCase):
         self.assertEqual(flattened, ["a.py", "b.py", "c.py"])
 
 
+class TestDiffPromptChecksAndKnownMistakes(unittest.TestCase):
+    def _base_spec(self) -> dict:
+        return {
+            "goal": "Add multiply helper.",
+            "user": "Maintainer",
+            "requirements": "Add multiply(a, b).",
+            "rules": "Stdlib only.",
+        }
+
+    def test_diff_prompt_includes_all_six_checks_k1_and_project_known_mistakes(self) -> None:
+        spec = self._base_spec()
+        spec["project_known_mistakes"] = ["P1: Never import third-party packages."]
+        prompt = cr.render_prompt(
+            gate="diff",
+            spec=spec,
+            material="diff --git a/calc.py b/calc.py\n+def multiply(a, b): return a * b\n",
+            part_number=1,
+            total_parts=1,
+            all_changed_files=["calc.py"],
+            standard_omissions=[],
+            base_ref="aaa1111",
+            head_ref="bbb2222",
+        )
+        for check_name, check_desc in cr.CODE_REVIEW_CHECKS:
+            self.assertIn(f"**{check_name}:** {check_desc}", prompt)
+        self.assertIn("**K1:**", prompt)
+        self.assertIn("Hardcoded specifics: a person's name, email, ID, personal file path", prompt)
+        self.assertIn('if user == "Pat"', prompt)
+        self.assertIn("P1: Never import third-party packages.", prompt)
+
+    def test_diff_prompt_stops_if_shared_known_mistakes_missing(self) -> None:
+        with self.assertRaises(ValueError) as cm:
+            cr.render_prompt(
+                gate="diff",
+                spec=self._base_spec(),
+                material="diff",
+                part_number=1,
+                total_parts=1,
+                all_changed_files=["calc.py"],
+                standard_omissions=[],
+                base_ref="aaa1111",
+                head_ref="bbb2222",
+                shared_known_mistakes=(),
+            )
+        self.assertIn("Shared known-mistakes list is missing", str(cm.exception))
+
+    def test_main_diff_sends_six_checks_and_k1_in_stdin_prompt_to_claude(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            repo.mkdir()
+            (repo / ".gitignore").write_text("scratch/\n", encoding="utf-8")
+            (repo / "calc.py").write_text("def add(a, b): return a + b\n", encoding="utf-8")
+            for cmd in (
+                ["git", "init"],
+                ["git", "config", "user.name", "Test"],
+                ["git", "config", "user.email", "test@example.com"],
+                ["git", "add", ".gitignore", "calc.py"],
+                ["git", "commit", "-m", "c1"],
+            ):
+                subprocess.run(cmd, cwd=repo, check=True, capture_output=True)
+            base_sha = subprocess.run(
+                ["git", "rev-parse", "HEAD"], cwd=repo, check=True, capture_output=True, text=True
+            ).stdout.strip()
+            (repo / "calc.py").write_text(
+                "def add(a, b): return a + b\ndef mul(a, b): return a * b\n", encoding="utf-8"
+            )
+            subprocess.run(["git", "add", "calc.py"], cwd=repo, check=True, capture_output=True)
+            subprocess.run(["git", "commit", "-m", "c2"], cwd=repo, check=True, capture_output=True)
+
+            spec_path = Path(tmp) / "spec.json"
+            spec_path.write_text(json.dumps(self._base_spec()), encoding="utf-8")
+
+            captured_prompts: list[str] = []
+            orig_run_cmd = cr._run_cmd
+            orig_find = cr.find_claude_binary
+
+            def fake_run_cmd(cmd, cwd, stdin_text=None, timeout=cr.DEFAULT_TIMEOUT_SECONDS):
+                if cmd and cmd[0] == "/fake/claude":
+                    captured_prompts.append(stdin_text or "")
+                    return subprocess.CompletedProcess(
+                        cmd, 0, _make_json_stdout(_good_report(["calc.py"])), ""
+                    )
+                return orig_run_cmd(cmd, cwd, stdin_text=stdin_text, timeout=timeout)
+
+            cr.find_claude_binary = lambda: "/fake/claude"
+            cr._run_cmd = fake_run_cmd
+            try:
+                rc = cr.main(
+                    [
+                        "--project",
+                        str(repo),
+                        "--gate",
+                        "diff",
+                        "--spec",
+                        str(spec_path),
+                        "--base",
+                        base_sha,
+                        "--head",
+                        "HEAD",
+                    ]
+                )
+            finally:
+                cr.find_claude_binary = orig_find
+                cr._run_cmd = orig_run_cmd
+
+            self.assertEqual(rc, 0)
+            self.assertEqual(len(captured_prompts), 1)
+            sent = captured_prompts[0]
+            for check_name, check_desc in cr.CODE_REVIEW_CHECKS:
+                self.assertIn(f"**{check_name}:** {check_desc}", sent)
+            self.assertIn("**K1:**", sent)
+            self.assertIn('if user == "Pat"', sent)
+
+
 class TestGitContextHeadCheck(unittest.TestCase):
     def test_rejects_head_not_matching_checked_out_commit(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
