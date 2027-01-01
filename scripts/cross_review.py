@@ -64,19 +64,9 @@ SHARED_KNOWN_MISTAKES: Tuple[Dict[str, str], ...] = (
     },
 )
 
-SKIP_WALK_DIRS = frozenset(
-    {
-        ".git",
-        "node_modules",
-        ".venv",
-        "venv",
-        "__pycache__",
-        ".mypy_cache",
-        ".pytest_cache",
-        "dist",
-        "build",
-    }
-)
+SKIP_WALK_DIRS = frozenset({".git"})
+
+EMPTY_BLOB_SHA = "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
 
 LOCKFILE_NAMES = frozenset(
     {
@@ -116,7 +106,7 @@ CREDENTIAL_PATTERNS: Tuple[Tuple[str, re.Pattern], ...] = (
     (
         "secret-assignment",
         re.compile(
-            r"""(?i)\b(?:api_key|apikey|secret_key|client_secret|password|passwd|access_token|auth_token|private_key)\b\s*[:=]\s*["']([^"'\s]{8,})["']"""
+            r"""(?i)\b[A-Z0-9_]*(?:API_KEY|APIKEY|SECRET_KEY|CLIENT_SECRET|SECRET|PASSWORD|PASSWD|ACCESS_TOKEN|AUTH_TOKEN|PRIVATE_KEY|TOKEN)\b\s*[:=]\s*(?:["']([^"'\s]{8,})["']|([^\s"'`,;)\]}]{8,}))"""
         ),
     ),
 )
@@ -136,6 +126,18 @@ PLACEHOLDER_TOKENS = (
     "demo",
 )
 
+NON_SECRET_VALUE_PREFIXES = (
+    "$",
+    "%",
+    "http://",
+    "https://",
+    "os.environ",
+    "process.env",
+    "env.",
+    "<",
+    "[",
+)
+
 NEEDS_ACTION_MARKERS = (
     "not logged in",
     "please run /login",
@@ -150,8 +152,8 @@ NEEDS_ACTION_MARKERS = (
     "quota",
     "429",
     "credit balance",
-    "refused",
     "cannot comply",
+    "i cannot assist",
 )
 
 TEMPORARY_ERROR_MARKERS = (
@@ -220,6 +222,20 @@ def _run_cmd(
         capture_output=True,
         text=True,
         encoding="utf-8",
+        timeout=timeout,
+    )
+
+
+def _run_cmd_bytes(
+    cmd: Sequence[str],
+    cwd: Path,
+    timeout: int = DEFAULT_TIMEOUT_SECONDS,
+) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        list(cmd),
+        cwd=str(cwd),
+        capture_output=True,
+        text=False,
         timeout=timeout,
     )
 
@@ -315,13 +331,39 @@ def resolve_git_context(project_dir: Path, head_ref: str = "HEAD") -> Dict[str, 
     }
 
 
+def is_blocked_env_name(filename: str) -> bool:
+    """Return True if filename is a .env* file (case-insensitive) other than .env.example."""
+    lower = filename.lower()
+    return lower.startswith(".env") and lower != ".env.example"
+
+
+def is_blocked_credential_file(path_str: str) -> bool:
+    """Return True if path_str is a .env* (except .env.example), .pem, or .key file."""
+    fname = Path(path_str).name
+    lower = fname.lower()
+    return is_blocked_env_name(fname) or lower.endswith(".pem") or lower.endswith(".key")
+
+
 def find_blocked_env_files(checkout_root: Path) -> List[str]:
-    """Walk checkout_root (including gitignored files & subfolders) for .env* except .env.example."""
+    """Walk every folder except .git for .env* files (case-insensitive) except .env.example."""
     blocked: List[str] = []
     for dirpath, dirnames, filenames in os.walk(checkout_root):
         dirnames[:] = sorted(d for d in dirnames if d not in SKIP_WALK_DIRS)
         for fname in sorted(filenames):
-            if fname.startswith(".env") and fname != ".env.example":
+            if is_blocked_env_name(fname):
+                full = Path(dirpath) / fname
+                rel = full.relative_to(checkout_root).as_posix()
+                blocked.append(rel)
+    return blocked
+
+
+def find_blocked_credential_files(checkout_root: Path) -> List[str]:
+    """Walk every folder except .git for .env* (except .env.example), .pem, and .key files."""
+    blocked: List[str] = []
+    for dirpath, dirnames, filenames in os.walk(checkout_root):
+        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_WALK_DIRS)
+        for fname in sorted(filenames):
+            if is_blocked_credential_file(fname):
                 full = Path(dirpath) / fname
                 rel = full.relative_to(checkout_root).as_posix()
                 blocked.append(rel)
@@ -329,7 +371,7 @@ def find_blocked_env_files(checkout_root: Path) -> List[str]:
 
 
 def build_disallowed_tools(checkout_root: Path) -> List[str]:
-    """Build exact --disallowedTools rules for .env* (except .env.example), *.pem, and *.key."""
+    """Build exact --disallowedTools rules for .env* (except .env.example), .pem, and .key."""
     rules: List[str] = [
         "Read(*.pem)",
         "Read(**/*.pem)",
@@ -340,10 +382,51 @@ def build_disallowed_tools(checkout_root: Path) -> List[str]:
         "Grep(*.key)",
         "Grep(**/*.key)",
     ]
-    for rel in find_blocked_env_files(checkout_root):
-        rules.append(f"Read({rel})")
-        rules.append(f"Grep({rel})")
+    for rel in find_blocked_credential_files(checkout_root):
+        for rule in (f"Read({rel})", f"Grep({rel})"):
+            if rule not in rules:
+                rules.append(rule)
     return rules
+
+
+def validate_base_ancestor(checkout_root: Path, base_ref: str, head_ref: str = "HEAD") -> None:
+    """Stop unless --base is an ancestor of --head."""
+    res = _run_cmd(["git", "merge-base", "--is-ancestor", base_ref, head_ref], checkout_root)
+    if res.returncode != 0:
+        raise ValueError(
+            f"--base ({base_ref}) is not an ancestor of --head ({head_ref})."
+        )
+
+
+def _parse_raw_diff_meta(checkout_root: Path, base_ref: str, head_ref: str) -> Dict[str, Tuple[str, str, str, str, str]]:
+    """Return {rel_path: (old_mode, new_mode, old_sha, new_sha, status)} via -z --raw --no-renames."""
+    raw_res = _run_cmd_bytes(
+        ["git", "diff", "-z", "--raw", "--no-renames", f"{base_ref}..{head_ref}"],
+        checkout_root,
+    )
+    if raw_res.returncode != 0:
+        err = raw_res.stderr.decode("utf-8", errors="replace").strip()
+        raise ValueError(f"git diff --raw failed: {err}")
+
+    tokens = raw_res.stdout.split(b"\x00")
+    meta: Dict[str, Tuple[str, str, str, str, str]] = {}
+    i = 0
+    while i + 1 < len(tokens):
+        header_b = tokens[i]
+        path_b = tokens[i + 1]
+        i += 2
+        if not header_b:
+            continue
+        header = header_b.decode("utf-8")
+        try:
+            rel_path = path_b.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise ValueError(f"Non-UTF-8 file path in git diff: {path_b!r}") from exc
+        # Format: :<old_mode> <new_mode> <old_sha> <new_sha> <status>
+        parts = header.lstrip(":").split()
+        if len(parts) >= 5:
+            meta[rel_path] = (parts[0], parts[1], parts[2], parts[3], parts[4])
+    return meta
 
 
 def is_standard_omission(path_str: str, is_binary: bool = False) -> bool:
@@ -360,38 +443,116 @@ def is_standard_omission(path_str: str, is_binary: bool = False) -> bool:
 def collect_diff_files(
     checkout_root: Path, base_ref: str, head_ref: str
 ) -> Tuple[List[Tuple[str, str]], List[str]]:
-    """Return ([(path, diff_text), ...], standard_omissions) between base_ref and head_ref."""
-    numstat = _run_cmd(["git", "diff", "--numstat", f"{base_ref}..{head_ref}"], checkout_root)
+    """Return ([(path, diff_text), ...], standard_omissions) using -z --no-renames and strict UTF-8."""
+    raw_meta = _parse_raw_diff_meta(checkout_root, base_ref, head_ref)
+
+    numstat = _run_cmd_bytes(
+        ["git", "diff", "-z", "--numstat", "--no-renames", f"{base_ref}..{head_ref}"],
+        checkout_root,
+    )
     if numstat.returncode != 0:
-        raise ValueError(f"git diff --numstat failed: {numstat.stderr.strip()}")
+        err = numstat.stderr.decode("utf-8", errors="replace").strip()
+        raise ValueError(f"git diff --numstat failed: {err}")
 
     reviewable: List[Tuple[str, str]] = []
     omissions: List[str] = []
 
-    for line in numstat.stdout.splitlines():
-        if not line.strip():
+    for entry_b in numstat.stdout.split(b"\x00"):
+        if not entry_b:
             continue
-        parts = line.split("\t", 2)
-        if len(parts) < 3:
+        parts_b = entry_b.split(b"\t", 2)
+        if len(parts_b) < 3:
             continue
-        added, deleted, rel_path = parts
+        added = parts_b[0].decode("ascii")
+        deleted = parts_b[1].decode("ascii")
+        try:
+            rel_path = parts_b[2].decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise ValueError(f"Non-UTF-8 file path in git diff: {parts_b[2]!r}") from exc
+
+        # F3: Never send diffs of .env* (except .env.example), .pem, or .key files.
+        if is_blocked_credential_file(rel_path):
+            raise ValueError(
+                f"Refusing to send diff of credential file: {rel_path}"
+            )
+
         is_binary = added == "-" and deleted == "-"
         if is_standard_omission(rel_path, is_binary=is_binary):
             omissions.append(rel_path)
             continue
-        file_diff = _run_cmd(
-            ["git", "diff", f"{base_ref}..{head_ref}", "--", rel_path],
+
+        file_diff_res = _run_cmd_bytes(
+            ["git", "diff", "--no-renames", f"{base_ref}..{head_ref}", "--", rel_path],
             checkout_root,
         )
-        if file_diff.returncode != 0:
-            raise ValueError(f"git diff failed for {rel_path}: {file_diff.stderr.strip()}")
-        reviewable.append((rel_path, file_diff.stdout))
+        if file_diff_res.returncode != 0:
+            err = file_diff_res.stderr.decode("utf-8", errors="replace").strip()
+            raise ValueError(f"git diff failed for {rel_path}: {err}")
+
+        # F8: Strict UTF-8 decode — never silently alter non-UTF-8 files.
+        try:
+            diff_text = file_diff_res.stdout.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise ValueError(
+                f"Non-UTF-8 bytes in diff for file: {rel_path} "
+                "(cannot send safely without altering text)."
+            ) from exc
+
+        if not diff_text.strip():
+            info = raw_meta.get(rel_path)
+            is_mode_only = bool(
+                info and info[0] != info[1] and info[2] == info[3]
+            )
+            is_empty_file = bool(
+                info
+                and (
+                    (info[4].startswith("A") and info[3].startswith(EMPTY_BLOB_SHA[:7]))
+                    or (info[4].startswith("D") and info[2].startswith(EMPTY_BLOB_SHA[:7]))
+                )
+            )
+            if is_mode_only:
+                diff_text = f"diff --git a/{rel_path} b/{rel_path}\n# Mode-only change ({info[0]} -> {info[1]}): {rel_path}\n"
+            elif is_empty_file:
+                diff_text = f"diff --git a/{rel_path} b/{rel_path}\n# Empty-file change ({info[4]}): {rel_path}\n"
+            else:
+                raise ValueError(f"Empty diff for changed file: {rel_path}")
+
+        reviewable.append((rel_path, diff_text))
 
     return reviewable, omissions
 
 
+def _is_likely_secret_value(val: str) -> bool:
+    low = val.lower()
+    if any(tok in low for tok in PLACEHOLDER_TOKENS):
+        return False
+    if any(low.startswith(pref) for pref in NON_SECRET_VALUE_PREFIXES):
+        return False
+    # Ignore pure type/code tokens or punctuation-free plain English words without digits/symbols
+    if low in ("none", "null", "true", "false", "undefined", "required", "optional"):
+        return False
+    return True
+
+
+def scan_text_for_credentials(text: str, source_label: str = "<prompt>") -> List[CredentialHit]:
+    """Scan every line of text (added, removed, context, prose) for likely credentials."""
+    hits: List[CredentialHit] = []
+    for line_no, raw_line in enumerate(text.splitlines(), start=1):
+        for rule_name, pattern in CREDENTIAL_PATTERNS:
+            match = pattern.search(raw_line)
+            if not match:
+                continue
+            if rule_name == "secret-assignment":
+                val = match.group(1) or match.group(2) or ""
+                if not _is_likely_secret_value(val):
+                    continue
+            hits.append(CredentialHit(source_label, line_no, rule_name))
+            break
+    return hits
+
+
 def scan_diff_for_credentials(diff_text: str) -> List[CredentialHit]:
-    """Scan added lines in unified diff for likely credentials without returning values."""
+    """Scan unified diff (added, removed, and context lines) without returning secret values."""
     hits: List[CredentialHit] = []
     current_file = "<unknown>"
     current_line = 0
@@ -404,54 +565,157 @@ def scan_diff_for_credentials(diff_text: str) -> List[CredentialHit]:
         if raw_line.startswith("+++ "):
             current_file = raw_line[4:]
             continue
+        if raw_line.startswith("--- ") or raw_line.startswith("diff --git "):
+            continue
         m = hunk_re.match(raw_line)
         if m:
             current_line = int(m.group(1)) - 1
             continue
-        if raw_line.startswith("+") and not raw_line.startswith("+++"):
+        if raw_line.startswith("+"):
             current_line += 1
             content = raw_line[1:]
-            for rule_name, pattern in CREDENTIAL_PATTERNS:
-                match = pattern.search(content)
-                if not match:
-                    continue
-                if rule_name == "secret-assignment":
-                    val = match.group(1).lower()
-                    if any(tok in val for tok in PLACEHOLDER_TOKENS):
-                        continue
-                hits.append(CredentialHit(current_file, current_line, rule_name))
-                break
-        elif not raw_line.startswith("-"):
+        elif raw_line.startswith("-"):
+            content = raw_line[1:]
+        else:
             current_line += 1
+            content = raw_line[1:] if raw_line.startswith(" ") else raw_line
+
+        for rule_name, pattern in CREDENTIAL_PATTERNS:
+            match = pattern.search(content)
+            if not match:
+                continue
+            if rule_name == "secret-assignment":
+                val = match.group(1) or match.group(2) or ""
+                if not _is_likely_secret_value(val):
+                    continue
+            hits.append(CredentialHit(current_file, max(current_line, 1), rule_name))
+            break
 
     return hits
+
+
+def _split_single_file_diff(rel_path: str, diff_text: str, max_diff_chars: int) -> List[str]:
+    """Split an oversized single-file diff by hunk, then by line, repeating path & line position."""
+    if len(diff_text) <= max_diff_chars:
+        return [diff_text]
+
+    lines = diff_text.splitlines(keepends=True)
+    header_lines: List[str] = []
+    hunks: List[Tuple[str, List[str]]] = []
+    cur_hunk_hdr = ""
+    cur_hunk_lines: List[str] = []
+
+    for ln in lines:
+        if ln.startswith("@@ "):
+            if cur_hunk_hdr or cur_hunk_lines:
+                hunks.append((cur_hunk_hdr, cur_hunk_lines))
+            cur_hunk_hdr = ln
+            cur_hunk_lines = []
+        elif not cur_hunk_hdr and not hunks:
+            header_lines.append(ln)
+        else:
+            cur_hunk_lines.append(ln)
+
+    if cur_hunk_hdr or cur_hunk_lines:
+        hunks.append((cur_hunk_hdr, cur_hunk_lines))
+
+    if not hunks:
+        hunks = [("", lines)]
+        header_lines = []
+
+    base_header = "".join(header_lines)
+    if len(base_header) >= max_diff_chars // 2:
+        base_header = f"--- {rel_path}\n+++ {rel_path}\n"
+
+    chunks: List[str] = []
+    hunk_pos_re = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
+
+    def _flush_hunk_by_lines(h_hdr: str, h_lines: List[str]) -> None:
+        m = hunk_pos_re.match(h_hdr)
+        line_pos = int(m.group(1)) if m else 1
+        cur_text = f"{base_header}{h_hdr}"
+        if len(cur_text) > max_diff_chars:
+            cur_text = f"# {rel_path} (line {line_pos})\n"
+        has_body = False
+
+        for ln in h_lines:
+            # If single line itself exceeds available space, slice it cleanly.
+            cont_prefix = f"# {rel_path} (line {line_pos})\n"
+            avail = max_diff_chars - len(cont_prefix)
+            if avail < 10:
+                raise ValueError(f"max_diff_chars ({max_diff_chars}) is too small for path {rel_path!r}")
+            pieces = [ln] if len(ln) <= avail else [ln[i : i + avail] for i in range(0, len(ln), avail)]
+            for piece in pieces:
+                if has_body and len(cur_text) + len(piece) > max_diff_chars:
+                    chunks.append(cur_text)
+                    cur_text = f"# {rel_path} (line {line_pos})\n{piece}"
+                    has_body = True
+                elif not has_body and len(cur_text) + len(piece) > max_diff_chars:
+                    cur_text = f"# {rel_path} (line {line_pos})\n{piece}"
+                    has_body = True
+                else:
+                    cur_text += piece
+                    has_body = True
+            if not ln.startswith("-"):
+                line_pos += 1
+
+        if has_body or cur_text.strip():
+            chunks.append(cur_text)
+
+    # First pack whole hunks together when they fit; split any oversized hunk by line.
+    packed = ""
+    for h_hdr, h_lines in hunks:
+        whole_hunk = h_hdr + "".join(h_lines)
+        candidate = (packed + whole_hunk) if packed else (base_header + whole_hunk)
+        if len(candidate) <= max_diff_chars:
+            packed = candidate
+        else:
+            if packed:
+                chunks.append(packed)
+                packed = ""
+            single_candidate = base_header + whole_hunk
+            if len(single_candidate) <= max_diff_chars:
+                packed = single_candidate
+            else:
+                _flush_hunk_by_lines(h_hdr, h_lines)
+    if packed:
+        chunks.append(packed)
+
+    return chunks
 
 
 def split_diff_parts(
     file_diffs: Sequence[Tuple[str, str]],
     max_diff_chars: int = DEFAULT_MAX_DIFF_CHARS,
 ) -> List[DiffPart]:
-    """Split file diffs into parts within max_diff_chars without ever dropping a file."""
+    """Split file diffs into parts strictly <= max_diff_chars without dropping any file."""
     if not file_diffs:
         return [DiffPart(1, 1, [], "")]
+
+    expanded: List[Tuple[str, str]] = []
+    for rel_path, chunk in file_diffs:
+        for sub_chunk in _split_single_file_diff(rel_path, chunk, max_diff_chars):
+            expanded.append((rel_path, sub_chunk))
 
     buckets: List[Tuple[List[str], List[str]]] = []
     cur_files: List[str] = []
     cur_chunks: List[str] = []
     cur_len = 0
 
-    for rel_path, chunk in file_diffs:
-        chunk_len = len(chunk)
-        if cur_files and cur_len + chunk_len > max_diff_chars:
+    for rel_path, chunk in expanded:
+        sep = 1 if cur_chunks else 0
+        if cur_chunks and cur_len + sep + len(chunk) > max_diff_chars:
             buckets.append((cur_files, cur_chunks))
             cur_files = []
             cur_chunks = []
             cur_len = 0
-        cur_files.append(rel_path)
+            sep = 0
+        if rel_path not in cur_files:
+            cur_files.append(rel_path)
         cur_chunks.append(chunk)
-        cur_len += chunk_len
+        cur_len += sep + len(chunk)
 
-    if cur_files:
+    if cur_chunks:
         buckets.append((cur_files, cur_chunks))
 
     total = len(buckets)
@@ -684,6 +948,8 @@ def parse_and_check_coverage(
     else:
         return CoverageResult(False, status_line, [], [], [], errors)
 
+    known_paths = set(supplied_files) | set(approved_exclusions) | set(standard_omissions)
+
     def extract_bullets(start_idx: int, end_idx: int, strict_paths: bool) -> List[str]:
         items: List[str] = []
         for raw in lines[start_idx + 1 : end_idx]:
@@ -697,8 +963,8 @@ def parse_and_check_coverage(
             item = s[2:].strip()
             if item.lower() == "none":
                 continue
-            if strict_paths:
-                # Reject backticks or extra commentary beside paths.
+            if strict_paths and item not in known_paths:
+                # Reject backticks or extra commentary beside paths (exact known paths always allowed).
                 if "`" in item or ": " in item or " — " in item or " - " in item:
                     errors.append(f"Extra formatting or text beside path: {item!r}")
             items.append(item)
@@ -741,14 +1007,17 @@ def parse_and_check_coverage(
 
 def _extract_model_used(payload: dict, expected_model: str) -> str:
     model_usage = payload.get("modelUsage")
-    if isinstance(model_usage, dict):
-        if expected_model in model_usage:
-            return expected_model
+    if isinstance(model_usage, dict) and model_usage:
+        models_seen: List[str] = []
         for key, info in model_usage.items():
-            if isinstance(info, dict) and info.get("canonicalModel") == expected_model:
-                return expected_model
-        if model_usage:
-            return next(iter(model_usage.keys()))
+            canonical = info.get("canonicalModel") if isinstance(info, dict) else None
+            models_seen.append(str(canonical or key))
+        if all(m == expected_model for m in models_seen):
+            return expected_model
+        # Return first mismatched model so fallback usage is rejected.
+        for m in models_seen:
+            if m != expected_model:
+                return m
     return ""
 
 
@@ -763,6 +1032,9 @@ def evaluate_claude_run(
     timed_out: bool = False,
 ) -> RunEvaluation:
     """Classify a Claude run strictly without ever trusting JSON 'subtype'."""
+    if expected_model != DEFAULT_MODEL:
+        raise ValueError(f"Only {DEFAULT_MODEL!r} is allowed during the trial; got {expected_model!r}.")
+
     if timed_out:
         return RunEvaluation("failed_temporary", True, "Reviewer timed out.", "", "")
 
@@ -778,6 +1050,14 @@ def evaluate_claude_run(
             payload = None
 
     if payload is None:
+        if any(m in combined_lower for m in TEMPORARY_ERROR_MARKERS):
+            return RunEvaluation(
+                "failed_temporary",
+                True,
+                f"Temporary non-JSON error (rc={returncode}): {(stderr or stdout).strip()[:300]}",
+                "",
+                "",
+            )
         if any(m in combined_lower for m in NEEDS_ACTION_MARKERS):
             return RunEvaluation(
                 "failed_needs_action",
@@ -795,27 +1075,40 @@ def evaluate_claude_run(
         )
 
     is_error = payload.get("is_error")
+    stop_reason = payload.get("stop_reason")
     result_text = payload.get("result") if isinstance(payload.get("result"), str) else ""
     denials = payload.get("permission_denials") if isinstance(payload.get("permission_denials"), list) else []
     model_used = _extract_model_used(payload, expected_model)
     result_lower = f"{result_text}\n{stderr}".lower()
 
+    # F7: Detect stop_reason: "refusal" explicitly and never retry it.
+    if stop_reason == "refusal":
+        return RunEvaluation(
+            "failed_needs_action",
+            False,
+            f"Reviewer refused request (stop_reason=refusal): {result_text[:300]}",
+            result_text,
+            model_used,
+            permission_denials=denials,
+        )
+
     # Never trust payload.get("subtype") — check returncode and is_error explicitly.
     if returncode != 0 or is_error is not False:
-        if any(m in result_lower for m in NEEDS_ACTION_MARKERS):
-            return RunEvaluation(
-                "failed_needs_action",
-                False,
-                f"Needs action (rc={returncode}, is_error={is_error}): {result_text[:300]}",
-                result_text,
-                model_used,
-                permission_denials=denials,
-            )
+        # Check temporary network/connection errors before needs-action markers (F7).
         if any(m in result_lower for m in TEMPORARY_ERROR_MARKERS):
             return RunEvaluation(
                 "failed_temporary",
                 True,
                 f"Temporary error (rc={returncode}, is_error={is_error}): {result_text[:300]}",
+                result_text,
+                model_used,
+                permission_denials=denials,
+            )
+        if any(m in result_lower for m in NEEDS_ACTION_MARKERS):
+            return RunEvaluation(
+                "failed_needs_action",
+                False,
+                f"Needs action (rc={returncode}, is_error={is_error}): {result_text[:300]}",
                 result_text,
                 model_used,
                 permission_denials=denials,
@@ -937,7 +1230,9 @@ def build_claude_command(
     effort: str = DEFAULT_EFFORT,
     add_dirs: Sequence[Path] = (),
 ) -> List[str]:
-    """Assemble the locked-down headless claude -p command."""
+    """Assemble the locked-down headless claude -p command (Opus 5.6 only during trial)."""
+    if model != DEFAULT_MODEL:
+        raise ValueError(f"Only {DEFAULT_MODEL!r} is allowed during the trial; got {model!r}.")
     cmd: List[str] = [
         claude_exe,
         "-p",
@@ -1013,8 +1308,55 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+def _is_within_any_root(target: Path, roots: Sequence[Path]) -> bool:
+    resolved = target.resolve()
+    for root in roots:
+        try:
+            resolved.relative_to(root.resolve())
+            return True
+        except ValueError:
+            continue
+    return False
+
+
+def validate_non_diff_inputs(
+    checkout_root: Path,
+    add_dirs: Sequence[Path],
+    spec: Dict[str, object],
+) -> Tuple[List[str], str]:
+    """Require material or files for non-diff gates and verify listed files exist in allowed dirs."""
+    supplied = spec.get("files") or []
+    files_list = [str(x).strip() for x in supplied if str(x).strip()]
+    material_raw = spec.get("material")
+    material_str = material_raw.strip() if isinstance(material_raw, str) else ""
+
+    if not files_list and not material_str:
+        raise ValueError("Nothing to review: non-diff gates require non-empty 'material' or 'files'.")
+
+    allowed_roots = [checkout_root, *add_dirs]
+    for fpath in files_list:
+        p = Path(fpath)
+        candidate = p if p.is_absolute() else (checkout_root / p)
+        if not candidate.is_file():
+            raise ValueError(f"Listed review file does not exist: {fpath}")
+        if not _is_within_any_root(candidate, allowed_roots):
+            raise ValueError(
+                f"Listed review file is outside the project and supplied folders: {fpath}"
+            )
+
+    material_text = material_str or _format_list(files_list)
+    return files_list, material_text
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parse_args(argv)
+
+    if args.model != DEFAULT_MODEL:
+        print(
+            f"ERROR: Only {DEFAULT_MODEL!r} is allowed during the trial; got {args.model!r}.",
+            file=sys.stderr,
+        )
+        return 1
 
     claude_exe = find_claude_binary()
     if not claude_exe:
@@ -1044,6 +1386,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         else [str(x).strip() for x in exclusions_raw if str(x).strip()]
     )
 
+    add_dirs = [Path(d).resolve() for d in args.add_dir]
     standard_omissions: List[str] = []
     parts: List[DiffPart] = []
     all_changed_files: List[str] = []
@@ -1053,7 +1396,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             print("ERROR: --base is required for diff gate.", file=sys.stderr)
             return 1
         try:
+            validate_base_ancestor(checkout_root, args.base, args.head)
             file_diffs, standard_omissions = collect_diff_files(checkout_root, args.base, args.head)
+            if not file_diffs and not standard_omissions:
+                raise ValueError("Nothing to review: no changed files between --base and --head.")
         except Exception as exc:
             print(f"ERROR: {exc}", file=sys.stderr)
             return 1
@@ -1069,20 +1415,25 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         all_changed_files = [p for p, _ in file_diffs] + list(standard_omissions)
         parts = split_diff_parts(file_diffs, max_diff_chars=args.max_diff_chars)
     else:
-        supplied = spec.get("files") or []
-        files_list = [str(x).strip() for x in supplied if str(x).strip()]
-        material_text = str(spec.get("material") or _format_list(files_list))
+        try:
+            files_list, material_text = validate_non_diff_inputs(checkout_root, add_dirs, spec)
+        except Exception as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 1
         all_changed_files = files_list
         parts = [DiffPart(1, 1, files_list, material_text)]
 
-    add_dirs = [Path(d).resolve() for d in args.add_dir]
-    cmd = build_claude_command(
-        claude_exe=claude_exe,
-        checkout_root=checkout_root,
-        model=args.model,
-        effort=args.effort,
-        add_dirs=add_dirs,
-    )
+    try:
+        cmd = build_claude_command(
+            claude_exe=claude_exe,
+            checkout_root=checkout_root,
+            model=args.model,
+            effort=args.effort,
+            add_dirs=add_dirs,
+        )
+    except Exception as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
 
     run_timestamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     summary_parts: List[dict] = []
@@ -1104,6 +1455,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         except Exception as exc:
             print(f"ERROR: {exc}", file=sys.stderr)
             return 1
+
+        # F3: Scan the complete final prompt for every gate before sending.
+        prompt_hits = scan_text_for_credentials(prompt, source_label=f"{args.gate}-prompt-part{part.part_number}")
+        if prompt_hits:
+            print("ERROR: Possible credentials detected in final prompt (review stopped before sending):", file=sys.stderr)
+            for hit in prompt_hits:
+                print(f"  - {hit.file_path}:{hit.line_number} ({hit.rule})", file=sys.stderr)
+            return 3
 
         def _invoke(p_text: str = prompt) -> Tuple[int, str, str, bool]:
             try:

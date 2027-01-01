@@ -347,6 +347,211 @@ class TestDiffPromptChecksAndKnownMistakes(unittest.TestCase):
             self.assertIn('if user == "Pat"', sent)
 
 
+class TestAuditFixesF1ToF10(unittest.TestCase):
+    def _init_repo(self, repo: Path) -> None:
+        repo.mkdir(parents=True, exist_ok=True)
+        (repo / ".gitignore").write_text("scratch/\n", encoding="utf-8")
+        for cmd in (
+            ["git", "init"],
+            ["git", "config", "user.name", "Test"],
+            ["git", "config", "user.email", "test@example.com"],
+            ["git", "add", ".gitignore"],
+            ["git", "commit", "-m", "init"],
+        ):
+            subprocess.run(cmd, cwd=repo, check=True, capture_output=True)
+
+    def test_f1_nul_separated_non_ascii_renamed_and_empty_file(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            self._init_repo(repo)
+            (repo / "old name.txt").write_text("hello\n", encoding="utf-8")
+            subprocess.run(["git", "add", "old name.txt"], cwd=repo, check=True, capture_output=True)
+            subprocess.run(["git", "commit", "-m", "base"], cwd=repo, check=True, capture_output=True)
+            base = subprocess.run(
+                ["git", "rev-parse", "HEAD"], cwd=repo, check=True, capture_output=True, text=True
+            ).stdout.strip()
+
+            # Rename + non-ASCII file + true empty file
+            (repo / "old name.txt").unlink()
+            (repo / "café file.txt").write_text("hello\n", encoding="utf-8")
+            (repo / "empty.txt").write_text("", encoding="utf-8")
+            subprocess.run(["git", "add", "-A"], cwd=repo, check=True, capture_output=True)
+            subprocess.run(["git", "commit", "-m", "rename and empty"], cwd=repo, check=True, capture_output=True)
+
+            diffs, omissions = cr.collect_diff_files(repo, base, "HEAD")
+            paths = [p for p, _ in diffs]
+            self.assertIn("old name.txt", paths)
+            self.assertIn("café file.txt", paths)
+            self.assertIn("empty.txt", paths)
+            self.assertEqual(omissions, [])
+            for p, d in diffs:
+                self.assertTrue(d.strip(), f"Diff text for {p} must not be empty")
+
+    def test_f2_empty_diff_and_missing_non_diff_files_stop(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            self._init_repo(repo)
+            base = subprocess.run(
+                ["git", "rev-parse", "HEAD"], cwd=repo, check=True, capture_output=True, text=True
+            ).stdout.strip()
+            spec_path = Path(tmp) / "spec.json"
+            spec_path.write_text(
+                json.dumps({"goal": "G", "user": "U", "requirements": "R", "rules": "P"}),
+                encoding="utf-8",
+            )
+            orig_find = cr.find_claude_binary
+            cr.find_claude_binary = lambda: "/fake/claude"
+            try:
+                # Diff with no changes must stop non-zero
+                rc_diff = cr.main(["--project", str(repo), "--gate", "diff", "--spec", str(spec_path), "--base", base])
+                self.assertNotEqual(rc_diff, 0)
+                # Plan gate with no material and no files must stop non-zero
+                rc_plan = cr.main(["--project", str(repo), "--gate", "plan", "--spec", str(spec_path)])
+                self.assertNotEqual(rc_plan, 0)
+                # Plan gate with nonexistent file must stop non-zero
+                spec_path.write_text(
+                    json.dumps(
+                        {"goal": "G", "user": "U", "requirements": "R", "rules": "P", "files": ["does_not_exist.md"]}
+                    ),
+                    encoding="utf-8",
+                )
+                rc_missing = cr.main(["--project", str(repo), "--gate", "plan", "--spec", str(spec_path)])
+                self.assertNotEqual(rc_missing, 0)
+            finally:
+                cr.find_claude_binary = orig_find
+
+    def test_f3_scans_removed_context_prefixed_unquoted_and_blocks_cred_diffs(self) -> None:
+        # Prefixed unquoted secret on removed/context line must be caught
+        prompt_text = " context line\n-DB_PASSWORD=SuperSecretPass99\n+x = 1\n"
+        hits = cr.scan_text_for_credentials(prompt_text)
+        self.assertTrue(any(h.line_number == 2 for h in hits), f"Expected hit on line 2, got {hits}")
+        self.assertNotIn("SuperSecretPass99", repr(hits))
+
+        # Diff touching .env.production must stop before sending
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            self._init_repo(repo)
+            base = subprocess.run(
+                ["git", "rev-parse", "HEAD"], cwd=repo, check=True, capture_output=True, text=True
+            ).stdout.strip()
+            (repo / ".env.production").write_text("KEY=val\n", encoding="utf-8")
+            subprocess.run(["git", "add", ".env.production"], cwd=repo, check=True, capture_output=True)
+            subprocess.run(["git", "commit", "-m", "add env prod"], cwd=repo, check=True, capture_output=True)
+            with self.assertRaises(ValueError) as cm:
+                cr.collect_diff_files(repo, base, "HEAD")
+            self.assertIn(".env.production", str(cm.exception))
+
+    def test_f4_rejects_base_not_ancestor_of_head(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            self._init_repo(repo)
+            # Create side branch commit, then go back to initial branch with different commit
+            subprocess.run(["git", "checkout", "-b", "side"], cwd=repo, check=True, capture_output=True)
+            (repo / "side.txt").write_text("s\n", encoding="utf-8")
+            subprocess.run(["git", "add", "side.txt"], cwd=repo, check=True, capture_output=True)
+            subprocess.run(["git", "commit", "-m", "side"], cwd=repo, check=True, capture_output=True)
+            side_sha = subprocess.run(
+                ["git", "rev-parse", "HEAD"], cwd=repo, check=True, capture_output=True, text=True
+            ).stdout.strip()
+            subprocess.run(["git", "checkout", "-"], cwd=repo, check=True, capture_output=True)
+            (repo / "main.txt").write_text("m\n", encoding="utf-8")
+            subprocess.run(["git", "add", "main.txt"], cwd=repo, check=True, capture_output=True)
+            subprocess.run(["git", "commit", "-m", "main"], cwd=repo, check=True, capture_output=True)
+
+            with self.assertRaises(ValueError) as cm:
+                cr.validate_base_ancestor(repo, side_sha, "HEAD")
+            self.assertIn("ancestor", str(cm.exception).lower())
+
+    def test_f5_splits_oversized_single_file_by_hunk_and_line_within_limit(self) -> None:
+        big_hunk = (
+            "diff --git a/big.py b/big.py\n"
+            "--- a/big.py\n"
+            "+++ b/big.py\n"
+            "@@ -1,2 +1,20 @@\n"
+            + "".join(f"+line_{i} = 'value_{i}'\n" for i in range(1, 21))
+        )
+        limit = 180
+        parts = cr.split_diff_parts([("big.py", big_hunk)], max_diff_chars=limit)
+        self.assertGreater(len(parts), 1)
+        for p in parts:
+            self.assertLessEqual(len(p.diff_text), limit, f"Part {p.part_number} exceeded {limit}")
+            self.assertIn("big.py", p.diff_text)
+            self.assertEqual(p.files, ["big.py"])
+
+    def test_f6_case_insensitive_cred_matching_and_walks_all_dirs_except_git(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / ".ENV.PROD").write_text("A=1\n", encoding="utf-8")
+            (root / ".ENV.EXAMPLE").write_text("A=demo\n", encoding="utf-8")
+            nm = root / "node_modules" / "pkg"
+            nm.mkdir(parents=True)
+            (nm / ".env.local").write_text("B=2\n", encoding="utf-8")
+            (nm / "CERT.PEM").write_text("C=3\n", encoding="utf-8")
+            (root / "Build").mkdir()
+            (root / "Build" / "priv.KEY").write_text("D=4\n", encoding="utf-8")
+
+            rules = cr.build_disallowed_tools(root)
+            self.assertIn("Read(.ENV.PROD)", rules)
+            self.assertIn("Grep(.ENV.PROD)", rules)
+            self.assertIn("Read(node_modules/pkg/.env.local)", rules)
+            self.assertIn("Read(node_modules/pkg/CERT.PEM)", rules)
+            self.assertIn("Read(Build/priv.KEY)", rules)
+            self.assertFalse(any(".ENV.EXAMPLE" in r for r in rules))
+
+    def test_f7_retries_connection_refused_once_and_never_retries_stop_reason_refusal(self) -> None:
+        conn_err = _make_json_stdout("ECONNREFUSED: connection refused by host", is_error=True, model="")
+        responses = [(1, conn_err, "", False), (1, conn_err, "", False)]
+        ev1, att1, _ = cr.execute_with_retry(
+            invoker=lambda: responses.pop(0),
+            expected_model="claude-opus-5-6",
+            supplied_files=["a.py"],
+        )
+        self.assertEqual(ev1.outcome, "failed_temporary")
+        self.assertEqual(att1, 2)
+
+        refusal_payload = json.dumps(
+            {
+                "is_error": False,
+                "stop_reason": "refusal",
+                "result": "I cannot assist with this request.",
+                "modelUsage": {"claude-opus-5-6": {"canonicalModel": "claude-opus-5-6"}},
+                "permission_denials": [],
+            }
+        )
+        ev2, att2, _ = cr.execute_with_retry(
+            invoker=lambda: (0, refusal_payload, "", False),
+            expected_model="claude-opus-5-6",
+            supplied_files=["a.py"],
+        )
+        self.assertEqual(ev2.outcome, "failed_needs_action")
+        self.assertEqual(att2, 1)
+
+    def test_f8_non_utf8_file_stops_loudly_and_names_file(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            self._init_repo(repo)
+            base = subprocess.run(
+                ["git", "rev-parse", "HEAD"], cwd=repo, check=True, capture_output=True, text=True
+            ).stdout.strip()
+            # Write Latin-1 text (not valid UTF-8, not NUL-binary)
+            (repo / "latin1.txt").write_bytes(b"caf\xe9 = 1\n")
+            subprocess.run(["git", "add", "latin1.txt"], cwd=repo, check=True, capture_output=True)
+            subprocess.run(["git", "commit", "-m", "latin1"], cwd=repo, check=True, capture_output=True)
+            with self.assertRaises(ValueError) as cm:
+                cr.collect_diff_files(repo, base, "HEAD")
+            self.assertIn("latin1.txt", str(cm.exception))
+
+    def test_f9_accepts_exact_supplied_path_containing_dash_or_colon_spaces(self) -> None:
+        tricky = "notes - draft/item - 1.txt"
+        rep = _good_report([tricky])
+        cov = cr.parse_and_check_coverage(rep, supplied_files=[tricky])
+        self.assertTrue(cov.ok, cov.errors)
+
+    def test_f10_accepts_only_opus_5_6_during_trial(self) -> None:
+        with self.assertRaises(ValueError):
+            cr.build_claude_command("/fake/claude", Path("."), model="claude-sonnet-5-5")
+
+
 class TestGitContextHeadCheck(unittest.TestCase):
     def test_rejects_head_not_matching_checked_out_commit(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
