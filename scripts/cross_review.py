@@ -95,35 +95,89 @@ GENERATED_SUFFIXES = (
     ".generated.js",
 )
 
-# Local credential scanner patterns (file:line reported, value never printed).
-CREDENTIAL_PATTERNS: Tuple[Tuple[str, re.Pattern], ...] = (
+CODE_FILE_EXTENSIONS = frozenset(
+    {
+        ".py",
+        ".js",
+        ".ts",
+        ".tsx",
+        ".jsx",
+        ".mjs",
+        ".cjs",
+        ".go",
+        ".java",
+        ".rs",
+        ".c",
+        ".h",
+        ".cpp",
+        ".hpp",
+        ".cs",
+        ".rb",
+        ".php",
+        ".ps1",
+        ".sh",
+        ".bash",
+        ".zsh",
+        ".swift",
+        ".kt",
+        ".scala",
+    }
+)
+
+# Specific high-signal credential patterns active everywhere (code, config, prose).
+SPECIFIC_CREDENTIAL_PATTERNS: Tuple[Tuple[str, re.Pattern], ...] = (
     ("private-key-header", re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----")),
     ("aws-access-key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
     ("github-token", re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b")),
     ("anthropic-key", re.compile(r"\bsk-ant-[A-Za-z0-9_-]{16,}\b")),
     ("api-secret-key", re.compile(r"\b(?:sk_live_|sk-proj-|sk-)[A-Za-z0-9_-]{20,}\b")),
     ("slack-token", re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b")),
-    (
-        "secret-assignment",
-        re.compile(
-            r"""(?i)\b[A-Z0-9_]*(?:API_KEY|APIKEY|SECRET_KEY|CLIENT_SECRET|SECRET|PASSWORD|PASSWD|ACCESS_TOKEN|AUTH_TOKEN|PRIVATE_KEY|TOKEN)\b\s*[:=]\s*(?:["']([^"'\s]{8,})["']|([^\s"'`,;)\]}]{8,}))"""
-        ),
-    ),
 )
 
-PLACEHOLDER_TOKENS = (
-    "example",
-    "dummy",
-    "placeholder",
-    "changeme",
-    "your_",
-    "your-",
-    "replace_me",
-    "xxxx",
-    "test",
-    "fake",
-    "sample",
-    "demo",
+# Quoted literal assignment (supports quoted JSON keys like "password": "value" and code/config).
+QUOTED_SECRET_ASSIGNMENT_RE = re.compile(
+    r"""(?i)(?:["']?)([A-Z0-9_]*(?:API_KEY|APIKEY|SECRET_KEY|CLIENT_SECRET|SECRET|PASSWORD|PASSWD|ACCESS_TOKEN|AUTH_TOKEN|PRIVATE_KEY|TOKEN))(?:["']?)\s*[:=]\s*["']([^"'\s]{8,})["']"""
+)
+
+# Unquoted assignment only on pure NAME=value or name: value lines (non-code / config).
+PURE_UNQUOTED_CONFIG_RE = re.compile(
+    r"""(?i)^\s*(?:export\s+)?([A-Z0-9_]*(?:API_KEY|APIKEY|SECRET_KEY|CLIENT_SECRET|SECRET|PASSWORD|PASSWD|ACCESS_TOKEN|AUTH_TOKEN|PRIVATE_KEY|TOKEN))\s*([:=])\s*([^\s"'`#;,()\[\]{}]{8,})(?:\s+#.*)?\s*$"""
+)
+
+EXACT_PLACEHOLDER_VALUES = frozenset(
+    {
+        "example",
+        "dummy",
+        "placeholder",
+        "changeme",
+        "changeme123",
+        "test",
+        "fake",
+        "sample",
+        "demo",
+        "replace_me",
+        "replace-me",
+        "none",
+        "null",
+        "true",
+        "false",
+        "undefined",
+        "required",
+        "optional",
+        "redacted",
+        "secret",
+        "password",
+        "token",
+    }
+)
+
+PLACEHOLDER_SHAPE_PATTERNS: Tuple[re.Pattern, ...] = (
+    re.compile(r"^(?:your|example|dummy|fake|sample|test)[_-]", re.IGNORECASE),
+    re.compile(r"(?:[_-](?:placeholder|here|example|dummy|fake))$", re.IGNORECASE),
+    re.compile(r"^demo\.", re.IGNORECASE),
+    re.compile(r"^[xX*_-]{4,}$"),
+    re.compile(r"^<.+>$"),
+    re.compile(r"^\[.+\]$"),
 )
 
 NON_SECRET_VALUE_PREFIXES = (
@@ -150,10 +204,13 @@ NEEDS_ACTION_MARKERS = (
     "usage limit",
     "rate limit",
     "quota",
-    "429",
     "credit balance",
     "cannot comply",
     "i cannot assist",
+)
+
+NEEDS_ACTION_REGEXES: Tuple[re.Pattern, ...] = (
+    re.compile(r"\b(?:http\s+)?429\b", re.IGNORECASE),
 )
 
 TEMPORARY_ERROR_MARKERS = (
@@ -167,9 +224,10 @@ TEMPORARY_ERROR_MARKERS = (
     "network error",
     "socket hang up",
     "overloaded",
-    "502",
-    "503",
-    "504",
+)
+
+TEMPORARY_ERROR_REGEXES: Tuple[re.Pattern, ...] = (
+    re.compile(r"\b(?:http\s+)?(?:502|503|504)\b", re.IGNORECASE),
 )
 
 
@@ -429,14 +487,18 @@ def _parse_raw_diff_meta(checkout_root: Path, base_ref: str, head_ref: str) -> D
     return meta
 
 
+def is_lockfile(path_str: str) -> bool:
+    """Return True if path_str is a known dependency lockfile."""
+    return Path(path_str).name in LOCKFILE_NAMES
+
+
 def is_standard_omission(path_str: str, is_binary: bool = False) -> bool:
     """Return True if path is a binary, lockfile, or generated file omitted from diff body."""
     if is_binary:
         return True
-    name = Path(path_str).name
-    if name in LOCKFILE_NAMES:
+    if is_lockfile(path_str):
         return True
-    lower = name.lower()
+    lower = Path(path_str).name.lower()
     return any(lower.endswith(suffix) for suffix in GENERATED_SUFFIXES)
 
 
@@ -522,37 +584,78 @@ def collect_diff_files(
     return reviewable, omissions
 
 
+def _is_code_file(path_str: str) -> bool:
+    if not path_str or path_str.startswith("<"):
+        return False
+    return Path(path_str).suffix.lower() in CODE_FILE_EXTENSIONS
+
+
 def _is_likely_secret_value(val: str) -> bool:
     low = val.lower()
-    if any(tok in low for tok in PLACEHOLDER_TOKENS):
+    if low in EXACT_PLACEHOLDER_VALUES:
         return False
     if any(low.startswith(pref) for pref in NON_SECRET_VALUE_PREFIXES):
         return False
-    # Ignore pure type/code tokens or punctuation-free plain English words without digits/symbols
-    if low in ("none", "null", "true", "false", "undefined", "required", "optional"):
+    if any(pat.search(val) for pat in PLACEHOLDER_SHAPE_PATTERNS):
         return False
     return True
 
 
+def _looks_like_code_value(val: str, sep: str) -> bool:
+    if any(ch in val for ch in ("(", ")", ";", "[", "]", "{", "}")):
+        return True
+    if sep == ":" and re.match(r"^[A-Z][A-Za-z0-9_]*$", val):
+        return True
+    if re.match(r"^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)+$", val):
+        return True
+    return False
+
+
+def _scan_line_for_credential(line: str, is_code_file: bool) -> Optional[str]:
+    """Return matched rule name for a single content line, or None. Never returns values."""
+    for rule_name, pattern in SPECIFIC_CREDENTIAL_PATTERNS:
+        if pattern.search(line):
+            return rule_name
+
+    qmatch = QUOTED_SECRET_ASSIGNMENT_RE.search(line)
+    if qmatch:
+        val = qmatch.group(2)
+        if _is_likely_secret_value(val):
+            return "secret-assignment"
+
+    if not is_code_file:
+        umatch = PURE_UNQUOTED_CONFIG_RE.match(line)
+        if umatch:
+            sep = umatch.group(2)
+            val = umatch.group(3)
+            if not _looks_like_code_value(val, sep) and _is_likely_secret_value(val):
+                return "secret-assignment"
+
+    return None
+
+
 def scan_text_for_credentials(text: str, source_label: str = "<prompt>") -> List[CredentialHit]:
-    """Scan every line of text (added, removed, context, prose) for likely credentials."""
+    """Scan every line of text (added, removed, context, prose) using F11/F12/F14 rules."""
     hits: List[CredentialHit] = []
+    current_file = ""
     for line_no, raw_line in enumerate(text.splitlines(), start=1):
-        for rule_name, pattern in CREDENTIAL_PATTERNS:
-            match = pattern.search(raw_line)
-            if not match:
-                continue
-            if rule_name == "secret-assignment":
-                val = match.group(1) or match.group(2) or ""
-                if not _is_likely_secret_value(val):
-                    continue
-            hits.append(CredentialHit(source_label, line_no, rule_name))
-            break
+        if raw_line.startswith("+++ b/"):
+            current_file = raw_line[6:]
+            continue
+        if raw_line.startswith("+++ "):
+            current_file = raw_line[4:]
+            continue
+        if raw_line.startswith("--- ") or raw_line.startswith("diff --git "):
+            continue
+        content = raw_line[1:] if raw_line[:1] in ("+", "-", " ") else raw_line
+        rule = _scan_line_for_credential(content, is_code_file=_is_code_file(current_file))
+        if rule:
+            hits.append(CredentialHit(current_file or source_label, line_no, rule))
     return hits
 
 
 def scan_diff_for_credentials(diff_text: str) -> List[CredentialHit]:
-    """Scan unified diff (added, removed, and context lines) without returning secret values."""
+    """Scan unified diff (added, removed, and context lines) using F11/F12/F14 rules."""
     hits: List[CredentialHit] = []
     current_file = "<unknown>"
     current_line = 0
@@ -580,16 +683,9 @@ def scan_diff_for_credentials(diff_text: str) -> List[CredentialHit]:
             current_line += 1
             content = raw_line[1:] if raw_line.startswith(" ") else raw_line
 
-        for rule_name, pattern in CREDENTIAL_PATTERNS:
-            match = pattern.search(content)
-            if not match:
-                continue
-            if rule_name == "secret-assignment":
-                val = match.group(1) or match.group(2) or ""
-                if not _is_likely_secret_value(val):
-                    continue
-            hits.append(CredentialHit(current_file, max(current_line, 1), rule_name))
-            break
+        rule = _scan_line_for_credential(content, is_code_file=_is_code_file(current_file))
+        if rule:
+            hits.append(CredentialHit(current_file, max(current_line, 1), rule))
 
     return hits
 
@@ -864,6 +960,7 @@ End with these exact headings, in this order: `## Reviewed`, `## Not reviewed`, 
             shared_known_mistakes=shared_known_mistakes,
             project_known_mistakes=project_km,
         )
+        changed_lockfiles = [p for p in standard_omissions if is_lockfile(p)]
         gate_section = (
             f"Review the changes from **{base_ref}** to **{head_ref}**. Read surrounding code "
             "where needed to confirm a problem. Check correctness, security and data, error "
@@ -871,6 +968,7 @@ End with these exact headings, in this order: `## Reviewed`, `## Not reviewed`, 
             "project-specific known mistakes listed below. Report problems this change introduces "
             "or makes worse. List serious older problems separately. Flag any added or changed "
             "package. Do not report spacing or layout that a formatter handles.\n\n"
+            f"**Changed lock files:** {_format_list(changed_lockfiles)}\n\n"
             f"{checks_block}\n\n"
             f"{known_mistakes_block}"
         )
@@ -1021,6 +1119,18 @@ def _extract_model_used(payload: dict, expected_model: str) -> str:
     return ""
 
 
+def _matches_needs_action(text_lower: str) -> bool:
+    return any(m in text_lower for m in NEEDS_ACTION_MARKERS) or any(
+        rx.search(text_lower) for rx in NEEDS_ACTION_REGEXES
+    )
+
+
+def _matches_temporary(text_lower: str) -> bool:
+    return any(m in text_lower for m in TEMPORARY_ERROR_MARKERS) or any(
+        rx.search(text_lower) for rx in TEMPORARY_ERROR_REGEXES
+    )
+
+
 def evaluate_claude_run(
     returncode: int,
     stdout: str,
@@ -1050,19 +1160,19 @@ def evaluate_claude_run(
             payload = None
 
     if payload is None:
-        if any(m in combined_lower for m in TEMPORARY_ERROR_MARKERS):
-            return RunEvaluation(
-                "failed_temporary",
-                True,
-                f"Temporary non-JSON error (rc={returncode}): {(stderr or stdout).strip()[:300]}",
-                "",
-                "",
-            )
-        if any(m in combined_lower for m in NEEDS_ACTION_MARKERS):
+        if _matches_needs_action(combined_lower):
             return RunEvaluation(
                 "failed_needs_action",
                 False,
                 f"Needs action (non-JSON error): {(stderr or stdout).strip()[:300]}",
+                "",
+                "",
+            )
+        if _matches_temporary(combined_lower):
+            return RunEvaluation(
+                "failed_temporary",
+                True,
+                f"Temporary non-JSON error (rc={returncode}): {(stderr or stdout).strip()[:300]}",
                 "",
                 "",
             )
@@ -1094,21 +1204,21 @@ def evaluate_claude_run(
 
     # Never trust payload.get("subtype") — check returncode and is_error explicitly.
     if returncode != 0 or is_error is not False:
-        # Check temporary network/connection errors before needs-action markers (F7).
-        if any(m in result_lower for m in TEMPORARY_ERROR_MARKERS):
-            return RunEvaluation(
-                "failed_temporary",
-                True,
-                f"Temporary error (rc={returncode}, is_error={is_error}): {result_text[:300]}",
-                result_text,
-                model_used,
-                permission_denials=denials,
-            )
-        if any(m in result_lower for m in NEEDS_ACTION_MARKERS):
+        # F14: Check login, model, and usage-limit errors before temporary ones (connection refused still retries).
+        if _matches_needs_action(result_lower):
             return RunEvaluation(
                 "failed_needs_action",
                 False,
                 f"Needs action (rc={returncode}, is_error={is_error}): {result_text[:300]}",
+                result_text,
+                model_used,
+                permission_denials=denials,
+            )
+        if _matches_temporary(result_lower):
+            return RunEvaluation(
+                "failed_temporary",
+                True,
+                f"Temporary error (rc={returncode}, is_error={is_error}): {result_text[:300]}",
                 result_text,
                 model_used,
                 permission_denials=denials,
@@ -1403,6 +1513,18 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         except Exception as exc:
             print(f"ERROR: {exc}", file=sys.stderr)
             return 1
+
+        if not file_diffs and standard_omissions:
+            summary = {
+                "overall": "incomplete: no reviewable content",
+                "gate": args.gate,
+                "branch": branch,
+                "short_sha": short_sha,
+                "standard_omissions": list(standard_omissions),
+                "parts": [],
+            }
+            print(json.dumps(summary, indent=2))
+            return 4
 
         full_diff = "\n".join(chunk for _, chunk in file_diffs)
         cred_hits = scan_diff_for_credentials(full_diff)

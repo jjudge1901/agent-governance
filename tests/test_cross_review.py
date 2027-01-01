@@ -552,6 +552,149 @@ class TestAuditFixesF1ToF10(unittest.TestCase):
             cr.build_claude_command("/fake/claude", Path("."), model="claude-sonnet-5-5")
 
 
+class TestAuditFixesF11ToF14(unittest.TestCase):
+    def _init_repo(self, repo: Path) -> None:
+        repo.mkdir(parents=True, exist_ok=True)
+        (repo / ".gitignore").write_text("scratch/\n", encoding="utf-8")
+        for cmd in (
+            ["git", "init"],
+            ["git", "config", "user.name", "Test"],
+            ["git", "config", "user.email", "test@example.com"],
+            ["git", "add", ".gitignore"],
+            ["git", "commit", "-m", "init"],
+        ):
+            subprocess.run(cmd, cwd=repo, check=True, capture_output=True)
+
+    def test_f11_detects_quoted_json_secret_keys(self) -> None:
+        json_text = '{\n  "password": "myRealSecret99",\n  "db_password": "anotherRealSecret88"\n}\n'
+        hits = cr.scan_text_for_credentials(json_text)
+        hit_lines = [h.line_number for h in hits]
+        self.assertIn(2, hit_lines, f"Expected hit on line 2, got {hits}")
+        self.assertIn(3, hit_lines, f"Expected hit on line 3, got {hits}")
+        self.assertNotIn("myRealSecret99", repr(hits))
+        self.assertNotIn("anotherRealSecret88", repr(hits))
+
+    def test_f12_code_expressions_pass_while_literals_and_config_values_flag(self) -> None:
+        safe_code_diff = (
+            "diff --git a/auth.py b/auth.py\n"
+            "+++ b/auth.py\n"
+            "@@ -1,1 +1,6 @@\n"
+            "+token = get_token(request)\n"
+            "+password = form.password.data\n"
+            "+this.token = generateToken();\n"
+            "+password: SecretStr\n"
+            "+token: Optional[str] = None\n"
+        )
+        self.assertEqual(cr.scan_diff_for_credentials(safe_code_diff), [])
+        self.assertEqual(cr.scan_text_for_credentials(safe_code_diff), [])
+
+        # Quoted literal in code MUST still flag
+        bad_code_diff = (
+            "diff --git a/auth.py b/auth.py\n"
+            "+++ b/auth.py\n"
+            "@@ -1,1 +1,2 @@\n"
+            '+password = "RealPass9988"\n'
+        )
+        self.assertEqual(len(cr.scan_diff_for_credentials(bad_code_diff)), 1)
+        self.assertEqual(len(cr.scan_text_for_credentials(bad_code_diff)), 1)
+
+        # Pure config line NAME=value MUST still flag
+        cfg_text = "DB_PASSWORD=RealConfigPass99\n"
+        self.assertEqual(len(cr.scan_text_for_credentials(cfg_text)), 1)
+
+    def test_f13_omissions_only_diff_returns_incomplete_without_calling_claude_and_mixed_names_lockfiles(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            self._init_repo(repo)
+            base = subprocess.run(
+                ["git", "rev-parse", "HEAD"], cwd=repo, check=True, capture_output=True, text=True
+            ).stdout.strip()
+            (repo / "package-lock.json").write_text('{"lockfileVersion": 3}\n', encoding="utf-8")
+            subprocess.run(["git", "add", "package-lock.json"], cwd=repo, check=True, capture_output=True)
+            subprocess.run(["git", "commit", "-m", "lockfile only"], cwd=repo, check=True, capture_output=True)
+
+            spec_path = Path(tmp) / "spec.json"
+            spec_path.write_text(
+                json.dumps({"goal": "G", "user": "U", "requirements": "R", "rules": "P"}),
+                encoding="utf-8",
+            )
+
+            claude_called = []
+            orig_run = cr._run_cmd
+            orig_find = cr.find_claude_binary
+
+            def guard_run(cmd, cwd, stdin_text=None, timeout=cr.DEFAULT_TIMEOUT_SECONDS):
+                if cmd and cmd[0] == "/fake/claude":
+                    claude_called.append(cmd)
+                return orig_run(cmd, cwd, stdin_text=stdin_text, timeout=timeout)
+
+            cr.find_claude_binary = lambda: "/fake/claude"
+            cr._run_cmd = guard_run
+            try:
+                import io
+                from contextlib import redirect_stdout
+
+                buf = io.StringIO()
+                with redirect_stdout(buf):
+                    rc = cr.main(
+                        ["--project", str(repo), "--gate", "diff", "--spec", str(spec_path), "--base", base]
+                    )
+            finally:
+                cr.find_claude_binary = orig_find
+                cr._run_cmd = orig_run
+
+            self.assertNotEqual(rc, 0)
+            self.assertEqual(claude_called, [], "Claude must not be called for omissions-only diffs")
+            out = json.loads(buf.getvalue())
+            self.assertEqual(out["overall"], "incomplete: no reviewable content")
+            self.assertIn("package-lock.json", out["standard_omissions"])
+
+        # Mixed diff prompt must explicitly name changed lock files
+        prompt = cr.render_prompt(
+            gate="diff",
+            spec={"goal": "G", "user": "U", "requirements": "R", "rules": "P"},
+            material="diff --git a/app.js b/app.js\n+const x = 1;\n",
+            part_number=1,
+            total_parts=1,
+            all_changed_files=["app.js", "package-lock.json"],
+            standard_omissions=["package-lock.json"],
+            base_ref="aaa1111",
+            head_ref="bbb2222",
+        )
+        self.assertIn("Changed lock files:", prompt)
+        self.assertIn("package-lock.json", prompt)
+
+    def test_f14_needs_action_beats_temporary_whole_codes_and_strict_placeholders(self) -> None:
+        # Usage limit message that also mentions "timeout" or "1503" must NOT retry
+        err_out = _make_json_stdout(
+            "You hit your usage limit after 1503ms timeout.", is_error=True, model=""
+        )
+        ev, attempts, _ = cr.execute_with_retry(
+            invoker=lambda: (1, err_out, "", False),
+            expected_model="claude-opus-5-6",
+            supplied_files=["a.py"],
+        )
+        self.assertEqual(ev.outcome, "failed_needs_action")
+        self.assertEqual(attempts, 1)
+
+        # Error with "1503" (not whole HTTP code 503) must NOT be treated as temporary 503
+        err_1503 = _make_json_stdout("Fatal error code 1503 occurred.", is_error=True, model="")
+        ev2, att2, _ = cr.execute_with_retry(
+            invoker=lambda: (1, err_1503, "", False),
+            expected_model="claude-opus-5-6",
+            supplied_files=["a.py"],
+        )
+        self.assertEqual(ev2.outcome, "failed_needs_action")
+        self.assertEqual(att2, 1)
+
+        # Real secret containing substring "test" inside a longer value must STILL be flagged
+        real_with_test = 'DB_PASSWORD="prod_test_98a7f6c5e4d3"\n'
+        self.assertEqual(len(cr.scan_text_for_credentials(real_with_test)), 1)
+        # Clear placeholder must still be ignored
+        clear_placeholder = 'DB_PASSWORD="your_password_here"\n'
+        self.assertEqual(len(cr.scan_text_for_credentials(clear_placeholder)), 0)
+
+
 class TestGitContextHeadCheck(unittest.TestCase):
     def test_rejects_head_not_matching_checked_out_commit(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
