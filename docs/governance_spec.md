@@ -4,10 +4,10 @@ type:    spec
 status:  active
 version: "04"
 created: 2026-12-07
-updated: 2026-12-28
+updated: 2027-01-02
 tool:    antigravity
-r_id:    R21
-synced_sha: f5cf508
+r_id:    R31
+synced_sha: d92bc93
 ---
 
 # governance — Project Specification
